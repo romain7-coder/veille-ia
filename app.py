@@ -131,6 +131,17 @@ st.markdown("""
             line-height: 1.3 !important;
         }
     }
+    
+    [data-baseweb="tab-list"] {
+        display: flex !important;
+        width: 100% !important;
+        gap: 0 !important;
+    }
+    [data-baseweb="tab"] {
+        flex: 1 1 33.33% !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
 </style>
