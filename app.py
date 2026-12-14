@@ -186,7 +186,12 @@ def obtenir_barometre(briefings: list[dict]) -> dict | None:
                 return json.load(f)
         except Exception:
             pass
-    return None
+
+    if "barometre_cache" in st.session_state:
+        return st.session_state["barometre_cache"]
+
+    if not briefings or not os.getenv("GEMINI_API_KEY"):
+        return None
 
     resume_global = "\n".join(
         [f"- {b['theme_nom']} : {b['titre_du_jour']} ({b['humeur_marche']})" for b in briefings]
