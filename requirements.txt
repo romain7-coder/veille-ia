@@ -1,4 +1,6 @@
+streamlit
 google-genai
 feedparser
 python-dotenv
-streamlit
+resend
+requests

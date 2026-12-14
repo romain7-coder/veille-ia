@@ -30,9 +30,9 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: python moteur_veille.py
 
-      - name: Sauvegarder les nouveaux briefings sur GitHub
+      - name: Sauvegarder les nouveaux briefings et archives sur GitHub
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add briefings.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Mise à jour automatique des briefings" && git push)
+          git add briefings.json historique.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Mise à jour automatique des briefings et archives" && git push)
