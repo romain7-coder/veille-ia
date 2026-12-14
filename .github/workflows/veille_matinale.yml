@@ -1,0 +1,38 @@
+﻿name: Veille IA Matinale
+
+on:
+  schedule:
+    # Exécution tous les jours à 06:00 UTC (soit 07:00 en hiver / 08:00 en été à Paris)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Permet aussi de lancer le robot manuellement en un clic depuis GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  generer-briefings:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Exécuter le moteur de veille IA
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python moteur_veille.py
+
+      - name: Sauvegarder les nouveaux briefings sur GitHub
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add briefings.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Mise à jour automatique des briefings" && git push)
