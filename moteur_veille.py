@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import time
 import urllib.parse
@@ -82,8 +83,13 @@ THEMES = [
     }
 ]
 
+def nettoyer_espacement(texte: str) -> str:
+    if not texte:
+        return ""
+    return re.sub(r'(?<=[a-zà-ÿ0-9])(?=[A-ZÀ-Ý])', ' ', texte)
+
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    modeles = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     derniere_erreur = None
 
     seuils_securite = [
@@ -135,7 +141,7 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
 
     prompt = (
         f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
-        f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le thème '{theme_nom}' en français :\n"
+        f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le thème '{theme_nom}' en français avec une typographie normale (espaces entre tous les mots) :\n"
         f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
         f"- 'points_cles' : liste de 4 à 5 points détaillés (2 à 3 phrases complètes par point avec contexte, faits précis et chiffres).\n"
         f"- 'analyse_approfondie' : un décryptage de 3 paragraphes (180 à 250 mots) expliquant les enjeux de fond et les conséquences à moyen terme.\n"
@@ -181,9 +187,9 @@ def generer_barometre_jour(client, briefings: list[dict], date_paris: str) -> di
 
 def construire_bloc_html(b: dict) -> str:
     points_li = "".join(
-        [f"<li style='margin-bottom:10px; line-height:1.6;'>{p}</li>" for p in b["points_cles"]]
+        [f"<li style='margin-bottom:10px; line-height:1.6;'>{nettoyer_espacement(p)}</li>" for p in b["points_cles"]]
     )
-    analyse_html = b.get("analyse_approfondie", "").replace("\n", "<br>")
+    analyse_html = nettoyer_espacement(b.get("analyse_approfondie", "")).replace("\n", "<br>")
     sources_html = ""
     for s in b.get("sources", [])[:6]:
         parties = s["titre"].rsplit(" - ", 1)
@@ -199,17 +205,17 @@ def construire_bloc_html(b: dict) -> str:
     return f"""
     <div style="border:1px solid #e2e8f0; border-radius:8px; padding:24px; margin-bottom:24px; background:#ffffff;">
         <div style="font-size:12px; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">{b['theme_nom']}</div>
-        <h2 style="margin:0 0 8px 0; color:#0f172a; font-size:20px; line-height:1.3;">{b['titre_du_jour']}</h2>
+        <h2 style="margin:0 0 8px 0; color:#0f172a; font-size:20px; line-height:1.3;">{nettoyer_espacement(b['titre_du_jour'])}</h2>
         <p style="margin:0 0 16px 0; color:#64748b; font-size:13px;">{b['date']} • {b['nb_sources']} sources vérifiées</p>
         <div style="background:#f8fafc; border-left:3px solid #0f172a; padding:12px 16px; color:#1e293b; margin-bottom:16px; line-height:1.5;">
-            <strong>En bref :</strong> {b['humeur_marche']}
+            <strong>En bref :</strong> {nettoyer_espacement(b['humeur_marche'])}
         </div>
         <ul style="padding-left:20px; color:#334155; margin-bottom:18px;">{points_li}</ul>
         <div style="background:#f8fafc; padding:14px 16px; border-radius:6px; margin:16px 0; color:#1e293b; line-height:1.6; font-size:14px;">
             <strong>Analyse approfondie</strong><br><br>{analyse_html}
         </div>
         <div style="background:#fffbeb; padding:12px 16px; border-radius:6px; color:#92400e; margin-top:14px; line-height:1.5; font-size:14px;">
-            <strong>À surveiller :</strong> {b['a_surveiller']}
+            <strong>À surveiller :</strong> {nettoyer_espacement(b['a_surveiller'])}
         </div>
         <div style="margin-top:16px; padding-top:12px; border-top:1px solid #f1f5f9; font-size:12px;">
             <strong style="color:#475569;">Sources de référence :</strong>
@@ -250,7 +256,7 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
                         sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
                         prompt_pro = (
                             f"Tu es analyste senior spécialisé pour un professionnel exerçant le métier : '{metier}'. "
-                            f"Analyse ces actualités récentes sur '{req}' en français avec un niveau de précision technique élevé.\n"
+                            f"Analyse ces actualités récentes sur '{req}' en français avec un niveau de précision technique élevé et une typographie normale (espaces entre tous les mots).\n"
                             f"- 'humeur_marche' : 2 phrases techniques résumant le biais dominant ou la dynamique opérationnelle.\n"
                             f"- 'points_cles' : 5 signaux précis et chiffrés directement exploitables par un '{metier}'.\n"
                             f"- 'analyse_approfondie' : décryptage opérationnel de 3 paragraphes (200 à 260 mots) : catalyseurs, risques techniques/réglementaires et scénarios court terme.\n"
@@ -320,7 +326,7 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
             print(f"Édition envoyée à {abonne['email']}")
         except Exception as e:
             print(f"Erreur d'envoi ({abonne['email']}) : {e}")
-            
+
 def main():
     gemini_key = os.getenv("GEMINI_API_KEY")
     if not gemini_key:

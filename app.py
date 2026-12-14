@@ -1,6 +1,7 @@
 import streamlit as st
 import json
 import os
+import re
 import time
 import base64
 import urllib.parse
@@ -137,8 +138,13 @@ class BarometreSchema(BaseModel):
     agenda_jour: str
     detail_agenda: str
 
+def nettoyer_espacement(texte: str) -> str:
+    if not texte:
+        return ""
+    return re.sub(r'(?<=[a-zà-ÿ0-9])(?=[A-ZÀ-Ý])', ' ', texte)
+
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    modeles = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     derniere_erreur = None
 
     seuils_securite = [
@@ -241,10 +247,10 @@ def generer_veille_sur_mesure(sujet: str, metier: str = "", focus_metier: str = 
     if metier:
         prompt = (
             f"Tu es analyste senior spécialisé pour un professionnel exerçant le métier : '{metier}'. "
-            f"Analyse ces actualités récentes sur '{sujet}' en français avec un niveau de précision technique élevé, sans vulgarisation inutile.\n"
+            f"Analyse ces actualités récentes sur '{sujet}' en français avec un niveau de précision technique élevé et une typographie française normale (espaces entre tous les mots).\n"
             f"Critères prioritaires pour ce métier : {focus_metier}\n"
             f"- 'humeur_marche' : 2 phrases techniques résumant le biais dominant, la volatilité ou la dynamique opérationnelle immédiate.\n"
-            f"- 'points_cles' : 5 signaux précis et chiffrés (seuils, volumes, flux, décisions, taux, textes) directement exploitables par un '{metier}'.\n"
+            f"- 'points_cles' : 5 signaux précis et chiffrés (seuils, volumes, flux, décisions, taux, textes) rédigés en phrases complètes avec espaces normaux.\n"
             f"- 'analyse_approfondie' : décryptage opérationnel de 3 paragraphes (200 à 260 mots) : 1) Catalyseurs et mécanique de fond, 2) Risques techniques ou réglementaires immédiats, 3) Scénarios à surveiller à court terme.\n"
             f"- 'a_surveiller' : 2 phrases listant les prochaines échéances critiques, publications de chiffres ou seuils décisifs.\n\n"
             f"Sources :\n{contexte}"
@@ -253,7 +259,7 @@ def generer_veille_sur_mesure(sujet: str, metier: str = "", focus_metier: str = 
     else:
         prompt = (
             f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
-            f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français :\n"
+            f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français avec une typographie normale (espaces entre tous les mots) :\n"
             f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
             f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
             f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
@@ -332,21 +338,22 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         col1, col2 = st.columns([4, 1])
         with col1:
             st.markdown(f"<span class='{classe_badge}'>{nom_affiche}</span>", unsafe_allow_html=True)
-            st.subheader(b["titre_du_jour"])
+            st.subheader(nettoyer_espacement(b["titre_du_jour"]))
         with col2:
             st.caption(f"{b['date']}\n\n{b['nb_sources']} sources vérifiées")
 
-        st.info(f"**En bref :** {b['humeur_marche']}")
+        st.info(f"**En bref :** {nettoyer_espacement(b['humeur_marche'])}")
 
-        for point in b["points_cles"]:
+        points_propres = [nettoyer_espacement(p) for p in b["points_cles"]]
+        for point in points_propres:
             st.markdown(f"- {point}")
 
-        analyse_longue = b.get("analyse_approfondie")
+        analyse_longue = nettoyer_espacement(b.get("analyse_approfondie", ""))
         if analyse_longue:
             with st.expander("Lire l'analyse approfondie"):
                 st.markdown(analyse_longue)
 
-        st.warning(f"**À surveiller :** {b['a_surveiller']}")
+        st.warning(f"**À surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
 
         # --- MODE DÉCRYPTAGE / IMPACT INTERACTIF ---
         with st.expander("Décryptage & Impact ciblé"):
@@ -398,14 +405,14 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                             unsafe_allow_html=True
                         )
         with col_dl:
-            points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
+            points_texte = "\n".join([f"- {p}" for p in points_propres])
             sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
             contenu_export = (
                 f"# {nom_affiche} — {b['titre_du_jour']}\n"
                 f"{b['date']} • {b['nb_sources']} sources\n\n"
                 f"**En bref :** {b['humeur_marche']}\n\n"
                 f"## Faits marquants\n{points_texte}\n\n"
-                f"## Analyse approfondie\n{analyse_longue or ''}\n\n"
+                f"## Analyse approfondie\n{analyse_longue}\n\n"
                 f"**À surveiller :** {b['a_surveiller']}\n\n"
                 f"## Sources\n{sources_texte}\n"
             )
