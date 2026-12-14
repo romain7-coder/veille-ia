@@ -2,6 +2,7 @@ import os
 import time
 import json
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import feedparser
 from google import genai
 from dotenv import load_dotenv
@@ -82,7 +83,7 @@ Actualités brutes :
             synthese = json.loads(response.text)
             synthese["theme_id"] = cle_theme
             synthese["theme_nom"] = config_theme["nom"]
-            synthese["date"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+            synthese["date"] = date_actuelle = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
             synthese["nb_sources"] = len(articles_bruts)
             return synthese
         except Exception as e:
