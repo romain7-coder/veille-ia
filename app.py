@@ -16,20 +16,28 @@ from pydantic import BaseModel
 # Empêche tout blocage réseau prolongé sur les flux RSS
 socket.setdefaulttimeout(10)
 
-# --- CONFIGURATION DE LA PAGE ---
+# --- CONFIGURATION MULTI-PLATEFORME DE LA PAGE ---
 st.set_page_config(
     page_title="Briefing Matinal — L'essentiel de l'actualité",
     page_icon="🗞️",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
-# --- STYLE ÉDITORIAL ÉPURÉ ---
+# --- STYLE ÉDITORIAL & RESPONSIVE (MOBILE, TABLETTE, DESKTOP, PWA) ---
 st.markdown("""
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Briefing Matinal">
+<meta name="mobile-web-app-capable" content="yes">
+
 <style>
     .block-container {
-        padding-top: 2rem;
+        padding-top: 1.5rem;
         padding-bottom: 3rem;
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
         max-width: 1120px;
     }
     .hero-title {
@@ -37,15 +45,17 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: -0.03em;
         margin-bottom: 0.2rem;
+        line-height: 1.15;
     }
     .hero-subtitle {
         font-size: 1.05rem;
         opacity: 0.75;
         margin-bottom: 1.4rem;
+        line-height: 1.45;
     }
     .badge-pill {
         display: inline-block;
-        padding: 3px 10px;
+        padding: 4px 11px;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
@@ -55,7 +65,7 @@ st.markdown("""
     }
     .badge-pro {
         display: inline-block;
-        padding: 3px 10px;
+        padding: 4px 11px;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 700;
@@ -68,6 +78,7 @@ st.markdown("""
         border-radius: 8px;
         padding: 12px 14px;
         height: 100%;
+        margin-bottom: 8px;
     }
     .baro-label {
         font-size: 0.72rem;
@@ -86,6 +97,34 @@ st.markdown("""
         font-size: 0.82rem;
         opacity: 0.8;
         line-height: 1.35;
+    }
+    /* Zones tactiles confortables sur mobile et tablette */
+    button[kind="primary"], button[kind="secondary"], .stDownloadButton button {
+        min-height: 44px !important;
+        border-radius: 8px !important;
+    }
+    /* Évite le zoom automatique sur iOS Safari lors de la saisie */
+    input, textarea, select {
+        font-size: 16px !important;
+    }
+    /* Adaptation spécifique smartphones (< 768px) */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 1rem;
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+        }
+        .hero-title {
+            font-size: 1.75rem;
+        }
+        .hero-subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        h3 {
+            font-size: 1.2rem !important;
+            line-height: 1.3 !important;
+        }
     }
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
@@ -310,7 +349,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             st.markdown(f"<span class='{classe_badge}'>{nom_affiche}</span>", unsafe_allow_html=True)
             st.subheader(nettoyer_espacement(b["titre_du_jour"]))
         with col2:
-            st.caption(f"{b['date']}\n\n{b['nb_sources']} sources vérifiées")
+            st.caption(f"{b['date']} • {b['nb_sources']} sources")
 
         st.info(f"**En bref :** {nettoyer_espacement(b['humeur_marche'])}")
 
@@ -348,7 +387,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     label_visibility="collapsed"
                 )
 
-            if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}"):
+            if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}", use_container_width=True):
                 if question_finale and question_finale.strip():
                     with st.spinner("Rédaction de l'éclairage..."):
                         try:
@@ -402,7 +441,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# --- BAROMÈTRE & CHIFFRES CLÉS DU JOUR (LECTURE INSTANTANÉE EN CACHE) ---
+# --- BAROMÈTRE & CHIFFRES CLÉS DU JOUR ---
 baro = charger_fichier_json("barometre.json")
 if baro:
     b_col1, b_col2, b_col3, b_col4 = st.columns(4)
@@ -423,6 +462,78 @@ if baro:
                 unsafe_allow_html=True
             )
     st.write("")
+
+# --- BARRE DE NAVIGATION RAPIDE (FILTRES & ABONNEMENT ACCESSIBLES SUR MOBILE ET DESKTOP) ---
+themes_disponibles = {
+    "bourse": "📈 Bourse & Marchés",
+    "tech_innovation": "💻 Tech & Innovation",
+    "crypto": "🪙 Crypto & Actifs numériques",
+    "geopolitique": "🌍 Géopolitique & International",
+    "economie": "🏦 Économie & Macroéconomie",
+    "immobilier": "🏢 Immobilier & Patrimoine",
+    "energie": "⚡ Énergie & Transition",
+    "sante": "🏥 Santé & Sciences",
+    "industrie": "🏭 Industrie, Auto & Défense",
+    "consommation": "🛍️ Consommation, Luxe & Retail"
+}
+
+col_nav1, col_nav2, col_nav3 = st.columns([2.2, 1.3, 1.3])
+with col_nav1:
+    themes_choisis = st.multiselect(
+        "Rubriques affichées",
+        options=list(themes_disponibles.keys()),
+        default=list(themes_disponibles.keys()),
+        format_func=lambda x: themes_disponibles[x],
+        label_visibility="collapsed"
+    )
+with col_nav2:
+    mode_affichage = st.selectbox(
+        "Navigation",
+        ["Édition du jour", "Éditions précédentes"],
+        label_visibility="collapsed"
+    )
+with col_nav3:
+    with st.popover("Recevoir à 7h00", use_container_width=True):
+        st.markdown("**Édition matinale par e-mail**")
+        st.caption("Recevez gratuitement votre sélection chaque jour à 7h00.")
+        with st.form("form_newsletter_rapide"):
+            email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
+            themes_email = st.multiselect(
+                "Rubriques",
+                options=list(themes_disponibles.keys()),
+                default=["bourse", "tech_innovation", "economie"],
+                format_func=lambda x: themes_disponibles[x]
+            )
+            mots_cles_input = st.text_input(
+                "Sujets personnalisés",
+                placeholder="Ex. NVIDIA, Immobilier, Luxe"
+            )
+            metier_email = st.text_input(
+                "Option Veille Métier (rôle)",
+                placeholder="Ex. Trader Crypto, Acheteur, Juriste"
+            )
+            criteres_email = st.text_input(
+                "Indicateurs / actifs à suivre",
+                placeholder="Ex. Bitcoin ETF flux funding rate SEC"
+            )
+            submit_sub = st.form_submit_button("S'abonner gratuitement", use_container_width=True, type="primary")
+            if submit_sub:
+                mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
+                profil_pro_data = None
+                if metier_email.strip() and criteres_email.strip():
+                    profil_pro_data = {
+                        "metier": metier_email.strip(),
+                        "requete": criteres_email.strip()
+                    }
+                if "@" not in email_user or (not themes_email and not mots_cles_liste and not profil_pro_data):
+                    st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
+                else:
+                    with st.spinner("Validation..."):
+                        ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste, profil_pro_data)
+                        if ok:
+                            st.success(msg)
+                        else:
+                            st.error(msg)
 
 # --- RECHERCHE SUR MESURE & VEILLE MÉTIER ---
 with st.container(border=True):
@@ -462,7 +573,7 @@ with st.container(border=True):
             if profil_choisi == "Profil métier personnalisé...":
                 metier_exact = st.text_input(
                     "Votre métier",
-                    placeholder="Indiquez votre fonction (ex. Analyste fusion-acquisition, Pharmacien, Directeur logistique...)",
+                    placeholder="Indiquez votre fonction (ex. Analyste fusion-acquisition, Pharmacien...)",
                     label_visibility="collapsed"
                 )
             else:
@@ -501,88 +612,11 @@ with st.container(border=True):
 
 st.write("")
 
-# --- BARRE LATÉRALE ---
+# --- BARRE LATÉRALE (COMPLÉMENTAIRE SUR DESKTOP) ---
 with st.sidebar:
-    st.subheader("Rubriques")
-    themes_disponibles = {
-        "bourse": "📈 Bourse & Marchés",
-        "tech_innovation": "💻 Tech & Innovation",
-        "crypto": "🪙 Crypto & Actifs numériques",
-        "geopolitique": "🌍 Géopolitique & International",
-        "economie": "🏦 Économie & Macroéconomie",
-        "immobilier": "🏢 Immobilier & Patrimoine",
-        "energie": "⚡ Énergie & Transition",
-        "sante": "🏥 Santé & Sciences",
-        "industrie": "🏭 Industrie, Auto & Défense",
-        "consommation": "🛍️ Consommation, Luxe & Retail"
-    }
-
-    tout_cocher = st.checkbox("Tout afficher (10 rubriques)", value=False)
-    themes_par_defaut = ["bourse", "tech_innovation", "crypto"]
-
-    themes_choisis = [
-        cle for cle, label in themes_disponibles.items()
-        if st.checkbox(
-            label,
-            value=(True if tout_cocher else cle in themes_par_defaut),
-            key=f"chk_{cle}_{tout_cocher}"
-        )
-    ]
-
-    st.divider()
-
-    st.subheader("Édition matinale par e-mail")
-    st.caption("Recevez gratuitement votre sélection chaque jour à 7h00.")
-    with st.form("form_newsletter"):
-        email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
-        themes_email = st.multiselect(
-            "Rubriques",
-            options=list(themes_disponibles.keys()),
-            default=["bourse", "tech_innovation", "economie"],
-            format_func=lambda x: themes_disponibles[x]
-        )
-        mots_cles_input = st.text_input(
-            "Sujets personnalisés",
-            placeholder="Ex. NVIDIA, Immobilier, Luxe"
-        )
-        with st.expander("Option Veille Métier (Précision Pro)"):
-            metier_email = st.text_input(
-                "Votre métier / rôle",
-                placeholder="Ex. Trader Crypto, Acheteur, Juriste"
-            )
-            criteres_email = st.text_input(
-                "Indicateurs / actifs à suivre",
-                placeholder="Ex. Bitcoin ETF flux funding rate SEC"
-            )
-
-        submit_sub = st.form_submit_button("S'abonner gratuitement", use_container_width=True, type="primary")
-        if submit_sub:
-            mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
-            profil_pro_data = None
-            if metier_email.strip() and criteres_email.strip():
-                profil_pro_data = {
-                    "metier": metier_email.strip(),
-                    "requete": criteres_email.strip()
-                }
-
-            if "@" not in email_user or (not themes_email and not mots_cles_liste and not profil_pro_data):
-                st.error("Veuillez saisir un e-mail valide et au moins une rubrique, un sujet ou un profil métier.")
-            else:
-                with st.spinner("Validation..."):
-                    ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste, profil_pro_data)
-                    if ok:
-                        st.success(msg)
-                    else:
-                        st.error(msg)
-
-    st.divider()
-
-    st.subheader("Archives")
-    mode_affichage = st.radio(
-        "Édition",
-        ["Édition du jour", "Éditions précédentes"],
-        label_visibility="collapsed"
-    )
+    st.subheader("Briefing Matinal")
+    st.caption("Application compatible mobile, tablette et ordinateur.")
+    st.info("Astuce mobile : utilisez « Ajouter à l'écran d'accueil » dans votre navigateur pour installer l'application.")
 
 # --- AFFICHAGE DU CONTENU PRINCIPAL (LECTURE EN CACHE) ---
 if mode_affichage == "Édition du jour":
@@ -596,7 +630,6 @@ else:
         st.info("Aucune édition archivée disponible pour le moment.")
         st.stop()
 
-    # --- RECHERCHE INTELLIGENTE DANS LES ARCHIVES ---
     col_date, col_search_arch = st.columns([1, 2])
     with col_date:
         dates_dispos = ["Toutes les dates"] + sorted(
