@@ -45,16 +45,25 @@ st.markdown("""
     [data-testid="stSidebar"], [data-testid="collapsedControl"] {
         display: none !important;
     }
-    /* Onglets pleine largeur divisés en 3 parts égales */
-    [data-baseweb="tab-list"] {
+    /* Onglets pleine largeur divisés en 3 parts égales (Option 1) */
+    div[data-baseweb="tab-list"] {
         display: flex !important;
         width: 100% !important;
         gap: 0 !important;
     }
-    [data-baseweb="tab"] {
-        flex: 1 1 33.33% !important;
+    div[data-baseweb="tab-list"] > button {
+        flex: 1 1 0px !important;
+        width: 33.333% !important;
+        max-width: none !important;
+        display: flex !important;
         justify-content: center !important;
+        align-items: center !important;
         text-align: center !important;
+    }
+    div[data-baseweb="tab-list"] > button > div {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
     }
     .hero-title {
         font-size: 2.3rem;
@@ -141,7 +150,7 @@ st.markdown("""
             font-size: 1.2rem !important;
             line-height: 1.3 !important;
         }
-        [data-baseweb="tab"] p {
+        div[data-baseweb="tab-list"] > button p {
             font-size: 0.82rem !important;
         }
     }
