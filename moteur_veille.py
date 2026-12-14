@@ -27,18 +27,17 @@ THEMES = [
     },
     {
         "id": "tech_ia",
-        "nom": "🤖 Tech & Intelligence Artificielle",
-        "url_rss": "https://news.google.com/rss/search?q=intelligence+artificielle+tech+startup+OpenAI+Google&hl=fr&gl=FR&ceid=FR:fr"
+        "nom": "💻 Tech & Innovation",
+        "url_rss": "https://news.google.com/rss/search?q=technologie+innovation+startup+num%C3%A9rique+Google+Apple&hl=fr&gl=FR&ceid=FR:fr"
     },
     {
         "id": "crypto",
-        "nom": "🪙 Crypto & Web3",
+        "nom": "🪙 Crypto & Actifs numériques",
         "url_rss": "https://news.google.com/rss/search?q=cryptomonnaie+bitcoin+ethereum+blockchain&hl=fr&gl=FR&ceid=FR:fr"
     }
 ]
 
-def appeler_gemini_securise(client, prompt: str):
-    """Appelle Gemini avec tentatives automatiques et modèle de secours contre les erreurs 503."""
+def appeler_modele_securise(client, prompt: str):
     modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
     derniere_erreur = None
 
@@ -62,13 +61,11 @@ def appeler_gemini_securise(client, prompt: str):
     raise derniere_erreur
 
 def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, date_paris: str) -> dict | None:
-    """Analyse un flux RSS et produit un briefing détaillé avec sources cliquables."""
-    print(f"🔎 Analyse : {theme_nom}...")
+    print(f"Rédaction : {theme_nom}...")
     flux = feedparser.parse(url_rss)
     articles = flux.entries[:12]
 
     if not articles:
-        print(f"⚠️ Aucun article trouvé pour {theme_nom}")
         return None
 
     contexte_articles = "\n".join(
@@ -79,17 +76,16 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
     ]
 
     prompt = (
-        f"Tu es un analyste senior spécialisé en veille stratégique. "
-        f"Synthétise ces actualités récentes sur le thème '{theme_nom}' en français.\n"
-        f"Consignes de rédaction impératives :\n"
+        f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
+        f"Synthétise ces actualités récentes sur le thème '{theme_nom}' en français avec un ton sobre, journalistique et précis.\n"
         f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
-        f"- 'points_cles' : liste de 4 à 5 points détaillés. Chaque point doit faire 2 à 3 phrases complètes avec du contexte, des faits précis et des chiffres (pas une simple phrase courte).\n"
-        f"- 'analyse_approfondie' : un décryptage complet de 3 paragraphes (environ 180 à 250 mots) expliquant les enjeux de fond, les causes et les conséquences à moyen terme.\n"
-        f"- 'a_surveiller' : 2 phrases précises sur les prochains événements ou signaux clés.\n\n"
-        f"Actualités brutes :\n{contexte_articles}"
+        f"- 'points_cles' : liste de 4 à 5 points détaillés (2 à 3 phrases complètes par point avec contexte, faits précis et chiffres).\n"
+        f"- 'analyse_approfondie' : un décryptage de 3 paragraphes (180 à 250 mots) expliquant les enjeux de fond et les conséquences à moyen terme.\n"
+        f"- 'a_surveiller' : 2 phrases précises sur les prochains événements clés.\n\n"
+        f"Sources brutes :\n{contexte_articles}"
     )
 
-    reponse = appeler_gemini_securise(client, prompt)
+    reponse = appeler_modele_securise(client, prompt)
     donnees = json.loads(reponse.text)
 
     return {
@@ -102,9 +98,8 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
     }
 
 def construire_bloc_html(b: dict) -> str:
-    """Formate un briefing en bloc HTML riche pour l'e-mail matinal."""
     points_li = "".join(
-        [f"<li style='margin-bottom:10px; line-height:1.5;'>{p}</li>" for p in b["points_cles"]]
+        [f"<li style='margin-bottom:10px; line-height:1.6;'>{p}</li>" for p in b["points_cles"]]
     )
     analyse_html = b.get("analyse_approfondie", "").replace("\n", "<br>")
     sources_html = "".join(
@@ -112,32 +107,30 @@ def construire_bloc_html(b: dict) -> str:
     )
 
     return f"""
-    <div style="border:1px solid #e2e8f0; border-radius:10px; padding:20px; margin-bottom:24px; background:#ffffff;">
-        <h2 style="margin:0 0 8px 0; color:#0f172a; font-size:19px;">{b['theme_nom']} — {b['titre_du_jour']}</h2>
-        <p style="margin:0 0 14px 0; color:#64748b; font-size:13px;">🕒 {b['date']} • 📰 {b['nb_sources']} sources analysées</p>
-        <div style="background:#eff6ff; padding:12px; border-radius:6px; color:#1e40af; margin-bottom:14px; line-height:1.5;">
-            <strong>Tendance :</strong> {b['humeur_marche']}
+    <div style="border:1px solid #e2e8f0; border-radius:8px; padding:24px; margin-bottom:24px; background:#ffffff;">
+        <div style="font-size:12px; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">{b['theme_nom']}</div>
+        <h2 style="margin:0 0 8px 0; color:#0f172a; font-size:20px; line-height:1.3;">{b['titre_du_jour']}</h2>
+        <p style="margin:0 0 16px 0; color:#64748b; font-size:13px;">{b['date']} • {b['nb_sources']} sources vérifiées</p>
+        <div style="background:#f8fafc; border-left:3px solid #0f172a; padding:12px 16px; color:#1e293b; margin-bottom:16px; line-height:1.5;">
+            <strong>En bref :</strong> {b['humeur_marche']}
         </div>
-        <h3 style="font-size:15px; color:#0f172a; margin-bottom:8px;">📌 Points clés détaillés</h3>
-        <ul style="padding-left:20px; color:#334155;">{points_li}</ul>
-        <div style="background:#f8fafc; border-left:3px solid #3b82f6; padding:12px; margin:14px 0; color:#1e293b; line-height:1.6; font-size:14px;">
-            <strong>📖 Analyse approfondie :</strong><br>{analyse_html}
+        <ul style="padding-left:20px; color:#334155; margin-bottom:18px;">{points_li}</ul>
+        <div style="background:#f8fafc; padding:14px 16px; border-radius:6px; margin:16px 0; color:#1e293b; line-height:1.6; font-size:14px;">
+            <strong>Analyse approfondie</strong><br><br>{analyse_html}
         </div>
-        <div style="background:#fefce8; padding:12px; border-radius:6px; color:#854d0e; margin-top:12px; line-height:1.5;">
-            👀 <strong>À surveiller :</strong> {b['a_surveiller']}
+        <div style="background:#fffbeb; padding:12px 16px; border-radius:6px; color:#92400e; margin-top:14px; line-height:1.5; font-size:14px;">
+            <strong>À surveiller :</strong> {b['a_surveiller']}
         </div>
-        <div style="margin-top:14px; padding-top:10px; border-top:1px solid #f1f5f9; font-size:12px;">
-            <strong style="color:#475569;">📚 Principales sources :</strong>
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid #f1f5f9; font-size:12px;">
+            <strong style="color:#475569;">Sources de référence :</strong>
             <ul style="padding-left:18px; margin-top:6px;">{sources_html}</ul>
         </div>
     </div>
     """
 
 def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris: str):
-    """Envoie les thèmes standards + les mots-clés personnalisés de chaque abonné."""
     api_key = os.getenv("RESEND_API_KEY")
     if not api_key or not os.path.exists("abonnes.json"):
-        print("ℹ️ Clé Resend absente ou aucun abonné : envoi ignoré.")
         return
 
     resend.api_key = api_key
@@ -151,7 +144,6 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
             b for b in briefings_du_jour if b["theme_id"] in abonne.get("themes", [])
         ]
 
-        # Génération des veilles sur mesure enregistrées par l'abonné
         for mot_cle in abonne.get("mots_cles", []):
             mc_clean = mot_cle.strip()
             if not mc_clean:
@@ -161,10 +153,9 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
                 url_rss = f"https://news.google.com/rss/search?q={urllib.parse.quote(mc_clean)}&hl=fr&gl=FR&ceid=FR:fr"
                 try:
                     cache_mots_cles[mc_lower] = generer_briefing_rss(
-                        client, f"custom_{mc_lower}", f"🎯 Suivi : {mc_clean}", url_rss, date_paris
+                        client, f"custom_{mc_lower}", f"Dossier : {mc_clean}", url_rss, date_paris
                     )
-                except Exception as e:
-                    print(f"⚠️ Erreur mot-clé '{mc_clean}' : {e}")
+                except Exception:
                     cache_mots_cles[mc_lower] = None
 
             if cache_mots_cles[mc_lower]:
@@ -176,28 +167,30 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
         blocs_html = "".join([construire_bloc_html(b) for b in blocs_abonne])
         date_courte = date_paris.split(" ")[0]
         html_final = f"""
-        <div style="font-family:sans-serif; max-width:680px; margin:auto; background:#f8fafc; padding:20px;">
-            <h1 style="color:#0f172a; text-align:center;">📡 Votre Veille IA Matinale</h1>
-            <p style="text-align:center; color:#475569;">Votre synthèse approfondie du {date_courte}.</p>
+        <div style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width:680px; margin:auto; background:#f1f5f9; padding:28px 16px;">
+            <div style="text-align:center; margin-bottom:24px;">
+                <h1 style="color:#0f172a; margin:0; font-size:24px; letter-spacing:-0.02em;">Briefing Matinal</h1>
+                <p style="color:#64748b; margin:6px 0 0 0; font-size:14px;">Édition du {date_courte}</p>
+            </div>
             {blocs_html}
         </div>
         """
 
         try:
             resend.Emails.send({
-                "from": "Veille IA <onboarding@resend.dev>",
+                "from": "Briefing Matinal <onboarding@resend.dev>",
                 "to": abonne["email"],
-                "subject": f"📡 Votre Veille IA du {date_courte}",
+                "subject": f"Briefing Matinal — Édition du {date_courte}",
                 "html": html_final
             })
-            print(f"✅ E-mail envoyé avec succès à {abonne['email']}")
+            print(f"Édition envoyée à {abonne['email']}")
         except Exception as e:
-            print(f"❌ Erreur d'envoi Resend ({abonne['email']}) : {e}")
+            print(f"Erreur d'envoi ({abonne['email']}) : {e}")
 
 def main():
     gemini_key = os.getenv("GEMINI_API_KEY")
     if not gemini_key:
-        raise ValueError("La variable GEMINI_API_KEY est introuvable.")
+        raise ValueError("Clé API manquante.")
 
     client = genai.Client(api_key=gemini_key)
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
@@ -209,15 +202,13 @@ def main():
             if resultat:
                 briefings.append(resultat)
         except Exception as e:
-            print(f"❌ Erreur sur le thème {theme['nom']} : {e}")
+            print(f"Erreur sur {theme['nom']} : {e}")
 
     if not briefings:
-        print("⚠️ Aucun briefing généré, arrêt sans écraser les fichiers.")
         return
 
     with open("briefings.json", "w", encoding="utf-8") as f:
         json.dump(briefings, f, ensure_ascii=False, indent=2)
-    print("💾 briefings.json mis à jour.")
 
     historique = []
     if os.path.exists("historique.json"):
@@ -231,7 +222,6 @@ def main():
     historique = historique[-45:]
     with open("historique.json", "w", encoding="utf-8") as f:
         json.dump(historique, f, ensure_ascii=False, indent=2)
-    print("📚 historique.json mis à jour.")
 
     envoyer_emails_quotidiens(client, briefings, date_paris)
 

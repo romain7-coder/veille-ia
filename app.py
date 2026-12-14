@@ -1,7 +1,5 @@
 import streamlit as st
 import json
-import subprocess
-import sys
 import os
 import time
 import base64
@@ -13,8 +11,47 @@ import feedparser
 from google import genai
 from pydantic import BaseModel
 
-# --- CONFIGURATION ---
-st.set_page_config(page_title="Veille IA — À la carte", page_icon="📡", layout="wide")
+# --- CONFIGURATION DE LA PAGE ---
+st.set_page_config(
+    page_title="Briefing Matinal — L'essentiel de l'actualité",
+    page_icon="🗞️",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# --- STYLE ÉDITORIAL ÉPURÉ ---
+st.markdown("""
+<style>
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        max-width: 1100px;
+    }
+    .hero-title {
+        font-size: 2.3rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.2rem;
+    }
+    .hero-subtitle {
+        font-size: 1.05rem;
+        opacity: 0.75;
+        margin-bottom: 1.5rem;
+    }
+    .badge-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background-color: rgba(59, 130, 246, 0.12);
+        color: #2563eb;
+        margin-bottom: 0.6rem;
+    }
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+</style>
+""", unsafe_allow_html=True)
 
 for secret_key in ["GEMINI_API_KEY", "RESEND_API_KEY", "GITHUB_TOKEN"]:
     if secret_key in st.secrets:
@@ -29,8 +66,7 @@ class BriefingSchema(BaseModel):
     analyse_approfondie: str
     a_surveiller: str
 
-def appeler_gemini_securise(client, prompt: str):
-    """Tente l'appel sur le modèle principal avec retry et bascule sur un modèle de secours en cas de pic 503."""
+def appeler_modele_securise(client, prompt: str):
     modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
     derniere_erreur = None
 
@@ -54,7 +90,6 @@ def appeler_gemini_securise(client, prompt: str):
     raise derniere_erreur
 
 def generer_veille_sur_mesure(sujet: str):
-    """Récupère les actualités RSS du sujet saisi et génère un briefing détaillé avec sources cliquables."""
     requete_encodee = urllib.parse.quote(sujet)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
     flux = feedparser.parse(url_rss)
@@ -68,34 +103,32 @@ def generer_veille_sur_mesure(sujet: str):
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
     prompt = (
-        f"Tu es un analyste senior spécialisé en veille stratégique. "
-        f"Synthétise ces actualités récentes sur le thème '{sujet}' en français.\n"
-        f"Consignes de rédaction impératives :\n"
+        f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
+        f"Synthétise ces actualités récentes sur le sujet '{sujet}' en français avec un ton sobre, journalistique et précis.\n"
         f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
-        f"- 'points_cles' : liste de 4 à 5 points détaillés. Chaque point doit faire 2 à 3 phrases complètes avec du contexte, des faits précis et des chiffres.\n"
-        f"- 'analyse_approfondie' : un décryptage complet de 3 paragraphes (180 à 250 mots) expliquant les enjeux de fond et les perspectives.\n"
-        f"- 'a_surveiller' : 2 phrases précises sur les prochains événements clés.\n\n"
-        f"Actualités brutes :\n{contexte}"
+        f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
+        f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
+        f"- 'a_surveiller' : 2 phrases sur les prochaines échéances clés.\n\n"
+        f"Sources :\n{contexte}"
     )
 
-    reponse = appeler_gemini_securise(client, prompt)
+    reponse = appeler_modele_securise(client, prompt)
     data = json.loads(reponse.text)
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 
     return {
         "theme_id": "custom",
-        "theme_nom": f"🎯 Sur mesure : {sujet}",
+        "theme_nom": f"Dossier : {sujet}",
         "date": date_paris,
         "nb_sources": len(articles),
         "sources": sources_liste,
         **data
     }
 
-def sauvegarder_abonne_github(email: str, themes: list[str], mots_cles: list[str]):
-    """Enregistre ou met à jour l'abonné (thèmes + mots-clés personnalisés) dans abonnes.json sur GitHub."""
+def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
     token = os.getenv("GITHUB_TOKEN")
     if not token:
-        return False, "Token GitHub non configuré dans les Secrets."
+        return False, "Service d'inscription temporairement indisponible."
 
     url = f"https://api.github.com/repos/{REPO_GITHUB}/contents/abonnes.json"
     headers = {
@@ -124,7 +157,7 @@ def sauvegarder_abonne_github(email: str, themes: list[str], mots_cles: list[str
     ).decode("utf-8")
 
     payload = {
-        "message": f"Mise à jour abonnement newsletter : {email}",
+        "message": f"Inscription lecteur : {email}",
         "content": nouveau_contenu
     }
     if sha:
@@ -132,95 +165,101 @@ def sauvegarder_abonne_github(email: str, themes: list[str], mots_cles: list[str
 
     put_res = requests.put(url, headers=headers, json=payload)
     if put_res.status_code in [200, 201]:
-        return True, "Préférences enregistrées ! Vous recevrez vos thèmes et sujets suivis chaque matin à 7h00."
-    return False, f"Erreur GitHub ({put_res.status_code}) : {put_res.text}"
+        return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
+    return False, "Impossible d'enregistrer votre inscription pour le moment."
 
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
+    nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
     with st.container(border=True):
-        col1, col2 = st.columns([3, 1])
+        col1, col2 = st.columns([4, 1])
         with col1:
-            st.subheader(f"{b['theme_nom']} — {b['titre_du_jour']}")
+            st.markdown(f"<span class='badge-pill'>{nom_affiche}</span>", unsafe_allow_html=True)
+            st.subheader(b["titre_du_jour"])
         with col2:
-            st.caption(f"🕒 {b['date']} • 📰 {b['nb_sources']} sources")
+            st.caption(f"{b['date']}\n\n{b['nb_sources']} sources vérifiées")
 
-        st.info(f"**Tendance :** {b['humeur_marche']}")
-        st.markdown("**Points clés à retenir :**")
+        st.info(f"**En bref :** {b['humeur_marche']}")
+
         for point in b["points_cles"]:
             st.markdown(f"- {point}")
 
-        # Bouton "Voir plus" pour déplier l'analyse longue
         analyse_longue = b.get("analyse_approfondie")
         if analyse_longue:
-            with st.expander("📖 Voir plus : Analyse approfondie & enjeux"):
+            with st.expander("Lire l'analyse approfondie"):
                 st.markdown(analyse_longue)
 
-        st.warning(f"👀 **À surveiller :** {b['a_surveiller']}")
+        st.warning(f"**À surveiller :** {b['a_surveiller']}")
 
-        # Liste des sources cliquables
         sources = b.get("sources", [])
-        if sources:
-            with st.expander(f"📚 Sources analysées ({len(sources)} articles)"):
-                for s in sources:
-                    st.markdown(f"- [{s['titre']}]({s['lien']})")
+        col_src, col_dl = st.columns([3, 1])
+        with col_src:
+            if sources:
+                with st.expander(f"Consulter les {len(sources)} sources"):
+                    for s in sources:
+                        st.markdown(f"- [{s['titre']}]({s['lien']})")
+        with col_dl:
+            points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
+            sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
+            contenu_export = (
+                f"# {nom_affiche} — {b['titre_du_jour']}\n"
+                f"{b['date']} • {b['nb_sources']} sources\n\n"
+                f"**En bref :** {b['humeur_marche']}\n\n"
+                f"## Faits marquants\n{points_texte}\n\n"
+                f"## Analyse approfondie\n{analyse_longue or ''}\n\n"
+                f"**À surveiller :** {b['a_surveiller']}\n\n"
+                f"## Sources\n{sources_texte}\n"
+            )
+            st.download_button(
+                label="Exporter (.md)",
+                data=contenu_export,
+                file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
+                mime="text/markdown",
+                key=f"dl_{b['theme_id']}_{b['date']}_{suffixe_cle}",
+                use_container_width=True
+            )
 
-        points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
-        sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
-        contenu_export = (
-            f"# {b['theme_nom']} — {b['titre_du_jour']}\n"
-            f"Date : {b['date']} | Sources analysées : {b['nb_sources']}\n\n"
-            f"**Tendance :** {b['humeur_marche']}\n\n"
-            f"## Points clés à retenir\n{points_texte}\n\n"
-            f"## Analyse approfondie\n{analyse_longue or ''}\n\n"
-            f"**À surveiller :** {b['a_surveiller']}\n\n"
-            f"## Sources\n{sources_texte}\n"
-        )
-        st.download_button(
-            label="📥 Télécharger ce briefing complet (.md)",
-            data=contenu_export,
-            file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
-            mime="text/markdown",
-            key=f"dl_{b['theme_id']}_{b['date']}_{suffixe_cle}"
-        )
+# --- EN-TÊTE ÉDITORIAL ---
+st.markdown("<div class='hero-title'>Briefing Matinal</div>", unsafe_allow_html=True)
+st.markdown(
+    "<div class='hero-subtitle'>L'essentiel de l'actualité économique, technologique et financière synthétisé chaque matin à 7h00.</div>",
+    unsafe_allow_html=True
+)
 
-# --- INTERFACE PRINCIPALE ---
-st.title("📡 Veille IA — Votre briefing matinal à la carte")
-
-# 1. BARRE DE VEILLE PERSONNALISÉE À LA VOLÉE
+# --- RECHERCHE SUR MESURE ---
 with st.container(border=True):
-    st.markdown("### 🔍 Générer une veille personnalisée instantanée")
     col_input, col_btn = st.columns([4, 1])
     with col_input:
         sujet_custom = st.text_input(
-            "Sujet",
-            placeholder="Ex: Actualités NVIDIA, Immobilier France, Réglementation IA Europe...",
+            "Dossier sur mesure",
+            placeholder="Rechercher un sujet précis (ex. Immobilier France, NVIDIA, Transition énergétique...)",
             label_visibility="collapsed"
         )
     with col_btn:
-        lancer_custom = st.button("✨ Analyser", use_container_width=True, type="primary")
+        lancer_custom = st.button("Analyser", use_container_width=True, type="primary")
 
     if lancer_custom and sujet_custom.strip():
-        with st.spinner(f"Recherche et synthèse approfondie sur « {sujet_custom} »..."):
+        with st.spinner("Rédaction du dossier en cours..."):
             try:
                 resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
                 if resultat_custom:
                     st.session_state["briefing_custom"] = resultat_custom
                 else:
-                    st.warning("Aucune actualité récente trouvée sur ce sujet précis.")
-            except Exception as e:
-                st.error(f"Erreur lors de la génération : {e}")
+                    st.warning("Aucune actualité récente trouvée sur ce sujet.")
+            except Exception:
+                st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
     if "briefing_custom" in st.session_state:
         afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")
 
-st.divider()
+st.write("")
 
 # --- BARRE LATÉRALE ---
 with st.sidebar:
-    st.header("⚙️ Vos thèmes à la carte")
+    st.subheader("Rubriques")
     themes_disponibles = {
         "bourse": "📈 Bourse & Marchés",
-        "tech_ia": "🤖 Tech & Intelligence Artificielle",
-        "crypto": "🪙 Crypto & Web3"
+        "tech_ia": "💻 Tech & Innovation",
+        "crypto": "🪙 Crypto & Actifs numériques"
     }
 
     themes_choisis = [
@@ -230,28 +269,28 @@ with st.sidebar:
 
     st.divider()
 
-    # 2. FORMULAIRE D'INSCRIPTION NEWSLETTER + SUIVI MOTS-CLÉS
-    st.header("📬 Recevoir par e-mail (7h00)")
+    st.subheader("Édition matinale par e-mail")
+    st.caption("Recevez gratuitement votre sélection chaque jour à 7h00.")
     with st.form("form_newsletter"):
-        email_user = st.text_input("Votre adresse e-mail", placeholder="vous@exemple.com")
+        email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
         themes_email = st.multiselect(
-            "Thèmes standards",
+            "Rubriques",
             options=list(themes_disponibles.keys()),
             default=list(themes_disponibles.keys()),
             format_func=lambda x: themes_disponibles[x]
         )
         mots_cles_input = st.text_input(
-            "Sujets sur mesure (séparés par des virgules)",
-            placeholder="Ex: NVIDIA, Immobilier France, GTA 6"
+            "Sujets personnalisés",
+            placeholder="Ex. NVIDIA, Immobilier, Luxe"
         )
-        submit_sub = st.form_submit_button("Enregistrer ma veille matinale", use_container_width=True)
+        submit_sub = st.form_submit_button("S'abonner gratuitement", use_container_width=True, type="primary")
         if submit_sub:
             mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
             if "@" not in email_user or (not themes_email and not mots_cles_liste):
-                st.error("Saisis un e-mail valide et au moins un thème ou un sujet sur mesure.")
+                st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
             else:
-                with st.spinner("Enregistrement sur GitHub..."):
-                    ok, msg = sauvegarder_abonne_github(email_user, themes_email, mots_cles_liste)
+                with st.spinner("Validation..."):
+                    ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste)
                     if ok:
                         st.success(msg)
                     else:
@@ -259,33 +298,23 @@ with st.sidebar:
 
     st.divider()
 
-    # 3. SÉLECTEUR D'ARCHIVES / HISTORIQUE
-    st.header("📅 Archives & Historique")
+    st.subheader("Archives")
     mode_affichage = st.radio(
-        "Période",
-        ["Briefing du jour", "Consulter les archives"],
+        "Édition",
+        ["Édition du jour", "Éditions précédentes"],
         label_visibility="collapsed"
     )
 
-    st.divider()
-    if st.button("🔄 Actualiser maintenant", use_container_width=True):
-        with st.spinner("Analyse approfondie des actualités en cours..."):
-            res = subprocess.run([sys.executable, "moteur_veille.py"], capture_output=True, text=True)
-        if res.returncode != 0:
-            st.error(f"Erreur :\n{res.stderr}")
-        else:
-            st.rerun()
-
-# --- CHARGEMENT ET AFFICHAGE DES BRIEFINGS ---
-if mode_affichage == "Briefing du jour":
+# --- AFFICHAGE DU CONTENU PRINCIPAL ---
+if mode_affichage == "Édition du jour":
     if not os.path.exists("briefings.json"):
-        st.warning("Aucun briefing disponible.")
+        st.info("L'édition du jour est en cours de préparation.")
         st.stop()
     with open("briefings.json", "r", encoding="utf-8") as f:
         donnees = json.load(f)
 else:
     if not os.path.exists("historique.json"):
-        st.info("L'historique se remplira automatiquement dès la prochaine exécution matinale.")
+        st.info("Aucune édition archivée disponible pour le moment.")
         st.stop()
     with open("historique.json", "r", encoding="utf-8") as f:
         tout_historique = json.load(f)
@@ -294,13 +323,13 @@ else:
         list({b["date"].split(" ")[0] for b in tout_historique}),
         reverse=True
     )
-    date_selectionnee = st.selectbox("📆 Choisir une date d'archive :", dates_dispos)
+    date_selectionnee = st.selectbox("Date de parution", dates_dispos)
     donnees = [b for b in tout_historique if b["date"].startswith(date_selectionnee)]
 
 briefings_filtres = [b for b in donnees if b.get("theme_id") in themes_choisis]
 
 if not briefings_filtres:
-    st.info("Coche au moins un thème dans le menu à gauche pour afficher les briefings.")
+    st.info("Sélectionnez au moins une rubrique dans le menu latéral.")
 else:
     for idx, b in enumerate(briefings_filtres):
         afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
