@@ -1,0 +1,44 @@
+[
+  {
+    "titre_du_jour": "Rebond technique du CAC 40 tiré par STMicroelectronics et opportunités de soldes boursières avant S&P",
+    "humeur_marche": "Mitigé, tiraillé entre des achats à bon compte sur les actions françaises, un réveil du Bitcoin et l'euphorie prudente de Wall Street face aux incertitudes géopolitiques.",
+    "points_cles": [
+      "STMicroelectronics prend la tête du CAC 40 avec un rebond de 4 % après un net repli.",
+      "Les investisseurs profitent des soldes sur les actions à Paris en attendant le verdict de l'agence S&P sur la France.",
+      "Wall Street progresse dans le brouillard sur fond de tensions liées à la guerre en Iran et de bourses américaines passant au 23h/24."
+    ],
+    "a_surveiller": "Surveiller de près la décision de l'agence de notation S&P concernant la France et l'évolution de la situation géopolitique avec l'Iran qui impacte Wall Street.",
+    "theme_id": "bourse",
+    "theme_nom": "Bourse & Marchés",
+    "date": "2026-12-14 10:39",
+    "nb_sources": 16
+  },
+  {
+    "titre_du_jour": "La cybersécurité post-quantique et les investissements massifs s'imposent au cœur de l'actualité tech",
+    "humeur_marche": "Mitigé : l'accélération des investissements et des acquisitions record contraste avec les alertes majeures sur la sécurité et le durcissement des exigences financières des investisseurs.",
+    "points_cles": [
+      "Amazon a accepté d'acheter la technologie de la startup d'IA Decart pour environ 7,5 milliards de dollars.",
+      "Apple, Google, Microsoft, OpenAI et la NSA sonnent l'alarme face aux failles de la cryptographie actuelle, poussant à une transition rapide vers la sécurité post-quantique.",
+      "La Région Sud et Sophia Antipolis s'illustrent avec la mise en avant de startups locales au ministère de l'Économie et à VivaTech."
+    ],
+    "a_surveiller": "L'évolution des exigences des investisseurs envers les startups et la mise en œuvre concrète des normes de chiffrement post-quantique par les géants de la tech.",
+    "theme_id": "tech_ia",
+    "theme_nom": "Tech & Intelligence Artificielle",
+    "date": "2026-12-14 10:39",
+    "nb_sources": 16
+  },
+  {
+    "titre_du_jour": "Chute brutale du marché : le Bitcoin passe sous les 50 000 dollars",
+    "humeur_marche": "Négatif, marqué par une forte baisse généralisée et un Bitcoin sous les 50 000 dollars.",
+    "points_cles": [
+      "Le Bitcoin poursuit sa chute et passe sous les 50 000 dollars, une première depuis 2024 selon BFM et Le Figaro, effaçant ses gains hebdomadaires d'après TMGM.",
+      "Les analystes de TradingView et TMGM alertent sur un risque de poursuite de la baisse, évoquant un possible nouveau krach de 12% et un essoufflement des tentatives de rebond pour Bitcoin, Ethereum et Ripple.",
+      "Finance Héros rappelle la nécessité de transférer ses cryptos vers une plateforme agréée suite à l'arrêt de Binance en France, tandis que Cryptoast et BeInCrypto soulignent le réveil des baleines et la question de la protection face à l'IA quantique."
+    ],
+    "a_surveiller": "La capacité du Bitcoin à se maintenir ou non après son passage sous les 50 000 dollars, ainsi que le comportement des baleines face à cette baisse.",
+    "theme_id": "crypto",
+    "theme_nom": "Crypto & Web3",
+    "date": "2026-12-14 10:39",
+    "nb_sources": 8
+  }
+]
