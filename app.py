@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+import socket
 import base64
 import urllib.parse
 from datetime import datetime
@@ -11,6 +12,9 @@ import requests
 import feedparser
 from google import genai
 from pydantic import BaseModel
+
+# Empêche tout blocage réseau prolongé sur les flux RSS
+socket.setdefaulttimeout(10)
 
 # --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(
@@ -128,20 +132,20 @@ class BriefingSchema(BaseModel):
     analyse_approfondie: str
     a_surveiller: str
 
-class BarometreSchema(BaseModel):
-    tendance_marches: str
-    detail_marches: str
-    fait_geopolitique: str
-    detail_geopolitique: str
-    secteur_mouvement: str
-    detail_secteur: str
-    agenda_jour: str
-    detail_agenda: str
-
 def nettoyer_espacement(texte: str) -> str:
     if not texte:
         return ""
     return re.sub(r'(?<=[a-zà-ÿ0-9])(?=[A-ZÀ-Ý])', ' ', texte)
+
+@st.cache_data(ttl=300)
+def charger_fichier_json(chemin: str):
+    if not os.path.exists(chemin):
+        return None
+    try:
+        with open(chemin, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     modeles = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
@@ -174,44 +178,10 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                 derniere_erreur = e
                 err_str = str(e).upper()
                 if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    time.sleep(2)
+                    time.sleep(1.5)
                     continue
                 break
     raise derniere_erreur
-
-def obtenir_barometre(briefings: list[dict]) -> dict | None:
-    if os.path.exists("barometre.json"):
-        try:
-            with open("barometre.json", "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-
-    if "barometre_cache" in st.session_state:
-        return st.session_state["barometre_cache"]
-
-    if not briefings or not os.getenv("GEMINI_API_KEY"):
-        return None
-
-    resume_global = "\n".join(
-        [f"- {b['theme_nom']} : {b['titre_du_jour']} ({b['humeur_marche']})" for b in briefings]
-    )
-    prompt = (
-        "À partir de ces synthèses matinales, extrais 4 indicateurs ultra-concis pour un tableau de bord exécutif en français :\n"
-        "- 'tendance_marches' (max 3 mots) et 'detail_marches' (1 phrase courte max 12 mots)\n"
-        "- 'fait_geopolitique' (max 3 mots) et 'detail_geopolitique' (1 phrase courte max 12 mots)\n"
-        "- 'secteur_mouvement' (max 3 mots) et 'detail_secteur' (1 phrase courte max 12 mots)\n"
-        "- 'agenda_jour' (max 3 mots) et 'detail_agenda' (1 phrase courte max 12 mots)\n\n"
-        f"Synthèses :\n{resume_global}"
-    )
-    try:
-        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-        reponse = appeler_modele_securise(client, prompt, schema=BarometreSchema)
-        data = json.loads(reponse.text)
-        st.session_state["barometre_cache"] = data
-        return data
-    except Exception:
-        return None
 
 def generer_decryptage_angle(briefing: dict, angle: str) -> str:
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -293,7 +263,7 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], prof
         "Accept": "application/vnd.github+json"
     }
 
-    res = requests.get(url, headers=headers)
+    res = requests.get(url, headers=headers, timeout=10)
     sha = None
     abonnes = []
 
@@ -324,7 +294,7 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], prof
     if sha:
         payload["sha"] = sha
 
-    put_res = requests.put(url, headers=headers, json=payload)
+    put_res = requests.put(url, headers=headers, json=payload, timeout=10)
     if put_res.status_code in [200, 201]:
         return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
     return False, "Impossible d'enregistrer votre inscription pour le moment."
@@ -432,16 +402,8 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# --- BAROMÈTRE & CHIFFRES CLÉS DU JOUR ---
-donnees_jour_baro = []
-if os.path.exists("briefings.json"):
-    try:
-        with open("briefings.json", "r", encoding="utf-8") as f:
-            donnees_jour_baro = json.load(f)
-    except Exception:
-        pass
-
-baro = obtenir_barometre(donnees_jour_baro)
+# --- BAROMÈTRE & CHIFFRES CLÉS DU JOUR (LECTURE INSTANTANÉE EN CACHE) ---
+baro = charger_fichier_json("barometre.json")
 if baro:
     b_col1, b_col2, b_col3, b_col4 = st.columns(4)
     cartes_baro = [
@@ -622,19 +584,17 @@ with st.sidebar:
         label_visibility="collapsed"
     )
 
-# --- AFFICHAGE DU CONTENU PRINCIPAL ---
+# --- AFFICHAGE DU CONTENU PRINCIPAL (LECTURE EN CACHE) ---
 if mode_affichage == "Édition du jour":
-    if not os.path.exists("briefings.json"):
+    donnees = charger_fichier_json("briefings.json")
+    if not donnees:
         st.info("L'édition du jour est en cours de préparation.")
         st.stop()
-    with open("briefings.json", "r", encoding="utf-8") as f:
-        donnees = json.load(f)
 else:
-    if not os.path.exists("historique.json"):
+    tout_historique = charger_fichier_json("historique.json")
+    if not tout_historique:
         st.info("Aucune édition archivée disponible pour le moment.")
         st.stop()
-    with open("historique.json", "r", encoding="utf-8") as f:
-        tout_historique = json.load(f)
 
     # --- RECHERCHE INTELLIGENTE DANS LES ARCHIVES ---
     col_date, col_search_arch = st.columns([1, 2])
