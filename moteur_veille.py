@@ -2,7 +2,9 @@ import os
 import re
 import json
 import time
+import socket
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import feedparser
@@ -11,6 +13,8 @@ from google import genai
 from pydantic import BaseModel
 import resend
 
+# Empêche tout blocage réseau prolongé sur les flux RSS
+socket.setdefaulttimeout(10)
 load_dotenv()
 
 class BriefingSchema(BaseModel):
@@ -119,7 +123,7 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                 derniere_erreur = e
                 err_str = str(e).upper()
                 if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    time.sleep(2)
+                    time.sleep(1.5)
                     continue
                 break
     raise derniere_erreur
@@ -162,7 +166,6 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
     }
 
 def generer_barometre_jour(client, briefings: list[dict], date_paris: str) -> dict | None:
-    """Produit les 4 indicateurs synthétiques du haut de page à partir des briefings du jour."""
     if not briefings:
         return None
 
@@ -240,7 +243,6 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
             b for b in briefings_du_jour if b["theme_id"] in abonne.get("themes", [])
         ]
 
-        # 1. Traitement du profil métier haute précision s'il existe
         profil_pro = abonne.get("profil_pro")
         if profil_pro and profil_pro.get("metier") and profil_pro.get("requete"):
             metier = profil_pro["metier"].strip()
@@ -275,14 +277,12 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
                         }
                     else:
                         cache_mots_cles[cle_pro] = None
-                    time.sleep(1.5)
                 except Exception:
                     cache_mots_cles[cle_pro] = None
 
             if cache_mots_cles.get(cle_pro):
                 blocs_abonne.insert(0, cache_mots_cles[cle_pro])
 
-        # 2. Traitement des mots-clés standards
         for mot_cle in abonne.get("mots_cles", []):
             mc_clean = mot_cle.strip()
             if not mc_clean:
@@ -294,7 +294,6 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
                     cache_mots_cles[mc_lower] = generer_briefing_rss(
                         client, f"custom_{mc_lower}", f"Dossier : {mc_clean}", url_rss, date_paris
                     )
-                    time.sleep(1.5)
                 except Exception:
                     cache_mots_cles[mc_lower] = None
 
@@ -328,6 +327,7 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
             print(f"Erreur d'envoi ({abonne['email']}) : {e}")
 
 def main():
+    debut = time.time()
     gemini_key = os.getenv("GEMINI_API_KEY")
     if not gemini_key:
         raise ValueError("Clé API manquante.")
@@ -335,15 +335,24 @@ def main():
     client = genai.Client(api_key=gemini_key)
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 
-    briefings = []
-    for theme in THEMES:
-        try:
-            resultat = generer_briefing_rss(client, theme["id"], theme["nom"], theme["url_rss"], date_paris)
-            if resultat:
-                briefings.append(resultat)
-            time.sleep(1.5)
-        except Exception as e:
-            print(f"Erreur sur {theme['nom']} : {e}")
+    # Traitement parallèle (5 rubriques simultanées) pour descendre sous 40 secondes
+    resultats_par_id = {}
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        futurs = {
+            executor.submit(generer_briefing_rss, client, t["id"], t["nom"], t["url_rss"], date_paris): t
+            for t in THEMES
+        }
+        for futur in as_completed(futurs):
+            theme = futurs[futur]
+            try:
+                res = futur.result()
+                if res:
+                    resultats_par_id[theme["id"]] = res
+            except Exception as e:
+                print(f"Erreur sur {theme['nom']} : {e}")
+
+    # Conserver l'ordre éditorial défini dans THEMES
+    briefings = [resultats_par_id[t["id"]] for t in THEMES if t["id"] in resultats_par_id]
 
     if not briefings:
         return
@@ -370,6 +379,7 @@ def main():
         json.dump(historique, f, ensure_ascii=False, indent=2)
 
     envoyer_emails_quotidiens(client, briefings, date_paris)
+    print(f"Édition générée en {round(time.time() - debut, 1)} secondes.")
 
 if __name__ == "__main__":
     main()
