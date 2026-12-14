@@ -101,25 +101,31 @@ class BarometreSchema(BaseModel):
     detail_agenda: str
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+    modeles = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     derniere_erreur = None
+
+    seuils_securite = [
+        {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+    ]
 
     for modele in modeles:
         for _ in range(2):
             try:
-                config = {}
+                config = {"safety_settings": seuils_securite}
                 if schema is not None:
-                    config = {
-                        "response_mime_type": "application/json",
-                        "response_schema": schema,
-                    }
+                    config["response_mime_type"] = "application/json"
+                    config["response_schema"] = schema
+
                 reponse = client.models.generate_content(
                     model=modele,
                     contents=prompt,
                     config=config,
                 )
                 if not reponse.text:
-                    raise ValueError("Réponse vide reçue du modèle.")
+                    raise ValueError("Réponse vide reçue.")
                 return reponse
             except Exception as e:
                 derniere_erreur = e
@@ -199,7 +205,7 @@ def generer_veille_sur_mesure(sujet: str):
 
     prompt = (
         f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
-        f"Synthétise ces actualités récentes sur le sujet '{sujet}' en français avec un ton sobre, journalistique et précis.\n"
+        f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français :\n"
         f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
         f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
         f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
@@ -316,8 +322,8 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                         try:
                             reponse_angle = generer_decryptage_angle(b, question_finale.strip())
                             st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
-                        except Exception as e:
-                            st.error(f"Impossible de générer l'éclairage ({type(e).__name__} : {e})")
+                        except Exception:
+                            st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
@@ -414,8 +420,8 @@ with st.container(border=True):
                     st.session_state["briefing_custom"] = resultat_custom
                 else:
                     st.warning("Aucune actualité récente trouvée sur ce sujet.")
-            except Exception as e:
-                st.error(f"Impossible de générer ce dossier pour le moment ({type(e).__name__} : {e})")
+            except Exception:
+                st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
     if "briefing_custom" in st.session_state:
         afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")

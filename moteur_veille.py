@@ -83,25 +83,31 @@ THEMES = [
 ]
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+    modeles = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     derniere_erreur = None
+
+    seuils_securite = [
+        {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+    ]
 
     for modele in modeles:
         for _ in range(2):
             try:
-                config = {}
+                config = {"safety_settings": seuils_securite}
                 if schema is not None:
-                    config = {
-                        "response_mime_type": "application/json",
-                        "response_schema": schema,
-                    }
+                    config["response_mime_type"] = "application/json"
+                    config["response_schema"] = schema
+
                 reponse = client.models.generate_content(
                     model=modele,
                     contents=prompt,
                     config=config,
                 )
                 if not reponse.text:
-                    raise ValueError("Réponse vide reçue du modèle.")
+                    raise ValueError("Réponse vide reçue.")
                 return reponse
             except Exception as e:
                 derniere_erreur = e
@@ -129,7 +135,7 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
 
     prompt = (
         f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
-        f"Synthétise ces actualités récentes sur le thème '{theme_nom}' en français avec un ton sobre, journalistique et précis.\n"
+        f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le thème '{theme_nom}' en français :\n"
         f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
         f"- 'points_cles' : liste de 4 à 5 points détaillés (2 à 3 phrases complètes par point avec contexte, faits précis et chiffres).\n"
         f"- 'analyse_approfondie' : un décryptage de 3 paragraphes (180 à 250 mots) expliquant les enjeux de fond et les conséquences à moyen terme.\n"
