@@ -3,8 +3,16 @@
     "email": "romaintheaud7@gmail.com",
     "themes": [
       "bourse",
-      "tech_ia",
-      "crypto"
-    ]
+      "tech_innovation",
+      "economie",
+      "crypto",
+      "geopolitique",
+      "immobilier",
+      "energie",
+      "sante",
+      "industrie",
+      "consommation"
+    ],
+    "mots_cles": []
   }
 ]
