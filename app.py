@@ -193,7 +193,6 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         sources = b.get("sources", [])
         col_src, col_dl = st.columns([3, 1])
         with col_src:
-            with col_src:
             if sources:
                 with st.expander(f"Consulter les {len(sources)} sources"):
                     for s in sources:
@@ -224,7 +223,6 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 key=f"dl_{b['theme_id']}_{b['date']}_{suffixe_cle}",
                 use_container_width=True
             )
-
 # --- EN-TÊTE ÉDITORIAL ---
 st.markdown("<div class='hero-title'>Briefing Matinal</div>", unsafe_allow_html=True)
 st.markdown(
