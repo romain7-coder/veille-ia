@@ -27,6 +27,7 @@ jobs:
       - name: Exécuter le moteur de veille IA
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: python moteur_veille.py
 
       - name: Sauvegarder les nouveaux briefings sur GitHub
