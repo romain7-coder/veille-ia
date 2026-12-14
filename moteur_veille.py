@@ -19,6 +19,16 @@ class BriefingSchema(BaseModel):
     analyse_approfondie: str
     a_surveiller: str
 
+class BarometreSchema(BaseModel):
+    tendance_marches: str
+    detail_marches: str
+    fait_geopolitique: str
+    detail_geopolitique: str
+    secteur_mouvement: str
+    detail_secteur: str
+    agenda_jour: str
+    detail_agenda: str
+
 THEMES = [
     {
         "id": "bourse",
@@ -72,7 +82,7 @@ THEMES = [
     }
 ]
 
-def appeler_modele_securise(client, prompt: str):
+def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
     derniere_erreur = None
 
@@ -84,7 +94,7 @@ def appeler_modele_securise(client, prompt: str):
                     contents=prompt,
                     config={
                         "response_mime_type": "application/json",
-                        "response_schema": BriefingSchema,
+                        "response_schema": schema,
                     },
                 )
             except Exception as e:
@@ -120,7 +130,7 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
         f"Sources brutes :\n{contexte_articles}"
     )
 
-    reponse = appeler_modele_securise(client, prompt)
+    reponse = appeler_modele_securise(client, prompt, schema=BriefingSchema)
     donnees = json.loads(reponse.text)
 
     return {
@@ -131,6 +141,30 @@ def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, da
         "sources": sources_liste,
         **donnees
     }
+
+def generer_barometre_jour(client, briefings: list[dict], date_paris: str) -> dict | None:
+    """Produit les 4 indicateurs synthétiques du haut de page à partir des briefings du jour."""
+    if not briefings:
+        return None
+
+    resume_global = "\n".join(
+        [f"- {b['theme_nom']} : {b['titre_du_jour']} ({b['humeur_marche']})" for b in briefings]
+    )
+    prompt = (
+        "À partir de ces synthèses matinales, extrais 4 indicateurs ultra-concis pour un tableau de bord exécutif en français :\n"
+        "- 'tendance_marches' (max 3 mots, ex: 'Prudence sur les taux') et 'detail_marches' (1 phrase courte max 12 mots)\n"
+        "- 'fait_geopolitique' (max 3 mots) et 'detail_geopolitique' (1 phrase courte max 12 mots)\n"
+        "- 'secteur_mouvement' (max 3 mots, ex: 'Énergie & Tech') et 'detail_secteur' (1 phrase courte max 12 mots)\n"
+        "- 'agenda_jour' (max 3 mots, ex: 'Décision BCE') et 'detail_agenda' (1 phrase courte max 12 mots)\n\n"
+        f"Synthèses :\n{resume_global}"
+    )
+    try:
+        reponse = appeler_modele_securise(client, prompt, schema=BarometreSchema)
+        data = json.loads(reponse.text)
+        return {"date": date_paris, **data}
+    except Exception as e:
+        print(f"Erreur baromètre : {e}")
+        return None
 
 def construire_bloc_html(b: dict) -> str:
     points_li = "".join(
@@ -254,6 +288,11 @@ def main():
 
     with open("briefings.json", "w", encoding="utf-8") as f:
         json.dump(briefings, f, ensure_ascii=False, indent=2)
+
+    barometre = generer_barometre_jour(client, briefings, date_paris)
+    if barometre:
+        with open("barometre.json", "w", encoding="utf-8") as f:
+            json.dump(barometre, f, ensure_ascii=False, indent=2)
 
     historique = []
     if os.path.exists("historique.json"):

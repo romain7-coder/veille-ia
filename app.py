@@ -25,7 +25,7 @@ st.markdown("""
     .block-container {
         padding-top: 2rem;
         padding-bottom: 3rem;
-        max-width: 1100px;
+        max-width: 1120px;
     }
     .hero-title {
         font-size: 2.3rem;
@@ -36,7 +36,7 @@ st.markdown("""
     .hero-subtitle {
         font-size: 1.05rem;
         opacity: 0.75;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.4rem;
     }
     .badge-pill {
         display: inline-block;
@@ -47,6 +47,30 @@ st.markdown("""
         background-color: rgba(59, 130, 246, 0.12);
         color: #2563eb;
         margin-bottom: 0.6rem;
+    }
+    .baro-card {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 12px 14px;
+        height: 100%;
+    }
+    .baro-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.65;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .baro-val {
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .baro-desc {
+        font-size: 0.82rem;
+        opacity: 0.8;
+        line-height: 1.35;
     }
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
@@ -66,20 +90,33 @@ class BriefingSchema(BaseModel):
     analyse_approfondie: str
     a_surveiller: str
 
-def appeler_modele_securise(client, prompt: str):
+class BarometreSchema(BaseModel):
+    tendance_marches: str
+    detail_marches: str
+    fait_geopolitique: str
+    detail_geopolitique: str
+    secteur_mouvement: str
+    detail_secteur: str
+    agenda_jour: str
+    detail_agenda: str
+
+def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
     derniere_erreur = None
 
     for modele in modeles:
         for _ in range(2):
             try:
+                config = {}
+                if schema is not None:
+                    config = {
+                        "response_mime_type": "application/json",
+                        "response_schema": schema,
+                    }
                 return client.models.generate_content(
                     model=modele,
                     contents=prompt,
-                    config={
-                        "response_mime_type": "application/json",
-                        "response_schema": BriefingSchema,
-                    },
+                    config=config,
                 )
             except Exception as e:
                 derniere_erreur = e
@@ -88,6 +125,60 @@ def appeler_modele_securise(client, prompt: str):
                     continue
                 raise e
     raise derniere_erreur
+
+def obtenir_barometre(briefings: list[dict]) -> dict | None:
+    """Charge barometre.json ou le synthétise à la volée si le fichier n'est pas encore généré."""
+    if os.path.exists("barometre.json"):
+        try:
+            with open("barometre.json", "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+
+    if "barometre_cache" in st.session_state:
+        return st.session_state["barometre_cache"]
+
+    if not briefings or not os.getenv("GEMINI_API_KEY"):
+        return None
+
+    resume_global = "\n".join(
+        [f"- {b['theme_nom']} : {b['titre_du_jour']} ({b['humeur_marche']})" for b in briefings]
+    )
+    prompt = (
+        "À partir de ces synthèses matinales, extrais 4 indicateurs ultra-concis pour un tableau de bord exécutif en français :\n"
+        "- 'tendance_marches' (max 3 mots) et 'detail_marches' (1 phrase courte max 12 mots)\n"
+        "- 'fait_geopolitique' (max 3 mots) et 'detail_geopolitique' (1 phrase courte max 12 mots)\n"
+        "- 'secteur_mouvement' (max 3 mots) et 'detail_secteur' (1 phrase courte max 12 mots)\n"
+        "- 'agenda_jour' (max 3 mots) et 'detail_agenda' (1 phrase courte max 12 mots)\n\n"
+        f"Synthèses :\n{resume_global}"
+    )
+    try:
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        reponse = appeler_modele_securise(client, prompt, schema=BarometreSchema)
+        data = json.loads(reponse.text)
+        st.session_state["barometre_cache"] = data
+        return data
+    except Exception:
+        return None
+
+def generer_decryptage_angle(briefing: dict, angle: str) -> str:
+    """Génère un éclairage ciblé à partir d'un briefing existant."""
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    contexte = (
+        f"Rubrique : {briefing['theme_nom']}\n"
+        f"Titre : {briefing['titre_du_jour']}\n"
+        f"En bref : {briefing['humeur_marche']}\n"
+        f"Faits : {' '.join(briefing['points_cles'])}\n"
+        f"Analyse : {briefing.get('analyse_approfondie', '')}"
+    )
+    prompt = (
+        f"Tu es analyste économique senior. En te basant strictement sur le dossier ci-dessous, "
+        f"réponds en français à la demande suivante : « {angle} ».\n"
+        f"Sois direct, concret et structuré en 2 courts paragraphes ou 3 points clés maximum (120 mots max).\n\n"
+        f"Dossier :\n{contexte}"
+    )
+    reponse = appeler_modele_securise(client, prompt, schema=None)
+    return reponse.text
 
 def generer_veille_sur_mesure(sujet: str):
     requete_encodee = urllib.parse.quote(sujet)
@@ -112,7 +203,7 @@ def generer_veille_sur_mesure(sujet: str):
         f"Sources :\n{contexte}"
     )
 
-    reponse = appeler_modele_securise(client, prompt)
+    reponse = appeler_modele_securise(client, prompt, schema=BriefingSchema)
     data = json.loads(reponse.text)
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 
@@ -170,6 +261,8 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
 
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
     nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
+    cle_unique = f"{b['theme_id']}_{b['date']}_{suffixe_cle}"
+
     with st.container(border=True):
         col1, col2 = st.columns([4, 1])
         with col1:
@@ -190,6 +283,42 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
 
         st.warning(f"**À surveiller :** {b['a_surveiller']}")
 
+        # --- MODE DÉCRYPTAGE / IMPACT INTERACTIF ---
+        with st.expander("Décryptage & Impact ciblé"):
+            angles_predefinis = [
+                "Conséquences concrètes pour les entreprises et PME françaises",
+                "Qui sont les gagnants et les perdants de cette situation ?",
+                "Expliquer les enjeux et le contexte en 30 secondes",
+                "Question libre..."
+            ]
+            choix_angle = st.selectbox(
+                "Angle d'analyse",
+                angles_predefinis,
+                key=f"sel_angle_{cle_unique}",
+                label_visibility="collapsed"
+            )
+            question_finale = choix_angle
+            if choix_angle == "Question libre...":
+                question_finale = st.text_input(
+                    "Votre question sur ce dossier",
+                    placeholder="Ex. Quel impact sur les taux immobiliers d'ici 6 mois ?",
+                    key=f"txt_angle_{cle_unique}",
+                    label_visibility="collapsed"
+                )
+
+            if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}"):
+                if question_finale and question_finale.strip():
+                    with st.spinner("Rédaction de l'éclairage..."):
+                        try:
+                            reponse_angle = generer_decryptage_angle(b, question_finale.strip())
+                            st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
+                        except Exception:
+                            st.error("Service momentanément indisponible. Réessayez dans un instant.")
+
+            if f"res_angle_{cle_unique}" in st.session_state:
+                st.markdown(st.session_state[f"res_angle_{cle_unique}"])
+
+        # --- SOURCES & EXPORT ---
         sources = b.get("sources", [])
         col_src, col_dl = st.columns([3, 1])
         with col_src:
@@ -220,7 +349,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 data=contenu_export,
                 file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
                 mime="text/markdown",
-                key=f"dl_{b['theme_id']}_{b['date']}_{suffixe_cle}",
+                key=f"dl_{cle_unique}",
                 use_container_width=True
             )
 
@@ -230,6 +359,36 @@ st.markdown(
     "<div class='hero-subtitle'>L'essentiel de l'actualité économique, technologique et financière synthétisé chaque matin à 7h00.</div>",
     unsafe_allow_html=True
 )
+
+# --- BAROMÈTRE & CHIFFRES CLÉS DU JOUR ---
+donnees_jour_baro = []
+if os.path.exists("briefings.json"):
+    try:
+        with open("briefings.json", "r", encoding="utf-8") as f:
+            donnees_jour_baro = json.load(f)
+    except Exception:
+        pass
+
+baro = obtenir_barometre(donnees_jour_baro)
+if baro:
+    b_col1, b_col2, b_col3, b_col4 = st.columns(4)
+    cartes_baro = [
+        (b_col1, "📈 Marchés", baro.get("tendance_marches", ""), baro.get("detail_marches", "")),
+        (b_col2, "🌍 Géopolitique", baro.get("fait_geopolitique", ""), baro.get("detail_geopolitique", "")),
+        (b_col3, "⚡ Secteur clé", baro.get("secteur_mouvement", ""), baro.get("detail_secteur", "")),
+        (b_col4, "📅 À l'agenda", baro.get("agenda_jour", ""), baro.get("detail_agenda", "")),
+    ]
+    for col, label, val, desc in cartes_baro:
+        with col:
+            st.markdown(
+                f"<div class='baro-card'>"
+                f"<div class='baro-label'>{label}</div>"
+                f"<div class='baro-val'>{val}</div>"
+                f"<div class='baro-desc'>{desc}</div>"
+                f"</div>",
+                unsafe_allow_html=True
+            )
+    st.write("")
 
 # --- RECHERCHE SUR MESURE ---
 with st.container(border=True):
@@ -339,12 +498,34 @@ else:
     with open("historique.json", "r", encoding="utf-8") as f:
         tout_historique = json.load(f)
 
-    dates_dispos = sorted(
-        list({b["date"].split(" ")[0] for b in tout_historique}),
-        reverse=True
-    )
-    date_selectionnee = st.selectbox("Date de parution", dates_dispos)
-    donnees = [b for b in tout_historique if b["date"].startswith(date_selectionnee)]
+    # --- RECHERCHE INTELLIGENTE DANS LES ARCHIVES ---
+    col_date, col_search_arch = st.columns([1, 2])
+    with col_date:
+        dates_dispos = ["Toutes les dates"] + sorted(
+            list({b["date"].split(" ")[0] for b in tout_historique}),
+            reverse=True
+        )
+        date_selectionnee = st.selectbox("Date de parution", dates_dispos)
+    with col_search_arch:
+        mot_cle_archive = st.text_input(
+            "Rechercher dans les archives",
+            placeholder="Filtrer par mot-clé (ex. BCE, pétrole, immobilier, Bitcoin...)"
+        )
+
+    donnees = tout_historique
+    if date_selectionnee != "Toutes les dates":
+        donnees = [b for b in donnees if b["date"].startswith(date_selectionnee)]
+
+    if mot_cle_archive.strip():
+        terme = mot_cle_archive.strip().lower()
+        donnees = [
+            b for b in donnees
+            if terme in b.get("titre_du_jour", "").lower()
+            or terme in b.get("humeur_marche", "").lower()
+            or terme in b.get("analyse_approfondie", "").lower()
+            or any(terme in p.lower() for p in b.get("points_cles", []))
+        ]
+        st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
 
 briefings_filtres = [
     b for b in donnees
@@ -353,7 +534,7 @@ briefings_filtres = [
 ]
 
 if not briefings_filtres:
-    st.info("Sélectionnez au moins une rubrique dans le menu latéral.")
+    st.info("Aucun dossier ne correspond aux critères sélectionnés.")
 else:
     for idx, b in enumerate(briefings_filtres):
         afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
