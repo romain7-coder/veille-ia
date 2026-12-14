@@ -1,10 +1,9 @@
-﻿name: Veille IA Matinale
+name: Veille IA Matinale
 
 on:
   schedule:
-    # Exécution tous les jours à 06:00 UTC (soit 07:00 en hiver / 08:00 en été à Paris)
     - cron: '0 6 * * *'
-  workflow_dispatch: # Permet aussi de lancer le robot manuellement en un clic depuis GitHub
+  workflow_dispatch:
 
 permissions:
   contents: write
