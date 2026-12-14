@@ -1,6 +1,10 @@
 [
   {
     "email": "romaintheaud7@gmail.com",
-    "themes": ["bourse", "tech_ia", "crypto"]
+    "themes": [
+      "bourse",
+      "tech_ia",
+      "crypto"
+    ]
   }
 ]
