@@ -33,7 +33,6 @@ st.markdown("""
 <meta name="mobile-web-app-capable" content="yes">
 
 <style>
-    /* Espace suffisant en haut pour éviter que le titre soit coupé */
     .block-container {
         padding-top: 3.2rem !important;
         padding-bottom: 3rem;
@@ -41,29 +40,8 @@ st.markdown("""
         padding-right: 1.2rem;
         max-width: 1120px;
     }
-    /* Masquer complètement la barre latérale inutilisée */
     [data-testid="stSidebar"], [data-testid="collapsedControl"] {
         display: none !important;
-    }
-    /* Onglets pleine largeur divisés en 3 parts égales (Option 1) */
-    div[data-baseweb="tab-list"] {
-        display: flex !important;
-        width: 100% !important;
-        gap: 0 !important;
-    }
-    div[data-baseweb="tab-list"] > button {
-        flex: 1 1 0px !important;
-        width: 33.333% !important;
-        max-width: none !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        text-align: center !important;
-    }
-    div[data-baseweb="tab-list"] > button > div {
-        width: 100% !important;
-        display: flex !important;
-        justify-content: center !important;
     }
     .hero-title {
         font-size: 2.3rem;
@@ -123,16 +101,13 @@ st.markdown("""
         opacity: 0.8;
         line-height: 1.35;
     }
-    /* Zones tactiles confortables sur mobile et tablette */
     button[kind="primary"], button[kind="secondary"], .stDownloadButton button {
         min-height: 44px !important;
         border-radius: 8px !important;
     }
-    /* Évite le zoom automatique sur iOS Safari lors de la saisie */
     input, textarea, select {
         font-size: 16px !important;
     }
-    /* Adaptation spécifique smartphones (< 768px) */
     @media (max-width: 768px) {
         .block-container {
             padding-top: 2.8rem !important;
@@ -149,9 +124,6 @@ st.markdown("""
         h3 {
             font-size: 1.2rem !important;
             line-height: 1.3 !important;
-        }
-        div[data-baseweb="tab-list"] > button p {
-            font-size: 0.82rem !important;
         }
     }
     #MainMenu {visibility: hidden;}
@@ -491,15 +463,43 @@ if baro:
             )
     st.write("")
 
-# --- OUTILS : 3 ONGLETS PLEINE LARGEUR ---
-with st.container(border=True):
-    onglet_standard, onglet_metier, onglet_email = st.tabs([
-        "Dossier sur mesure",
-        "Veille Métier & Haute Précision",
-        "Recevoir l'édition à 7h00"
-    ])
+# --- OUTILS : 3 ONGLETS SUR 3 COLONNES ÉGALES (100 % PLEINE LARGEUR) ---
+if "onglet_outil" not in st.session_state:
+    st.session_state["onglet_outil"] = "dossier"
 
-    with onglet_standard:
+with st.container(border=True):
+    c_tab1, c_tab2, c_tab3 = st.columns(3)
+    with c_tab1:
+        if st.button(
+            "Dossier sur mesure",
+            use_container_width=True,
+            type="primary" if st.session_state["onglet_outil"] == "dossier" else "secondary",
+            key="nav_dossier"
+        ):
+            st.session_state["onglet_outil"] = "dossier"
+            st.rerun()
+    with c_tab2:
+        if st.button(
+            "Veille Métier & Haute Précision",
+            use_container_width=True,
+            type="primary" if st.session_state["onglet_outil"] == "metier" else "secondary",
+            key="nav_metier"
+        ):
+            st.session_state["onglet_outil"] = "metier"
+            st.rerun()
+    with c_tab3:
+        if st.button(
+            "Recevoir l'édition à 7h00",
+            use_container_width=True,
+            type="primary" if st.session_state["onglet_outil"] == "email" else "secondary",
+            key="nav_email"
+        ):
+            st.session_state["onglet_outil"] = "email"
+            st.rerun()
+
+    st.write("")
+
+    if st.session_state["onglet_outil"] == "dossier":
         col_input, col_btn = st.columns([4, 1])
         with col_input:
             sujet_custom = st.text_input(
@@ -521,7 +521,7 @@ with st.container(border=True):
                 except Exception:
                     st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
-    with onglet_metier:
+    elif st.session_state["onglet_outil"] == "metier":
         col_m1, col_m2 = st.columns([1.3, 2])
         with col_m1:
             profil_choisi = st.selectbox(
@@ -567,7 +567,7 @@ with st.container(border=True):
                 except Exception:
                     st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
-    with onglet_email:
+    elif st.session_state["onglet_outil"] == "email":
         st.caption("Recevez gratuitement chaque matin à 7h00 votre sélection de rubriques, mots-clés et veille métier.")
         with st.form("form_newsletter_integre"):
             col_em1, col_em2 = st.columns([1.2, 2])
