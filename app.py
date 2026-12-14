@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import os
+import time
 import base64
 import urllib.parse
 from datetime import datetime
@@ -27,6 +28,31 @@ class BriefingSchema(BaseModel):
     points_cles: list[str]
     a_surveiller: str
 
+
+def appeler_gemini_securise(client, prompt: str):
+    """Tente l'appel sur le modèle principal avec retry et bascule sur un modèle de secours en cas de pic 503."""
+    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    derniere_erreur = None
+
+    for modele in modeles:
+        for tentative in range(2):
+            try:
+                return client.models.generate_content(
+                    model=modele,
+                    contents=prompt,
+                    config={
+                        "response_mime_type": "application/json",
+                        "response_schema": BriefingSchema,
+                    },
+                )
+            except Exception as e:
+                derniere_erreur = e
+                if "503" in str(e) or "429" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(2)
+                    continue
+                raise e
+    raise derniere_erreur
+
 def generer_veille_sur_mesure(sujet: str):
     """Récupère les actualités RSS du sujet saisi et génère un briefing via Gemini."""
     requete_encodee = urllib.parse.quote(sujet)
@@ -45,14 +71,7 @@ def generer_veille_sur_mesure(sujet: str):
         f"en français, de manière claire, factuelle et actionnable :\n\n{contexte}"
     )
 
-    reponse = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config={
-            "response_mime_type": "application/json",
-            "response_schema": BriefingSchema,
-        },
-    )
+    reponse = appeler_gemini_securise(client, prompt)
     data = json.loads(reponse.text)
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 

@@ -1,5 +1,6 @@
 import os
 import json
+import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import feedparser
@@ -75,6 +76,27 @@ def generer_briefing_theme(client, theme: dict, date_paris: str) -> dict | None:
         "nb_sources": len(articles),
         **donnees
     }
+
+    reponse = None
+    for modele in ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]:
+        for _ in range(2):
+            try:
+                reponse = client.models.generate_content(
+                    model=modele,
+                    contents=prompt,
+                    config={
+                        "response_mime_type": "application/json",
+                        "response_schema": BriefingSchema,
+                    },
+                )
+                break
+            except Exception as e:
+                if "503" in str(e) or "429" in str(e) or "UNAVAILABLE" in str(e):
+                    time.sleep(2)
+                    continue
+                raise e
+        if reponse:
+            break
 
 def envoyer_emails_quotidiens(briefings_du_jour: list[dict]):
     """Envoie les briefings personnalisés par e-mail aux abonnés via Resend."""
