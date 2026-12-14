@@ -168,61 +168,72 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
         return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
     return False, "Impossible d'enregistrer votre inscription pour le moment."
 
-def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
-    nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
-    with st.container(border=True):
-        col1, col2 = st.columns([4, 1])
-        with col1:
-            st.markdown(f"<span class='badge-pill'>{nom_affiche}</span>", unsafe_allow_html=True)
-            st.subheader(b["titre_du_jour"])
-        with col2:
-            st.caption(f"{b['date']}\n\n{b['nb_sources']} sources vérifiées")
+# --- BARRE LATÉRALE ---
+with st.sidebar:
+    st.subheader("Rubriques")
+    themes_disponibles = {
+        "bourse": "📈 Bourse & Marchés",
+        "tech_innovation": "💻 Tech & Innovation",
+        "crypto": "🪙 Crypto & Actifs numériques",
+        "geopolitique": "🌍 Géopolitique & International",
+        "economie": "🏦 Économie & Macroéconomie",
+        "immobilier": "🏢 Immobilier & Patrimoine",
+        "energie": "⚡ Énergie & Transition",
+        "sante": "🏥 Santé & Sciences",
+        "industrie": "🏭 Industrie, Auto & Défense",
+        "consommation": "🛍️ Consommation, Luxe & Retail"
+    }
 
-        st.info(f"**En bref :** {b['humeur_marche']}")
+    tout_cocher = st.checkbox("Tout afficher (10 rubriques)", value=False)
+    themes_par_defaut = ["bourse", "tech_innovation", "crypto"]
 
-        for point in b["points_cles"]:
-            st.markdown(f"- {point}")
+    themes_choisis = [
+        cle for cle, label in themes_disponibles.items()
+        if st.checkbox(
+            label,
+            value=(True if tout_cocher else cle in themes_par_defaut),
+            key=f"chk_{cle}_{tout_cocher}"
+        )
+    ]
 
-        analyse_longue = b.get("analyse_approfondie")
-        if analyse_longue:
-            with st.expander("Lire l'analyse approfondie"):
-                st.markdown(analyse_longue)
+    st.divider()
 
-        st.warning(f"**À surveiller :** {b['a_surveiller']}")
+    st.subheader("Édition matinale par e-mail")
+    st.caption("Recevez gratuitement votre sélection chaque jour à 7h00.")
+    with st.form("form_newsletter"):
+        email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
+        themes_email = st.multiselect(
+            "Rubriques",
+            options=list(themes_disponibles.keys()),
+            default=["bourse", "tech_innovation", "economie"],
+            format_func=lambda x: themes_disponibles[x]
+        )
+        mots_cles_input = st.text_input(
+            "Sujets personnalisés",
+            placeholder="Ex. NVIDIA, Immobilier, Luxe"
+        )
+        submit_sub = st.form_submit_button("S'abonner gratuitement", use_container_width=True, type="primary")
+        if submit_sub:
+            mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
+            if "@" not in email_user or (not themes_email and not mots_cles_liste):
+                st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
+            else:
+                with st.spinner("Validation..."):
+                    ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste)
+                    if ok:
+                        st.success(msg)
+                    else:
+                        st.error(msg)
 
-        sources = b.get("sources", [])
-        col_src, col_dl = st.columns([3, 1])
-        with col_src:
-            if sources:
-                with st.expander(f"Consulter les {len(sources)} sources"):
-                    for s in sources:
-                        parties = s["titre"].rsplit(" - ", 1)
-                        titre_propre = parties[0]
-                        media = parties[1] if len(parties) > 1 else "Source presse"
-                        st.markdown(
-                            f"• [{titre_propre}]({s['lien']}) — <span style='font-size:0.82rem; color:#64748b;'>{media}</span>",
-                            unsafe_allow_html=True
-                        )
-        with col_dl:
-            points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
-            sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
-            contenu_export = (
-                f"# {nom_affiche} — {b['titre_du_jour']}\n"
-                f"{b['date']} • {b['nb_sources']} sources\n\n"
-                f"**En bref :** {b['humeur_marche']}\n\n"
-                f"## Faits marquants\n{points_texte}\n\n"
-                f"## Analyse approfondie\n{analyse_longue or ''}\n\n"
-                f"**À surveiller :** {b['a_surveiller']}\n\n"
-                f"## Sources\n{sources_texte}\n"
-            )
-            st.download_button(
-                label="Exporter (.md)",
-                data=contenu_export,
-                file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
-                mime="text/markdown",
-                key=f"dl_{b['theme_id']}_{b['date']}_{suffixe_cle}",
-                use_container_width=True
-            )
+    st.divider()
+
+    st.subheader("Archives")
+    mode_affichage = st.radio(
+        "Édition",
+        ["Édition du jour", "Éditions précédentes"],
+        label_visibility="collapsed"
+    )
+
 # --- EN-TÊTE ÉDITORIAL ---
 st.markdown("<div class='hero-title'>Briefing Matinal</div>", unsafe_allow_html=True)
 st.markdown(
@@ -331,7 +342,11 @@ else:
     date_selectionnee = st.selectbox("Date de parution", dates_dispos)
     donnees = [b for b in tout_historique if b["date"].startswith(date_selectionnee)]
 
-briefings_filtres = [b for b in donnees if b.get("theme_id") in themes_choisis]
+briefings_filtres = [
+    b for b in donnees
+    if b.get("theme_id") in themes_choisis
+    or (b.get("theme_id") == "tech_ia" and "tech_innovation" in themes_choisis)
+]
 
 if not briefings_filtres:
     st.info("Sélectionnez au moins une rubrique dans le menu latéral.")

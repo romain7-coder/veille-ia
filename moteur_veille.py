@@ -26,7 +26,7 @@ THEMES = [
         "url_rss": "https://news.google.com/rss/search?q=bourse+march%C3%A9s+financiers+CAC40+Wall+Street&hl=fr&gl=FR&ceid=FR:fr"
     },
     {
-        "id": "tech_ia",
+        "id": "tech_innovation",
         "nom": "💻 Tech & Innovation",
         "url_rss": "https://news.google.com/rss/search?q=technologie+innovation+startup+num%C3%A9rique+Google+Apple&hl=fr&gl=FR&ceid=FR:fr"
     },
@@ -34,6 +34,41 @@ THEMES = [
         "id": "crypto",
         "nom": "🪙 Crypto & Actifs numériques",
         "url_rss": "https://news.google.com/rss/search?q=cryptomonnaie+bitcoin+ethereum+blockchain&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "geopolitique",
+        "nom": "🌍 Géopolitique & International",
+        "url_rss": "https://news.google.com/rss/search?q=g%C3%A9opolitique+diplomatie+relations+internationales+Union+Europ%C3%A9enne&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "economie",
+        "nom": "🏦 Économie & Macroéconomie",
+        "url_rss": "https://news.google.com/rss/search?q=%C3%A9conomie+inflation+taux+BCE+croissance+PIB&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "immobilier",
+        "nom": "🏢 Immobilier & Patrimoine",
+        "url_rss": "https://news.google.com/rss/search?q=immobilier+cr%C3%A9dit+logement+investissement+patrimoine&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "energie",
+        "nom": "⚡ Énergie & Transition",
+        "url_rss": "https://news.google.com/rss/search?q=%C3%A9nergie+nucl%C3%A9aire+renouvelable+p%C3%A9trole+%C3%A9lectricit%C3%A9&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "sante",
+        "nom": "🏥 Santé & Sciences",
+        "url_rss": "https://news.google.com/rss/search?q=sant%C3%A9+biotech+m%C3%A9decine+recherche+scientifique+pharmacie&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "industrie",
+        "nom": "🏭 Industrie, Auto & Défense",
+        "url_rss": "https://news.google.com/rss/search?q=industrie+automobile+a%C3%A9ronautique+d%C3%A9fense+usine&hl=fr&gl=FR&ceid=FR:fr"
+    },
+    {
+        "id": "consommation",
+        "nom": "🛍️ Consommation, Luxe & Retail",
+        "url_rss": "https://news.google.com/rss/search?q=luxe+distribution+commerce+consommation+LVMH&hl=fr&gl=FR&ceid=FR:fr"
     }
 ]
 
@@ -163,6 +198,7 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
                     cache_mots_cles[mc_lower] = generer_briefing_rss(
                         client, f"custom_{mc_lower}", f"Dossier : {mc_clean}", url_rss, date_paris
                     )
+                    time.sleep(1.5)
                 except Exception:
                     cache_mots_cles[mc_lower] = None
 
@@ -209,6 +245,7 @@ def main():
             resultat = generer_briefing_rss(client, theme["id"], theme["nom"], theme["url_rss"], date_paris)
             if resultat:
                 briefings.append(resultat)
+            time.sleep(1.5)
         except Exception as e:
             print(f"Erreur sur {theme['nom']} : {e}")
 
@@ -227,7 +264,7 @@ def main():
             historique = []
 
     historique.extend(briefings)
-    historique = historique[-45:]
+    historique = historique[-140:]
     with open("historique.json", "w", encoding="utf-8") as f:
         json.dump(historique, f, ensure_ascii=False, indent=2)
 
