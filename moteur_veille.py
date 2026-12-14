@@ -234,6 +234,49 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
             b for b in briefings_du_jour if b["theme_id"] in abonne.get("themes", [])
         ]
 
+        # 1. Traitement du profil métier haute précision s'il existe
+        profil_pro = abonne.get("profil_pro")
+        if profil_pro and profil_pro.get("metier") and profil_pro.get("requete"):
+            metier = profil_pro["metier"].strip()
+            req = profil_pro["requete"].strip()
+            cle_pro = f"pro_{metier.lower()}_{req.lower()}"
+            if cle_pro not in cache_mots_cles:
+                url_rss = f"https://news.google.com/rss/search?q={urllib.parse.quote(req)}&hl=fr&gl=FR&ceid=FR:fr"
+                try:
+                    flux = feedparser.parse(url_rss)
+                    articles = flux.entries[:15]
+                    if articles:
+                        contexte = "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles])
+                        sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
+                        prompt_pro = (
+                            f"Tu es analyste senior spécialisé pour un professionnel exerçant le métier : '{metier}'. "
+                            f"Analyse ces actualités récentes sur '{req}' en français avec un niveau de précision technique élevé.\n"
+                            f"- 'humeur_marche' : 2 phrases techniques résumant le biais dominant ou la dynamique opérationnelle.\n"
+                            f"- 'points_cles' : 5 signaux précis et chiffrés directement exploitables par un '{metier}'.\n"
+                            f"- 'analyse_approfondie' : décryptage opérationnel de 3 paragraphes (200 à 260 mots) : catalyseurs, risques techniques/réglementaires et scénarios court terme.\n"
+                            f"- 'a_surveiller' : 2 phrases listant les prochaines échéances critiques ou seuils décisifs.\n\n"
+                            f"Sources :\n{contexte}"
+                        )
+                        rep = appeler_modele_securise(client, prompt_pro, schema=BriefingSchema)
+                        data_pro = json.loads(rep.text)
+                        cache_mots_cles[cle_pro] = {
+                            "theme_id": "pro_metier",
+                            "theme_nom": f"Veille Métier • {metier} ({req})",
+                            "date": date_paris,
+                            "nb_sources": len(articles),
+                            "sources": sources_liste,
+                            **data_pro
+                        }
+                    else:
+                        cache_mots_cles[cle_pro] = None
+                    time.sleep(1.5)
+                except Exception:
+                    cache_mots_cles[cle_pro] = None
+
+            if cache_mots_cles.get(cle_pro):
+                blocs_abonne.insert(0, cache_mots_cles[cle_pro])
+
+        # 2. Traitement des mots-clés standards
         for mot_cle in abonne.get("mots_cles", []):
             mc_clean = mot_cle.strip()
             if not mc_clean:
@@ -277,7 +320,7 @@ def envoyer_emails_quotidiens(client, briefings_du_jour: list[dict], date_paris:
             print(f"Édition envoyée à {abonne['email']}")
         except Exception as e:
             print(f"Erreur d'envoi ({abonne['email']}) : {e}")
-
+            
 def main():
     gemini_key = os.getenv("GEMINI_API_KEY")
     if not gemini_key:

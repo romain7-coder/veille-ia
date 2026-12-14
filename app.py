@@ -48,6 +48,16 @@ st.markdown("""
         color: #2563eb;
         margin-bottom: 0.6rem;
     }
+    .badge-pro {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background-color: rgba(16, 185, 129, 0.14);
+        color: #059669;
+        margin-bottom: 0.6rem;
+    }
     .baro-card {
         border: 1px solid rgba(148, 163, 184, 0.25);
         border-radius: 8px;
@@ -82,6 +92,33 @@ for secret_key in ["GEMINI_API_KEY", "RESEND_API_KEY", "GITHUB_TOKEN"]:
         os.environ[secret_key] = st.secrets[secret_key]
 
 REPO_GITHUB = "romain7-coder/veille-ia"
+
+PROFILS_METIERS = {
+    "Trader Crypto & DeFi": {
+        "requete_defaut": "Bitcoin ETF flux liquidations funding rate SEC MiCA DeFi",
+        "focus": "Flux institutionnels (ETF spot), liquidations, funding rates, annonces macro (Fed/CPI), régulation (SEC/MiCA), mises à jour protocoles et mouvements on-chain majeurs."
+    },
+    "Gérant de Portefeuille / Finance": {
+        "requete_defaut": "taux obligataires Fed BCE résultats trimestriels valorisation actions",
+        "focus": "Rendements obligataires, politique monétaire, révisions de bénéfices (EPS), valorisations sectorielles, flux de capitaux et indicateurs macroéconomiques avancés."
+    },
+    "Directeur Achats & Supply Chain": {
+        "requete_defaut": "matières premières fret maritime pénurie chaîne approvisionnement coûts",
+        "focus": "Prix des matières premières et métaux, indices du fret maritime, tensions logistiques, goulets d'étranglement fournisseurs et droits de douane."
+    },
+    "Juriste Affaires & Conformité": {
+        "requete_defaut": "réglementation européenne directive conformité RGPD sanctions jurisprudence",
+        "focus": "Nouvelles directives européennes, décisions des régulateurs (AMF, CNIL, Autorité de la concurrence), obligations de conformité et évolutions jurisprudentielles."
+    },
+    "Investisseur Immobilier Pro": {
+        "requete_defaut": "taux crédit immobilier SCPI rendement locatif fiscalité construction",
+        "focus": "Évolution des taux d'emprunt, rendements locatifs, valorisation des SCPI et foncières, normes énergétiques (DPE) et fiscalité immobilière."
+    },
+    "Profil métier personnalisé...": {
+        "requete_defaut": "",
+        "focus": "Données chiffrées, signaux faibles opérationnels, évolutions réglementaires et décisions stratégiques directement exploitables dans l'exercice de ce métier."
+    }
+}
 
 class BriefingSchema(BaseModel):
     titre_du_jour: str
@@ -137,7 +174,6 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     raise derniere_erreur
 
 def obtenir_barometre(briefings: list[dict]) -> dict | None:
-    """Charge barometre.json ou le synthétise à la volée si le fichier n'est pas encore généré."""
     if os.path.exists("barometre.json"):
         try:
             with open("barometre.json", "r", encoding="utf-8") as f:
@@ -172,7 +208,6 @@ def obtenir_barometre(briefings: list[dict]) -> dict | None:
         return None
 
 def generer_decryptage_angle(briefing: dict, angle: str) -> str:
-    """Génère un éclairage ciblé à partir d'un briefing existant."""
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     contexte = (
         f"Rubrique : {briefing['theme_nom']}\n"
@@ -190,11 +225,11 @@ def generer_decryptage_angle(briefing: dict, angle: str) -> str:
     reponse = appeler_modele_securise(client, prompt, schema=None)
     return reponse.text
 
-def generer_veille_sur_mesure(sujet: str):
+def generer_veille_sur_mesure(sujet: str, metier: str = "", focus_metier: str = ""):
     requete_encodee = urllib.parse.quote(sujet)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
     flux = feedparser.parse(url_rss)
-    articles = flux.entries[:12]
+    articles = flux.entries[:15]
 
     if not articles:
         return None
@@ -203,30 +238,45 @@ def generer_veille_sur_mesure(sujet: str):
     sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-    prompt = (
-        f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
-        f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français :\n"
-        f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
-        f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
-        f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
-        f"- 'a_surveiller' : 2 phrases sur les prochaines échéances clés.\n\n"
-        f"Sources :\n{contexte}"
-    )
+    if metier:
+        prompt = (
+            f"Tu es analyste senior spécialisé pour un professionnel exerçant le métier : '{metier}'. "
+            f"Analyse ces actualités récentes sur '{sujet}' en français avec un niveau de précision technique élevé, sans vulgarisation inutile.\n"
+            f"Critères prioritaires pour ce métier : {focus_metier}\n"
+            f"- 'humeur_marche' : 2 phrases techniques résumant le biais dominant, la volatilité ou la dynamique opérationnelle immédiate.\n"
+            f"- 'points_cles' : 5 signaux précis et chiffrés (seuils, volumes, flux, décisions, taux, textes) directement exploitables par un '{metier}'.\n"
+            f"- 'analyse_approfondie' : décryptage opérationnel de 3 paragraphes (200 à 260 mots) : 1) Catalyseurs et mécanique de fond, 2) Risques techniques ou réglementaires immédiats, 3) Scénarios à surveiller à court terme.\n"
+            f"- 'a_surveiller' : 2 phrases listant les prochaines échéances critiques, publications de chiffres ou seuils décisifs.\n\n"
+            f"Sources :\n{contexte}"
+        )
+        badge_nom = f"Veille Métier • {metier} ({sujet})"
+    else:
+        prompt = (
+            f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
+            f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français :\n"
+            f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
+            f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
+            f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
+            f"- 'a_surveiller' : 2 phrases sur les prochaines échéances clés.\n\n"
+            f"Sources :\n{contexte}"
+        )
+        badge_nom = f"Dossier : {sujet}"
 
     reponse = appeler_modele_securise(client, prompt, schema=BriefingSchema)
     data = json.loads(reponse.text)
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 
     return {
-        "theme_id": "custom",
-        "theme_nom": f"Dossier : {sujet}",
+        "theme_id": "pro_metier" if metier else "custom",
+        "theme_nom": badge_nom,
+        "est_pro": bool(metier),
         "date": date_paris,
         "nb_sources": len(articles),
         "sources": sources_liste,
         **data
     }
 
-def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
+def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], profil_pro: dict | None = None):
     token = os.getenv("GITHUB_TOKEN")
     if not token:
         return False, "Service d'inscription temporairement indisponible."
@@ -247,11 +297,15 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
         abonnes = json.loads(base64.b64decode(contenu_b64).decode("utf-8"))
 
     abonnes = [a for a in abonnes if a["email"].lower() != email.lower()]
-    abonnes.append({
+    entree = {
         "email": email.strip(),
         "themes": themes,
         "mots_cles": mots_cles
-    })
+    }
+    if profil_pro:
+        entree["profil_pro"] = profil_pro
+
+    abonnes.append(entree)
 
     nouveau_contenu = base64.b64encode(
         json.dumps(abonnes, ensure_ascii=False, indent=2).encode("utf-8")
@@ -272,11 +326,12 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
     nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
     cle_unique = f"{b['theme_id']}_{b['date']}_{suffixe_cle}"
+    classe_badge = "badge-pro" if b.get("est_pro") else "badge-pill"
 
     with st.container(border=True):
         col1, col2 = st.columns([4, 1])
         with col1:
-            st.markdown(f"<span class='badge-pill'>{nom_affiche}</span>", unsafe_allow_html=True)
+            st.markdown(f"<span class='{classe_badge}'>{nom_affiche}</span>", unsafe_allow_html=True)
             st.subheader(b["titre_du_jour"])
         with col2:
             st.caption(f"{b['date']}\n\n{b['nb_sources']} sources vérifiées")
@@ -400,28 +455,77 @@ if baro:
             )
     st.write("")
 
-# --- RECHERCHE SUR MESURE ---
+# --- RECHERCHE SUR MESURE & VEILLE MÉTIER ---
 with st.container(border=True):
-    col_input, col_btn = st.columns([4, 1])
-    with col_input:
-        sujet_custom = st.text_input(
-            "Dossier sur mesure",
-            placeholder="Rechercher un sujet précis (ex. Immobilier France, NVIDIA, Transition énergétique...)",
-            label_visibility="collapsed"
-        )
-    with col_btn:
-        lancer_custom = st.button("Analyser", use_container_width=True, type="primary")
+    onglet_standard, onglet_metier = st.tabs(["Dossier sur mesure", "Veille Métier & Haute Précision"])
 
-    if lancer_custom and sujet_custom.strip():
-        with st.spinner("Rédaction du dossier en cours..."):
-            try:
-                resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
-                if resultat_custom:
-                    st.session_state["briefing_custom"] = resultat_custom
-                else:
-                    st.warning("Aucune actualité récente trouvée sur ce sujet.")
-            except Exception:
-                st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+    with onglet_standard:
+        col_input, col_btn = st.columns([4, 1])
+        with col_input:
+            sujet_custom = st.text_input(
+                "Dossier sur mesure",
+                placeholder="Rechercher un sujet précis (ex. Immobilier France, NVIDIA, Transition énergétique...)",
+                label_visibility="collapsed"
+            )
+        with col_btn:
+            lancer_custom = st.button("Analyser", use_container_width=True, type="primary", key="btn_std")
+
+        if lancer_custom and sujet_custom.strip():
+            with st.spinner("Rédaction du dossier en cours..."):
+                try:
+                    resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
+                    if resultat_custom:
+                        st.session_state["briefing_custom"] = resultat_custom
+                    else:
+                        st.warning("Aucune actualité récente trouvée sur ce sujet.")
+                except Exception:
+                    st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+
+    with onglet_metier:
+        col_m1, col_m2 = st.columns([1.3, 2])
+        with col_m1:
+            profil_choisi = st.selectbox(
+                "Profil professionnel",
+                options=list(PROFILS_METIERS.keys()),
+                label_visibility="collapsed"
+            )
+        with col_m2:
+            if profil_choisi == "Profil métier personnalisé...":
+                metier_exact = st.text_input(
+                    "Votre métier",
+                    placeholder="Indiquez votre fonction (ex. Analyste fusion-acquisition, Pharmacien, Directeur logistique...)",
+                    label_visibility="collapsed"
+                )
+            else:
+                metier_exact = profil_choisi
+                st.caption(PROFILS_METIERS[profil_choisi]["focus"])
+
+        col_q_pro, col_btn_pro = st.columns([4, 1])
+        with col_q_pro:
+            requete_pro = st.text_input(
+                "Sujet ou actifs ciblés",
+                value=PROFILS_METIERS[profil_choisi]["requete_defaut"],
+                placeholder="Ex. BTC funding rate ETF spot SEC, ou Ethereum layer 2 TVL...",
+                label_visibility="collapsed"
+            )
+        with col_btn_pro:
+            lancer_pro = st.button("Lancer la veille", use_container_width=True, type="primary", key="btn_pro")
+
+        if lancer_pro and requete_pro.strip() and metier_exact.strip():
+            with st.spinner("Extraction des signaux opérationnels..."):
+                try:
+                    focus_texte = PROFILS_METIERS[profil_choisi]["focus"]
+                    resultat_pro = generer_veille_sur_mesure(
+                        requete_pro.strip(),
+                        metier=metier_exact.strip(),
+                        focus_metier=focus_texte
+                    )
+                    if resultat_pro:
+                        st.session_state["briefing_custom"] = resultat_pro
+                    else:
+                        st.warning("Aucun signal récent trouvé sur ces critères précis.")
+                except Exception:
+                    st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
     if "briefing_custom" in st.session_state:
         afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")
@@ -472,14 +576,31 @@ with st.sidebar:
             "Sujets personnalisés",
             placeholder="Ex. NVIDIA, Immobilier, Luxe"
         )
+        with st.expander("Option Veille Métier (Précision Pro)"):
+            metier_email = st.text_input(
+                "Votre métier / rôle",
+                placeholder="Ex. Trader Crypto, Acheteur, Juriste"
+            )
+            criteres_email = st.text_input(
+                "Indicateurs / actifs à suivre",
+                placeholder="Ex. Bitcoin ETF flux funding rate SEC"
+            )
+
         submit_sub = st.form_submit_button("S'abonner gratuitement", use_container_width=True, type="primary")
         if submit_sub:
             mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
-            if "@" not in email_user or (not themes_email and not mots_cles_liste):
-                st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
+            profil_pro_data = None
+            if metier_email.strip() and criteres_email.strip():
+                profil_pro_data = {
+                    "metier": metier_email.strip(),
+                    "requete": criteres_email.strip()
+                }
+
+            if "@" not in email_user or (not themes_email and not mots_cles_liste and not profil_pro_data):
+                st.error("Veuillez saisir un e-mail valide et au moins une rubrique, un sujet ou un profil métier.")
             else:
                 with st.spinner("Validation..."):
-                    ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste)
+                    ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste, profil_pro_data)
                     if ok:
                         st.success(msg)
                     else:
