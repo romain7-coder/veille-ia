@@ -26,8 +26,8 @@ class BriefingSchema(BaseModel):
     titre_du_jour: str
     humeur_marche: str
     points_cles: list[str]
+    analyse_approfondie: str
     a_surveiller: str
-
 
 def appeler_gemini_securise(client, prompt: str):
     """Tente l'appel sur le modèle principal avec retry et bascule sur un modèle de secours en cas de pic 503."""
@@ -35,7 +35,7 @@ def appeler_gemini_securise(client, prompt: str):
     derniere_erreur = None
 
     for modele in modeles:
-        for tentative in range(2):
+        for _ in range(2):
             try:
                 return client.models.generate_content(
                     model=modele,
@@ -54,21 +54,28 @@ def appeler_gemini_securise(client, prompt: str):
     raise derniere_erreur
 
 def generer_veille_sur_mesure(sujet: str):
-    """Récupère les actualités RSS du sujet saisi et génère un briefing via Gemini."""
+    """Récupère les actualités RSS du sujet saisi et génère un briefing détaillé avec sources cliquables."""
     requete_encodee = urllib.parse.quote(sujet)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
     flux = feedparser.parse(url_rss)
-    articles = flux.entries[:10]
+    articles = flux.entries[:12]
 
     if not articles:
         return None
 
     contexte = "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles])
+    sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
     prompt = (
-        f"Tu es un analyste expert. Synthétise ces actualités récentes sur le thème '{sujet}' "
-        f"en français, de manière claire, factuelle et actionnable :\n\n{contexte}"
+        f"Tu es un analyste senior spécialisé en veille stratégique. "
+        f"Synthétise ces actualités récentes sur le thème '{sujet}' en français.\n"
+        f"Consignes de rédaction impératives :\n"
+        f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
+        f"- 'points_cles' : liste de 4 à 5 points détaillés. Chaque point doit faire 2 à 3 phrases complètes avec du contexte, des faits précis et des chiffres.\n"
+        f"- 'analyse_approfondie' : un décryptage complet de 3 paragraphes (180 à 250 mots) expliquant les enjeux de fond et les perspectives.\n"
+        f"- 'a_surveiller' : 2 phrases précises sur les prochains événements clés.\n\n"
+        f"Actualités brutes :\n{contexte}"
     )
 
     reponse = appeler_gemini_securise(client, prompt)
@@ -80,11 +87,12 @@ def generer_veille_sur_mesure(sujet: str):
         "theme_nom": f"🎯 Sur mesure : {sujet}",
         "date": date_paris,
         "nb_sources": len(articles),
+        "sources": sources_liste,
         **data
     }
 
-def sauvegarder_abonne_github(email: str, themes: list[str]):
-    """Enregistre ou met à jour l'abonné dans abonnes.json sur GitHub via l'API."""
+def sauvegarder_abonne_github(email: str, themes: list[str], mots_cles: list[str]):
+    """Enregistre ou met à jour l'abonné (thèmes + mots-clés personnalisés) dans abonnes.json sur GitHub."""
     token = os.getenv("GITHUB_TOKEN")
     if not token:
         return False, "Token GitHub non configuré dans les Secrets."
@@ -104,16 +112,19 @@ def sauvegarder_abonne_github(email: str, themes: list[str]):
         sha = res.json()["sha"]
         abonnes = json.loads(base64.b64decode(contenu_b64).decode("utf-8"))
 
-    # Mise à jour si l'e-mail existe déjà, sinon ajout
     abonnes = [a for a in abonnes if a["email"].lower() != email.lower()]
-    abonnes.append({"email": email.strip(), "themes": themes})
+    abonnes.append({
+        "email": email.strip(),
+        "themes": themes,
+        "mots_cles": mots_cles
+    })
 
     nouveau_contenu = base64.b64encode(
         json.dumps(abonnes, ensure_ascii=False, indent=2).encode("utf-8")
     ).decode("utf-8")
 
     payload = {
-        "message": f"Inscription newsletter : {email}",
+        "message": f"Mise à jour abonnement newsletter : {email}",
         "content": nouveau_contenu
     }
     if sha:
@@ -121,7 +132,7 @@ def sauvegarder_abonne_github(email: str, themes: list[str]):
 
     put_res = requests.put(url, headers=headers, json=payload)
     if put_res.status_code in [200, 201]:
-        return True, "Inscription enregistrée ! Vous recevrez votre veille chaque matin à 7h00."
+        return True, "Préférences enregistrées ! Vous recevrez vos thèmes et sujets suivis chaque matin à 7h00."
     return False, f"Erreur GitHub ({put_res.status_code}) : {put_res.text}"
 
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
@@ -136,18 +147,35 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         st.markdown("**Points clés à retenir :**")
         for point in b["points_cles"]:
             st.markdown(f"- {point}")
+
+        # Bouton "Voir plus" pour déplier l'analyse longue
+        analyse_longue = b.get("analyse_approfondie")
+        if analyse_longue:
+            with st.expander("📖 Voir plus : Analyse approfondie & enjeux"):
+                st.markdown(analyse_longue)
+
         st.warning(f"👀 **À surveiller :** {b['a_surveiller']}")
 
+        # Liste des sources cliquables
+        sources = b.get("sources", [])
+        if sources:
+            with st.expander(f"📚 Sources analysées ({len(sources)} articles)"):
+                for s in sources:
+                    st.markdown(f"- [{s['titre']}]({s['lien']})")
+
         points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
+        sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
         contenu_export = (
             f"# {b['theme_nom']} — {b['titre_du_jour']}\n"
             f"Date : {b['date']} | Sources analysées : {b['nb_sources']}\n\n"
             f"**Tendance :** {b['humeur_marche']}\n\n"
             f"## Points clés à retenir\n{points_texte}\n\n"
-            f"**À surveiller :** {b['a_surveiller']}\n"
+            f"## Analyse approfondie\n{analyse_longue or ''}\n\n"
+            f"**À surveiller :** {b['a_surveiller']}\n\n"
+            f"## Sources\n{sources_texte}\n"
         )
         st.download_button(
-            label="📥 Télécharger ce briefing (.md)",
+            label="📥 Télécharger ce briefing complet (.md)",
             data=contenu_export,
             file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
             mime="text/markdown",
@@ -171,7 +199,7 @@ with st.container(border=True):
         lancer_custom = st.button("✨ Analyser", use_container_width=True, type="primary")
 
     if lancer_custom and sujet_custom.strip():
-        with st.spinner(f"Recherche et synthèse sur « {sujet_custom} » en cours..."):
+        with st.spinner(f"Recherche et synthèse approfondie sur « {sujet_custom} »..."):
             try:
                 resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
                 if resultat_custom:
@@ -202,23 +230,28 @@ with st.sidebar:
 
     st.divider()
 
-    # 2. FORMULAIRE D'INSCRIPTION NEWSLETTER
+    # 2. FORMULAIRE D'INSCRIPTION NEWSLETTER + SUIVI MOTS-CLÉS
     st.header("📬 Recevoir par e-mail (7h00)")
     with st.form("form_newsletter"):
         email_user = st.text_input("Votre adresse e-mail", placeholder="vous@exemple.com")
         themes_email = st.multiselect(
-            "Thèmes à recevoir",
+            "Thèmes standards",
             options=list(themes_disponibles.keys()),
             default=list(themes_disponibles.keys()),
             format_func=lambda x: themes_disponibles[x]
         )
-        submit_sub = st.form_submit_button("S'inscrire gratuitement", use_container_width=True)
+        mots_cles_input = st.text_input(
+            "Sujets sur mesure (séparés par des virgules)",
+            placeholder="Ex: NVIDIA, Immobilier France, GTA 6"
+        )
+        submit_sub = st.form_submit_button("Enregistrer ma veille matinale", use_container_width=True)
         if submit_sub:
-            if "@" not in email_user or not themes_email:
-                st.error("Saisis un e-mail valide et au moins un thème.")
+            mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
+            if "@" not in email_user or (not themes_email and not mots_cles_liste):
+                st.error("Saisis un e-mail valide et au moins un thème ou un sujet sur mesure.")
             else:
-                with st.spinner("Enregistrement..."):
-                    ok, msg = sauvegarder_abonne_github(email_user, themes_email)
+                with st.spinner("Enregistrement sur GitHub..."):
+                    ok, msg = sauvegarder_abonne_github(email_user, themes_email, mots_cles_liste)
                     if ok:
                         st.success(msg)
                     else:
@@ -236,7 +269,7 @@ with st.sidebar:
 
     st.divider()
     if st.button("🔄 Actualiser maintenant", use_container_width=True):
-        with st.spinner("Analyse des actualités en cours..."):
+        with st.spinner("Analyse approfondie des actualités en cours..."):
             res = subprocess.run([sys.executable, "moteur_veille.py"], capture_output=True, text=True)
         if res.returncode != 0:
             st.error(f"Erreur :\n{res.stderr}")
@@ -257,7 +290,6 @@ else:
     with open("historique.json", "r", encoding="utf-8") as f:
         tout_historique = json.load(f)
 
-    # Extraction des dates uniques disponibles (format JJ/MM/AAAA)
     dates_dispos = sorted(
         list({b["date"].split(" ")[0] for b in tout_historique}),
         reverse=True
