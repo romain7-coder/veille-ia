@@ -24,7 +24,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# --- STYLE ÉDITORIAL & RESPONSIVE (SANS CHEVAUCHEMENT NI HAUT COUPÉ) ---
+# --- STYLE ÉDITORIAL & RESPONSIVE ---
 st.markdown("""
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,6 +44,17 @@ st.markdown("""
     /* Masquer complètement la barre latérale inutilisée */
     [data-testid="stSidebar"], [data-testid="collapsedControl"] {
         display: none !important;
+    }
+    /* Onglets pleine largeur divisés en 3 parts égales */
+    [data-baseweb="tab-list"] {
+        display: flex !important;
+        width: 100% !important;
+        gap: 0 !important;
+    }
+    [data-baseweb="tab"] {
+        flex: 1 1 33.33% !important;
+        justify-content: center !important;
+        text-align: center !important;
     }
     .hero-title {
         font-size: 2.3rem;
@@ -130,17 +141,9 @@ st.markdown("""
             font-size: 1.2rem !important;
             line-height: 1.3 !important;
         }
-    }
-    
-    [data-baseweb="tab-list"] {
-        display: flex !important;
-        width: 100% !important;
-        gap: 0 !important;
-    }
-    [data-baseweb="tab"] {
-        flex: 1 1 33.33% !important;
-        justify-content: center !important;
-        text-align: center !important;
+        [data-baseweb="tab"] p {
+            font-size: 0.82rem !important;
+        }
     }
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
@@ -479,7 +482,7 @@ if baro:
             )
     st.write("")
 
-# --- OUTILS : RECHERCHE SUR MESURE, VEILLE MÉTIER & ABONNEMENT (INTÉGRÉS DANS LA PAGE, SANS SUPERPOSITION) ---
+# --- OUTILS : 3 ONGLETS PLEINE LARGEUR ---
 with st.container(border=True):
     onglet_standard, onglet_metier, onglet_email = st.tabs([
         "Dossier sur mesure",
@@ -620,7 +623,7 @@ with st.container(border=True):
 
 st.write("")
 
-# --- BARRE DE NAVIGATION ET FILTRES INTÉGRÉS (SANS FENÊTRE FLOTTANTE) ---
+# --- BARRE DE NAVIGATION ET FILTRES INTÉGRÉS ---
 themes_disponibles = {
     "bourse": "📈 Bourse",
     "tech_innovation": "💻 Tech",
