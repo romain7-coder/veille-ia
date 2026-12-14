@@ -168,6 +168,97 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str]):
         return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
     return False, "Impossible d'enregistrer votre inscription pour le moment."
 
+def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
+    nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
+    with st.container(border=True):
+        col1, col2 = st.columns([4, 1])
+        with col1:
+            st.markdown(f"<span class='badge-pill'>{nom_affiche}</span>", unsafe_allow_html=True)
+            st.subheader(b["titre_du_jour"])
+        with col2:
+            st.caption(f"{b['date']}\n\n{b['nb_sources']} sources vérifiées")
+
+        st.info(f"**En bref :** {b['humeur_marche']}")
+
+        for point in b["points_cles"]:
+            st.markdown(f"- {point}")
+
+        analyse_longue = b.get("analyse_approfondie")
+        if analyse_longue:
+            with st.expander("Lire l'analyse approfondie"):
+                st.markdown(analyse_longue)
+
+        st.warning(f"**À surveiller :** {b['a_surveiller']}")
+
+        sources = b.get("sources", [])
+        col_src, col_dl = st.columns([3, 1])
+        with col_src:
+            if sources:
+                with st.expander(f"Consulter les {len(sources)} sources"):
+                    for s in sources:
+                        parties = s["titre"].rsplit(" - ", 1)
+                        titre_propre = parties[0]
+                        media = parties[1] if len(parties) > 1 else "Source presse"
+                        st.markdown(
+                            f"• [{titre_propre}]({s['lien']}) — <span style='font-size:0.82rem; color:#64748b;'>{media}</span>",
+                            unsafe_allow_html=True
+                        )
+        with col_dl:
+            points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
+            sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
+            contenu_export = (
+                f"# {nom_affiche} — {b['titre_du_jour']}\n"
+                f"{b['date']} • {b['nb_sources']} sources\n\n"
+                f"**En bref :** {b['humeur_marche']}\n\n"
+                f"## Faits marquants\n{points_texte}\n\n"
+                f"## Analyse approfondie\n{analyse_longue or ''}\n\n"
+                f"**À surveiller :** {b['a_surveiller']}\n\n"
+                f"## Sources\n{sources_texte}\n"
+            )
+            st.download_button(
+                label="Exporter (.md)",
+                data=contenu_export,
+                file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
+                mime="text/markdown",
+                key=f"dl_{b['theme_id']}_{b['date']}_{suffixe_cle}",
+                use_container_width=True
+            )
+
+# --- EN-TÊTE ÉDITORIAL ---
+st.markdown("<div class='hero-title'>Briefing Matinal</div>", unsafe_allow_html=True)
+st.markdown(
+    "<div class='hero-subtitle'>L'essentiel de l'actualité économique, technologique et financière synthétisé chaque matin à 7h00.</div>",
+    unsafe_allow_html=True
+)
+
+# --- RECHERCHE SUR MESURE ---
+with st.container(border=True):
+    col_input, col_btn = st.columns([4, 1])
+    with col_input:
+        sujet_custom = st.text_input(
+            "Dossier sur mesure",
+            placeholder="Rechercher un sujet précis (ex. Immobilier France, NVIDIA, Transition énergétique...)",
+            label_visibility="collapsed"
+        )
+    with col_btn:
+        lancer_custom = st.button("Analyser", use_container_width=True, type="primary")
+
+    if lancer_custom and sujet_custom.strip():
+        with st.spinner("Rédaction du dossier en cours..."):
+            try:
+                resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
+                if resultat_custom:
+                    st.session_state["briefing_custom"] = resultat_custom
+                else:
+                    st.warning("Aucune actualité récente trouvée sur ce sujet.")
+            except Exception:
+                st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+
+    if "briefing_custom" in st.session_state:
+        afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")
+
+st.write("")
+
 # --- BARRE LATÉRALE ---
 with st.sidebar:
     st.subheader("Rubriques")
