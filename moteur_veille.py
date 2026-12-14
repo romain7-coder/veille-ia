@@ -102,9 +102,17 @@ def construire_bloc_html(b: dict) -> str:
         [f"<li style='margin-bottom:10px; line-height:1.6;'>{p}</li>" for p in b["points_cles"]]
     )
     analyse_html = b.get("analyse_approfondie", "").replace("\n", "<br>")
-    sources_html = "".join(
-        [f"<li style='margin-bottom:4px;'><a href='{s['lien']}' style='color:#2563eb; text-decoration:none;'>{s['titre']}</a></li>" for s in b.get("sources", [])[:6]]
-    )
+    sources_html = ""
+    for s in b.get("sources", [])[:6]:
+        parties = s["titre"].rsplit(" - ", 1)
+        titre_propre = parties[0]
+        media = parties[1] if len(parties) > 1 else "Source"
+        sources_html += (
+            f"<li style='margin-bottom:6px;'>"
+            f"<a href='{s['lien']}' style='color:#0f172a; text-decoration:underline; font-weight:500;'>{titre_propre}</a> "
+            f"<span style='color:#64748b; font-size:11px;'>({media})</span>"
+            f"</li>"
+        )
 
     return f"""
     <div style="border:1px solid #e2e8f0; border-radius:8px; padding:24px; margin-bottom:24px; background:#ffffff;">

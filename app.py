@@ -193,10 +193,17 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         sources = b.get("sources", [])
         col_src, col_dl = st.columns([3, 1])
         with col_src:
+            with col_src:
             if sources:
                 with st.expander(f"Consulter les {len(sources)} sources"):
                     for s in sources:
-                        st.markdown(f"- [{s['titre']}]({s['lien']})")
+                        parties = s["titre"].rsplit(" - ", 1)
+                        titre_propre = parties[0]
+                        media = parties[1] if len(parties) > 1 else "Source presse"
+                        st.markdown(
+                            f"• [{titre_propre}]({s['lien']}) — <span style='font-size:0.82rem; color:#64748b;'>{media}</span>",
+                            unsafe_allow_html=True
+                        )
         with col_dl:
             points_texte = "\n".join([f"- {p}" for p in b["points_cles"]])
             sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
