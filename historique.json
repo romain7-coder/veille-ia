@@ -1,0 +1,47 @@
+[
+  {
+    "theme_id": "bourse",
+    "theme_nom": "📈 Bourse & Marchés",
+    "date": "14/12/2026 à 14:49",
+    "nb_sources": 12,
+    "titre_du_jour": "Pression persistante sur le CAC 40 dans le sillage de Wall Street et des valeurs tech",
+    "humeur_marche": "Aussière prudente à baissière, marquée par la volatilité des valeurs technologiques et énergétiques.",
+    "points_cles": [
+      "Le CAC 40 reste sous pression, pénalisé par le décrochage de Wall Street et la chute des valeurs technologiques.",
+      "Les doutes s'accumulent concernant la croissance de l'intelligence artificielle et le financement de ses infrastructures.",
+      "TotalEnergies subit la baisse des cours du pétrole, pesant sur l'indice parisien.",
+      "Des équipementiers et valeurs liées à la tech comme STMicroelectronics, Schneider Electric et Legrand marquent un net repli."
+    ],
+    "a_surveiller": "La stabilisation des marchés américains, l'évolution des valeurs technologiques liées à l'IA et la trajectoire des cours du pétrole."
+  },
+  {
+    "theme_id": "tech_ia",
+    "theme_nom": "🤖 Tech & Intelligence Artificielle",
+    "date": "14/12/2026 à 14:49",
+    "nb_sources": 12,
+    "titre_du_jour": "Guerre géopolitique de l'IA : la Chine bouscule le leadership américain et la régulation s'impose",
+    "humeur_marche": "Tendue et ultra-compétitive, marquée par une rivalité croissante entre les États-Unis et la Chine, une guerre des talents agressive et une pression réglementaire accrue.",
+    "points_cles": [
+      "OpenAI, Google et Anthropic réclament conjointement un gendarme de l'IA pour encadrer le secteur.",
+      "La Chine bouleboule le marché avec des innovations majeures comme Kimi K3.1 Pro et Manus, faisant douter Washington de sa suprématie technologique.",
+      "Fuite massive des talents des géants (Meta, Google, OpenAI) et salaires records atteignant 1,5 million de dollars par employé chez OpenAI.",
+      "L'écosystème français compte 1114 startups IA, mais moins d'un tiers sont rentables à ce stade."
+    ],
+    "a_surveiller": "L'évolution du rapport de force géopolitique entre les États-Unis et la Chine sur les modèles avancés, ainsi que la concrétisation des mesures de régulation demandées par les leaders de la tech."
+  },
+  {
+    "theme_id": "crypto",
+    "theme_nom": "🪙 Crypto & Web3",
+    "date": "14/12/2026 à 14:49",
+    "nb_sources": 12,
+    "titre_du_jour": "Vente massive et psychose quantique : le marché crypto en zone de survente",
+    "humeur_marche": "Baissière et sous tension, accentuée par des craintes technologiques et macroéconomiques.",
+    "points_cles": [
+      "Bitcoin, Ethereum et XRP accentuent leurs pertes et testent de nouveaux plus bas annuels.",
+      "L'émergence des craintes liées à l'informatique quantique et l'activité des baleines sèment la panique.",
+      "La Banque de Russie et ses principales banques ouvrent l'accès au Bitcoin, Ether et USDT pour les particuliers.",
+      "Les analystes appellent à la vigilance face aux erreurs comportementales des investisseurs en période de volatilité."
+    ],
+    "a_surveiller": "La réaction des cours face à la zone de survente actuelle et l'évolution des mesures de sécurité face au risque quantique."
+  }
+]

@@ -1,44 +1,47 @@
 [
   {
-    "titre_du_jour": "Le CAC 40 guette l'Assemblée nationale, la BCE et S&P tandis que STMicroelectronics rebondit de 4 %",
-    "humeur_marche": "Mitigé : les marchés oscillent entre opportunités de soldes à Paris, interrogations sur le CAC 40 et incertitudes géopolitiques et américaines.",
-    "points_cles": [
-      "STMicroelectronics prend la tête du CAC 40 avec un rebond de 4 % après un net repli.",
-      "Les investisseurs à Paris profitent des soldes sur les actions en attendant le verdict de l'agence S&P sur la France.",
-      "Le CAC 40 surveille de près l'Assemblée nationale et la BCE, aux côtés d'autres valeurs comme Thales, Pernod-Ricard, TF1 et Palantir."
-    ],
-    "a_surveiller": "Le verdict de l'agence S&P concernant la France et les décisions de la BCE, tout en gardant un œil sur les actions liées à l'IA et le réveil du Bitcoin.",
     "theme_id": "bourse",
-    "theme_nom": "Bourse & Marchés",
-    "date": "14/12/2026 à 13:35",
-    "nb_sources": 16
+    "theme_nom": "📈 Bourse & Marchés",
+    "date": "14/12/2026 à 14:49",
+    "nb_sources": 12,
+    "titre_du_jour": "Pression persistante sur le CAC 40 dans le sillage de Wall Street et des valeurs tech",
+    "humeur_marche": "Aussière prudente à baissière, marquée par la volatilité des valeurs technologiques et énergétiques.",
+    "points_cles": [
+      "Le CAC 40 reste sous pression, pénalisé par le décrochage de Wall Street et la chute des valeurs technologiques.",
+      "Les doutes s'accumulent concernant la croissance de l'intelligence artificielle et le financement de ses infrastructures.",
+      "TotalEnergies subit la baisse des cours du pétrole, pesant sur l'indice parisien.",
+      "Des équipementiers et valeurs liées à la tech comme STMicroelectronics, Schneider Electric et Legrand marquent un net repli."
+    ],
+    "a_surveiller": "La stabilisation des marchés américains, l'évolution des valeurs technologiques liées à l'IA et la trajectoire des cours du pétrole."
   },
   {
-    "titre_du_jour": "Entre menaces quantiques sur la cybersécurité et rachats massifs, la tech mondiale face au tournant de l'IA",
-    "humeur_marche": "Mitigé : le secteur est secoué par l'urgence de la sécurité post-quantique et des acquisitions majeures, tandis que l'écosystème français cherche à se réinventer.",
-    "points_cles": [
-      "Amazon a accepté d'acheter la technologie de la startup d'IA Decart pour environ 7,5 milliards de dollars.",
-      "Apple, Google, Microsoft, OpenAI et la NSA sonnent l'alarme sur l'impact de l'IA fissurant la cryptographie et réclament des normes résistant au quantique.",
-      "En France, une startup de Sophia Antipolis séduit le ministère de l'Économie de Nice à Auron, et la tech tricolore s'expose à VivaTech avec la Région Sud et Bpifrance."
-    ],
-    "a_surveiller": "La transition accélérée des géants vers la cryptographie post-quantique et l'évolution des investissements dans les startups du voyage et de la deeptech.",
     "theme_id": "tech_ia",
-    "theme_nom": "Tech & Intelligence Artificielle",
-    "date": "14/12/2026 à 13:35",
-    "nb_sources": 16
+    "theme_nom": "🤖 Tech & Intelligence Artificielle",
+    "date": "14/12/2026 à 14:49",
+    "nb_sources": 12,
+    "titre_du_jour": "Guerre géopolitique de l'IA : la Chine bouscule le leadership américain et la régulation s'impose",
+    "humeur_marche": "Tendue et ultra-compétitive, marquée par une rivalité croissante entre les États-Unis et la Chine, une guerre des talents agressive et une pression réglementaire accrue.",
+    "points_cles": [
+      "OpenAI, Google et Anthropic réclament conjointement un gendarme de l'IA pour encadrer le secteur.",
+      "La Chine bouleboule le marché avec des innovations majeures comme Kimi K3.1 Pro et Manus, faisant douter Washington de sa suprématie technologique.",
+      "Fuite massive des talents des géants (Meta, Google, OpenAI) et salaires records atteignant 1,5 million de dollars par employé chez OpenAI.",
+      "L'écosystème français compte 1114 startups IA, mais moins d'un tiers sont rentables à ce stade."
+    ],
+    "a_surveiller": "L'évolution du rapport de force géopolitique entre les États-Unis et la Chine sur les modèles avancés, ainsi que la concrétisation des mesures de régulation demandées par les leaders de la tech."
   },
   {
-    "titre_du_jour": "Le Bitcoin plonge sous les 50 000 dollars dans un marché orienté à la baisse",
-    "humeur_marche": "Négatif avec une chute marquée du Bitcoin et des craintes persistantes pour Ethereum et Ripple.",
-    "points_cles": [
-      "Le Bitcoin chute et repasse sous les 50 000 dollars, une première depuis 2024 selon BFM et Le Figaro.",
-      "TradingView évoque le profilage potentiel d'un nouveau krach de 12 % pour le Bitcoin.",
-      "Finance Héros traite de l'arrêt de Binance en France et des modalités de transfert vers des plateformes agréées."
-    ],
-    "a_surveiller": "Il faut garder à l'œil la poursuite éventuelle de la baisse pour Bitcoin, Ethereum et Ripple, ainsi que le réveil des baleines face à l'alerte quantique.",
     "theme_id": "crypto",
-    "theme_nom": "Crypto & Web3",
-    "date": "14/12/2026 à 13:35",
-    "nb_sources": 8
+    "theme_nom": "🪙 Crypto & Web3",
+    "date": "14/12/2026 à 14:49",
+    "nb_sources": 12,
+    "titre_du_jour": "Vente massive et psychose quantique : le marché crypto en zone de survente",
+    "humeur_marche": "Baissière et sous tension, accentuée par des craintes technologiques et macroéconomiques.",
+    "points_cles": [
+      "Bitcoin, Ethereum et XRP accentuent leurs pertes et testent de nouveaux plus bas annuels.",
+      "L'émergence des craintes liées à l'informatique quantique et l'activité des baleines sèment la panique.",
+      "La Banque de Russie et ses principales banques ouvrent l'accès au Bitcoin, Ether et USDT pour les particuliers.",
+      "Les analystes appellent à la vigilance face aux erreurs comportementales des investisseurs en période de volatilité."
+    ],
+    "a_surveiller": "La réaction des cours face à la zone de survente actuelle et l'évolution des mesures de sécurité face au risque quantique."
   }
 ]
