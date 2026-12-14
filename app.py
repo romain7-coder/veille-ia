@@ -101,7 +101,7 @@ class BarometreSchema(BaseModel):
     detail_agenda: str
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
     derniere_erreur = None
 
     for modele in modeles:
@@ -113,17 +113,21 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                         "response_mime_type": "application/json",
                         "response_schema": schema,
                     }
-                return client.models.generate_content(
+                reponse = client.models.generate_content(
                     model=modele,
                     contents=prompt,
                     config=config,
                 )
+                if not reponse.text:
+                    raise ValueError("Réponse vide reçue du modèle.")
+                return reponse
             except Exception as e:
                 derniere_erreur = e
-                if "503" in str(e) or "429" in str(e) or "UNAVAILABLE" in str(e):
+                err_str = str(e).upper()
+                if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                     time.sleep(2)
                     continue
-                raise e
+                break
     raise derniere_erreur
 
 def obtenir_barometre(briefings: list[dict]) -> dict | None:
@@ -312,8 +316,8 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                         try:
                             reponse_angle = generer_decryptage_angle(b, question_finale.strip())
                             st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
-                        except Exception:
-                            st.error("Service momentanément indisponible. Réessayez dans un instant.")
+                        except Exception as e:
+                            st.error(f"Impossible de générer l'éclairage ({type(e).__name__} : {e})")
 
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
@@ -410,8 +414,8 @@ with st.container(border=True):
                     st.session_state["briefing_custom"] = resultat_custom
                 else:
                     st.warning("Aucune actualité récente trouvée sur ce sujet.")
-            except Exception:
-                st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+            except Exception as e:
+                st.error(f"Impossible de générer ce dossier pour le moment ({type(e).__name__} : {e})")
 
     if "briefing_custom" in st.session_state:
         afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")

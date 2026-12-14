@@ -83,26 +83,33 @@ THEMES = [
 ]
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    modeles = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
     derniere_erreur = None
 
     for modele in modeles:
         for _ in range(2):
             try:
-                return client.models.generate_content(
-                    model=modele,
-                    contents=prompt,
-                    config={
+                config = {}
+                if schema is not None:
+                    config = {
                         "response_mime_type": "application/json",
                         "response_schema": schema,
-                    },
+                    }
+                reponse = client.models.generate_content(
+                    model=modele,
+                    contents=prompt,
+                    config=config,
                 )
+                if not reponse.text:
+                    raise ValueError("Réponse vide reçue du modèle.")
+                return reponse
             except Exception as e:
                 derniere_erreur = e
-                if "503" in str(e) or "429" in str(e) or "UNAVAILABLE" in str(e):
+                err_str = str(e).upper()
+                if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                     time.sleep(2)
                     continue
-                raise e
+                break
     raise derniere_erreur
 
 def generer_briefing_rss(client, theme_id: str, theme_nom: str, url_rss: str, date_paris: str) -> dict | None:
