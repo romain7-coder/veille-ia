@@ -24,7 +24,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# --- STYLE ÉDITORIAL & RESPONSIVE (MOBILE, TABLETTE, DESKTOP, PWA) ---
+# --- STYLE ÉDITORIAL & RESPONSIVE (SANS CHEVAUCHEMENT NI HAUT COUPÉ) ---
 st.markdown("""
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,19 +33,24 @@ st.markdown("""
 <meta name="mobile-web-app-capable" content="yes">
 
 <style>
+    /* Espace suffisant en haut pour éviter que le titre soit coupé */
     .block-container {
-        padding-top: 1.5rem;
+        padding-top: 3.2rem !important;
         padding-bottom: 3rem;
         padding-left: 1.2rem;
         padding-right: 1.2rem;
         max-width: 1120px;
     }
+    /* Masquer complètement la barre latérale inutilisée */
+    [data-testid="stSidebar"], [data-testid="collapsedControl"] {
+        display: none !important;
+    }
     .hero-title {
         font-size: 2.3rem;
         font-weight: 800;
         letter-spacing: -0.03em;
-        margin-bottom: 0.2rem;
-        line-height: 1.15;
+        margin-bottom: 0.25rem;
+        line-height: 1.2;
     }
     .hero-subtitle {
         font-size: 1.05rem;
@@ -110,12 +115,12 @@ st.markdown("""
     /* Adaptation spécifique smartphones (< 768px) */
     @media (max-width: 768px) {
         .block-container {
-            padding-top: 1rem;
+            padding-top: 2.8rem !important;
             padding-left: 0.85rem;
             padding-right: 0.85rem;
         }
         .hero-title {
-            font-size: 1.75rem;
+            font-size: 1.8rem;
         }
         .hero-subtitle {
             font-size: 0.95rem;
@@ -463,81 +468,13 @@ if baro:
             )
     st.write("")
 
-# --- BARRE DE NAVIGATION RAPIDE (FILTRES & ABONNEMENT ACCESSIBLES SUR MOBILE ET DESKTOP) ---
-themes_disponibles = {
-    "bourse": "📈 Bourse & Marchés",
-    "tech_innovation": "💻 Tech & Innovation",
-    "crypto": "🪙 Crypto & Actifs numériques",
-    "geopolitique": "🌍 Géopolitique & International",
-    "economie": "🏦 Économie & Macroéconomie",
-    "immobilier": "🏢 Immobilier & Patrimoine",
-    "energie": "⚡ Énergie & Transition",
-    "sante": "🏥 Santé & Sciences",
-    "industrie": "🏭 Industrie, Auto & Défense",
-    "consommation": "🛍️ Consommation, Luxe & Retail"
-}
-
-col_nav1, col_nav2, col_nav3 = st.columns([2.2, 1.3, 1.3])
-with col_nav1:
-    themes_choisis = st.multiselect(
-        "Rubriques affichées",
-        options=list(themes_disponibles.keys()),
-        default=list(themes_disponibles.keys()),
-        format_func=lambda x: themes_disponibles[x],
-        label_visibility="collapsed"
-    )
-with col_nav2:
-    mode_affichage = st.selectbox(
-        "Navigation",
-        ["Édition du jour", "Éditions précédentes"],
-        label_visibility="collapsed"
-    )
-with col_nav3:
-    with st.popover("Recevoir à 7h00", use_container_width=True):
-        st.markdown("**Édition matinale par e-mail**")
-        st.caption("Recevez gratuitement votre sélection chaque jour à 7h00.")
-        with st.form("form_newsletter_rapide"):
-            email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
-            themes_email = st.multiselect(
-                "Rubriques",
-                options=list(themes_disponibles.keys()),
-                default=["bourse", "tech_innovation", "economie"],
-                format_func=lambda x: themes_disponibles[x]
-            )
-            mots_cles_input = st.text_input(
-                "Sujets personnalisés",
-                placeholder="Ex. NVIDIA, Immobilier, Luxe"
-            )
-            metier_email = st.text_input(
-                "Option Veille Métier (rôle)",
-                placeholder="Ex. Trader Crypto, Acheteur, Juriste"
-            )
-            criteres_email = st.text_input(
-                "Indicateurs / actifs à suivre",
-                placeholder="Ex. Bitcoin ETF flux funding rate SEC"
-            )
-            submit_sub = st.form_submit_button("S'abonner gratuitement", use_container_width=True, type="primary")
-            if submit_sub:
-                mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
-                profil_pro_data = None
-                if metier_email.strip() and criteres_email.strip():
-                    profil_pro_data = {
-                        "metier": metier_email.strip(),
-                        "requete": criteres_email.strip()
-                    }
-                if "@" not in email_user or (not themes_email and not mots_cles_liste and not profil_pro_data):
-                    st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
-                else:
-                    with st.spinner("Validation..."):
-                        ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste, profil_pro_data)
-                        if ok:
-                            st.success(msg)
-                        else:
-                            st.error(msg)
-
-# --- RECHERCHE SUR MESURE & VEILLE MÉTIER ---
+# --- OUTILS : RECHERCHE SUR MESURE, VEILLE MÉTIER & ABONNEMENT (INTÉGRÉS DANS LA PAGE, SANS SUPERPOSITION) ---
 with st.container(border=True):
-    onglet_standard, onglet_metier = st.tabs(["Dossier sur mesure", "Veille Métier & Haute Précision"])
+    onglet_standard, onglet_metier, onglet_email = st.tabs([
+        "Dossier sur mesure",
+        "Veille Métier & Haute Précision",
+        "Recevoir l'édition à 7h00"
+    ])
 
     with onglet_standard:
         col_input, col_btn = st.columns([4, 1])
@@ -607,16 +544,117 @@ with st.container(border=True):
                 except Exception:
                     st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
+    with onglet_email:
+        st.caption("Recevez gratuitement chaque matin à 7h00 votre sélection de rubriques, mots-clés et veille métier.")
+        with st.form("form_newsletter_integre"):
+            col_em1, col_em2 = st.columns([1.2, 2])
+            with col_em1:
+                email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
+                metier_email = st.text_input(
+                    "Option Veille Métier (rôle)",
+                    placeholder="Ex. Trader Crypto, Acheteur, Juriste"
+                )
+            with col_em2:
+                themes_disponibles_form = {
+                    "bourse": "📈 Bourse & Marchés",
+                    "tech_innovation": "💻 Tech & Innovation",
+                    "crypto": "🪙 Crypto & Actifs numériques",
+                    "geopolitique": "🌍 Géopolitique & International",
+                    "economie": "🏦 Économie & Macroéconomie",
+                    "immobilier": "🏢 Immobilier & Patrimoine",
+                    "energie": "⚡ Énergie & Transition",
+                    "sante": "🏥 Santé & Sciences",
+                    "industrie": "🏭 Industrie, Auto & Défense",
+                    "consommation": "🛍️ Consommation, Luxe & Retail"
+                }
+                themes_email = st.multiselect(
+                    "Rubriques incluses",
+                    options=list(themes_disponibles_form.keys()),
+                    default=["bourse", "tech_innovation", "economie"],
+                    format_func=lambda x: themes_disponibles_form[x]
+                )
+                col_mc1, col_mc2 = st.columns(2)
+                with col_mc1:
+                    mots_cles_input = st.text_input(
+                        "Sujets libres",
+                        placeholder="Ex. NVIDIA, Immobilier, Luxe"
+                    )
+                with col_mc2:
+                    criteres_email = st.text_input(
+                        "Indicateurs Veille Métier",
+                        placeholder="Ex. Bitcoin ETF flux funding rate"
+                    )
+
+            submit_sub = st.form_submit_button("S'abonner gratuitement à l'édition de 7h00", use_container_width=True, type="primary")
+            if submit_sub:
+                mots_cles_liste = [m.strip() for m in mots_cles_input.split(",") if m.strip()]
+                profil_pro_data = None
+                if metier_email.strip() and criteres_email.strip():
+                    profil_pro_data = {
+                        "metier": metier_email.strip(),
+                        "requete": criteres_email.strip()
+                    }
+                if "@" not in email_user or (not themes_email and not mots_cles_liste and not profil_pro_data):
+                    st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
+                else:
+                    with st.spinner("Validation..."):
+                        ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste, profil_pro_data)
+                        if ok:
+                            st.success(msg)
+                        else:
+                            st.error(msg)
+
     if "briefing_custom" in st.session_state:
         afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")
 
 st.write("")
 
-# --- BARRE LATÉRALE (COMPLÉMENTAIRE SUR DESKTOP) ---
-with st.sidebar:
-    st.subheader("Briefing Matinal")
-    st.caption("Application compatible mobile, tablette et ordinateur.")
-    st.info("Astuce mobile : utilisez « Ajouter à l'écran d'accueil » dans votre navigateur pour installer l'application.")
+# --- BARRE DE NAVIGATION ET FILTRES INTÉGRÉS (SANS FENÊTRE FLOTTANTE) ---
+themes_disponibles = {
+    "bourse": "📈 Bourse",
+    "tech_innovation": "💻 Tech",
+    "crypto": "🪙 Crypto",
+    "geopolitique": "🌍 Géopolitique",
+    "economie": "🏦 Économie",
+    "immobilier": "🏢 Immobilier",
+    "energie": "⚡ Énergie",
+    "sante": "🏥 Santé",
+    "industrie": "🏭 Industrie",
+    "consommation": "🛍️ Conso & Luxe"
+}
+
+col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
+with col_mode:
+    mode_affichage = st.segmented_control(
+        "Édition",
+        options=["Édition du jour", "Éditions précédentes"],
+        default="Édition du jour",
+        label_visibility="collapsed"
+    )
+    if not mode_affichage:
+        mode_affichage = "Édition du jour"
+
+with col_filtre_rapide:
+    filtre_rapide = st.segmented_control(
+        "Affichage",
+        options=["Toutes les rubriques", "Sélection personnalisée"],
+        default="Toutes les rubriques",
+        label_visibility="collapsed"
+    )
+
+if filtre_rapide == "Sélection personnalisée":
+    themes_choisis = st.pills(
+        "Choisissez vos rubriques",
+        options=list(themes_disponibles.keys()),
+        default=["bourse", "tech_innovation", "crypto"],
+        selection_mode="multi",
+        format_func=lambda x: themes_disponibles[x],
+        label_visibility="collapsed"
+    )
+else:
+    themes_choisis = list(themes_disponibles.keys())
+
+st.write("")
 
 # --- AFFICHAGE DU CONTENU PRINCIPAL (LECTURE EN CACHE) ---
 if mode_affichage == "Édition du jour":
