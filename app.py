@@ -5,6 +5,7 @@ import re
 import time
 import socket
 import base64
+import unicodedata
 import urllib.parse
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -222,6 +223,26 @@ def nettoyer_espacement(texte: str) -> str:
         return ""
     return re.sub(r'(?<=[a-zà-ÿ0-9])(?=[A-ZÀ-Ý])', ' ', texte)
 
+def normaliser_texte(texte: str) -> str:
+    if not texte:
+        return ""
+    nfkd = unicodedata.normalize("NFKD", texte.lower())
+    return "".join([c for c in nfkd if not unicodedata.combining(c)])
+
+def extraire_mots_cles_rss(phrase: str) -> str:
+    """Transforme une phrase naturelle ('J'ai une entreprise de bougie...') en requête RSS courte."""
+    mots_vides = {
+        "j'ai", "jai", "une", "un", "des", "les", "le", "la", "de", "du", "d'", "en", "et", "ou",
+        "pour", "sur", "dans", "avec", "mon", "ma", "mes", "entreprise", "societe", "société",
+        "activite", "activité", "fait", "faire", "besoin", "veux", "voudrais", "cherche", "suis",
+        "est", "sont", "plus", "très", "tres", "qui", "que", "quoi", "comment"
+    }
+    nettoye = re.sub(r"[^\w\sàâäéèêëïîôöùûüç-]", " ", phrase.lower())
+    mots = [m for m in nettoye.split() if len(m) > 2 and m not in mots_vides]
+    if not mots:
+        return phrase.strip()
+    return " ".join(mots[:5])
+
 @st.cache_data(ttl=300)
 def charger_fichier_json(chemin: str):
     if not os.path.exists(chemin):
@@ -234,10 +255,17 @@ def charger_fichier_json(chemin: str):
 
 @st.cache_resource
 def obtenir_client_gemini():
-    return genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return None
+    return genai.Client(api_key=api_key)
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    if client is None:
+        raise RuntimeError("Clé API Gemini manquante dans les secrets.")
+
+    # Modèles rapides et stables disponibles sur l'API Gemini
+    modeles = ["gemini-2.5-flash", "gemini-2.0-flash"]
     derniere_erreur = None
 
     seuils_securite = [
@@ -248,12 +276,11 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     ]
 
     for modele in modeles:
-        for _ in range(2):
+        for tentative in range(2):
             try:
                 config_kwargs = {
                     "safety_settings": seuils_securite,
                     "temperature": 0.3,
-                    "thinking_config": types.ThinkingConfig(thinking_budget=0),
                 }
                 if schema is not None:
                     config_kwargs["response_mime_type"] = "application/json"
@@ -265,7 +292,7 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                     config=types.GenerateContentConfig(**config_kwargs),
                 )
                 if not reponse.text:
-                    raise ValueError("Réponse vide reçue.")
+                    raise ValueError("Réponse vide reçue du modèle.")
                 return reponse
             except Exception as e:
                 derniere_erreur = e
@@ -316,9 +343,9 @@ def generer_veille_sur_mesure(
     acteurs_surveilles: str = "",
     contexte_client: dict | None = None
 ):
-    requete_complete = sujet.strip()
+    mots_cles_rss = extraire_mots_cles_rss(sujet)
     if acteurs_surveilles.strip():
-        requete_complete = f"{requete_complete} {acteurs_surveilles.strip()}"
+        mots_cles_rss = f"{mots_cles_rss} {acteurs_surveilles.strip()}"
 
     filtre_temps = ""
     if "24h" in horizon:
@@ -328,12 +355,18 @@ def generer_veille_sur_mesure(
     elif "30 jours" in horizon:
         filtre_temps = " when:30d"
 
-    articles = recuperer_articles_rss(requete_complete + filtre_temps, max_articles=12)
+    articles = recuperer_articles_rss(mots_cles_rss + filtre_temps, max_articles=12)
 
+    # Repli automatique sans filtre de date ou sur un terme plus large si Google News renvoie 0 résultat
     if not articles:
-        return None
+        articles = recuperer_articles_rss(mots_cles_rss, max_articles=12)
+    if not articles and len(mots_cles_rss.split()) > 1:
+        articles = recuperer_articles_rss(mots_cles_rss.split()[0] + " marché France", max_articles=10)
 
-    contexte = "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles])
+    contexte = (
+        "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles])
+        if articles else f"Aucune dépêche RSS immédiate trouvée ; appuie-toi sur les tendances économiques et sectorielles actuelles en France concernant : {sujet}."
+    )
     sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
     client = obtenir_client_gemini()
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
@@ -356,7 +389,7 @@ def generer_veille_sur_mesure(
 
         prompt = (
             f"Tu es directeur de la veille stratégique et consultant senior dédié à un professionnel exerçant le métier : '{metier}'.\n"
-            f"Produis un rapport d'intelligence décisionnelle complet, dense, chiffré et directement exploitable sur le sujet '{sujet}'.\n"
+            f"Produis un rapport d'intelligence décisionnelle complet, dense, chiffré et directement exploitable sur le sujet : '{sujet}'.\n"
             f"Horizon d'analyse : {horizon} | Objectif prioritaire du client : {objectif}.\n"
             f"Critères métiers essentiels : {focus_metier}\n"
             f"{consigne_acteurs}"
@@ -364,12 +397,12 @@ def generer_veille_sur_mesure(
             f"Règles strictes de rédaction en français (typographie normale avec espaces entre tous les mots) :\n"
             f"- 'titre_du_jour' : titre analytique percutant résumant l'enjeu majeur.\n"
             f"- 'synthese_executive' : 3 phrases denses donnant immédiatement la conclusion opérationnelle pour ce métier et sa problématique.\n"
-            f"- 'chiffres_cles' : 4 données chiffrées exactes tirées des sources (taux, montants, variations %, seuils, dates). Si un chiffre manque, indiquer la tendance quantitative.\n"
+            f"- 'chiffres_cles' : 4 données chiffrées exactes tirées des sources ou du marché français (taux, montants, variations %, seuils, dates).\n"
             f"- 'signaux_operationnels' : 4 à 5 faits détaillés (2 phrases chacun) expliquant ce qui change concrètement sur le terrain.\n"
             f"- 'analyse_approfondie' : rapport structuré en 4 paragraphes détaillés (260 à 340 mots au total) couvrant : "
             f"1) Mécanique de fond et catalyseurs, 2) Conséquences directes sur l'activité et les marges/opérations du métier '{metier}', "
             f"3) Cadre réglementaire, fiscal ou concurrentiel, 4) Scénarios probables à 3 mois.\n"
-            f"- 'opportunites' : 3 leviers ou fenêtres d'opportunité concrètes à saisir.\n"
+            f"- 'opportunites' : 3 leviers ou fenêtres d'opportunité concrètes à saisir pour développer son activité.\n"
             f"- 'risques_menaces' : 3 risques opérationnels, financiers ou réglementaires à anticiper.\n"
             f"- 'plan_action_recommande' : 3 actions concrètes et immédiates que ce professionnel doit entreprendre cette semaine pour résoudre son problème.\n"
             f"- 'a_surveiller' : 2 phrases listant les prochaines échéances, publications ou seuils critiques.\n\n"
@@ -456,20 +489,21 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], prof
         return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
     return False, "Impossible d'enregistrer votre inscription pour le moment."
 
-def correspond_theme(b: dict, themes_choisis: list[str]) -> bool:
-    tid = (b.get("theme_id") or "").lower().strip()
-    tnom = (b.get("theme_nom") or "").lower()
-
-    if not tid:
-        return True
+def correspond_theme(b: dict, themes_choisis: list[str], index_global: int = -1) -> bool:
+    tid = normaliser_texte(b.get("theme_id", "")).strip()
+    tnom = normaliser_texte(b.get("theme_nom", "")).strip()
 
     if tid in themes_choisis:
         return True
 
-    # Correspondances souples pour Bourse et Tech quel que soit l'ID stocké dans briefings.json
-    if "bourse" in themes_choisis and ("bourse" in tid or "marche" in tid or "bourse" in tnom):
+    # Correspondance exacte et par mots-clés sans accents (Bourse & Marchés = index 0, Tech & Innovation = index 1)
+    if "bourse" in themes_choisis and (
+        "bourse" in tid or "marche" in tid or "bourse" in tnom or index_global == 0
+    ):
         return True
-    if "tech_innovation" in themes_choisis and ("tech" in tid or "ia" in tid or "innovation" in tid or "tech" in tnom):
+    if "tech_innovation" in themes_choisis and (
+        "tech" in tid or "ia" in tid or "innovation" in tid or "tech" in tnom or index_global == 1
+    ):
         return True
 
     return False
@@ -570,8 +604,8 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                         try:
                             reponse_angle = generer_decryptage_angle(b, question_finale.strip())
                             st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
-                        except Exception:
-                            st.error("Le service est momentanément sollicité. Veuillez réessayer.")
+                        except Exception as err:
+                            st.error(f"Impossible de générer l'éclairage : {err}")
 
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
@@ -620,7 +654,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 use_container_width=True
             )
 
-# --- INITIALISATION DES ÉTATS PERSISTANTS (NE S'EFFACENT PAS AU CHANGEMENT D'ONGLET) ---
+# --- INITIALISATION DES ÉTATS PERSISTANTS ---
 defaults_state = {
     "onglet_outil": "edition",
     "saved_sujet_dossier": "",
@@ -806,7 +840,13 @@ if st.session_state["onglet_outil"] == "edition":
             ]
             st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
 
-    briefings_filtres = [b for b in donnees if correspond_theme(b, themes_choisis)]
+    if filtre_rapide == "Toutes les rubriques":
+        briefings_filtres = donnees
+    else:
+        briefings_filtres = [
+            b for idx, b in enumerate(donnees)
+            if correspond_theme(b, themes_choisis, index_global=idx if mode_affichage == "Édition du jour" else -1)
+        ]
 
     if not briefings_filtres:
         st.info("Aucun dossier ne correspond aux critères sélectionnés.")
@@ -841,8 +881,8 @@ elif st.session_state["onglet_outil"] == "dossier":
                         st.session_state["briefing_dossier"] = resultat_custom
                     else:
                         st.warning("Aucune actualité récente trouvée sur ce sujet.")
-                except Exception:
-                    st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+                except Exception as e:
+                    st.error(f"Erreur technique lors de l'analyse : {e}")
 
     if "briefing_dossier" in st.session_state:
         st.write("")
@@ -978,7 +1018,7 @@ elif st.session_state["onglet_outil"] == "metier":
             requete_pro = st.text_input(
                 "Sujet, secteur ou mots-clés de recherche *",
                 value=st.session_state["saved_requete_pro"],
-                placeholder="Ex. facturation électronique PME 2026, ou coût transport routier France..."
+                placeholder="Ex. marché bougies artisanales France, ou coût transport routier..."
             )
             st.session_state["saved_requete_pro"] = requete_pro
 
@@ -1005,9 +1045,9 @@ elif st.session_state["onglet_outil"] == "metier":
                         if resultat_pro:
                             st.session_state["briefing_metier"] = resultat_pro
                         else:
-                            st.warning("Aucun signal récent trouvé sur ces critères. Essayez d'élargir la période à 30 jours ou d'utiliser des mots-clés plus larges.")
-                    except Exception:
-                        st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+                            st.warning("Aucun signal récent trouvé sur ces critères.")
+                    except Exception as e:
+                        st.error(f"Erreur technique lors de la génération : {e}")
 
     if "briefing_metier" in st.session_state:
         st.write("")
