@@ -11,10 +11,11 @@ from zoneinfo import ZoneInfo
 import requests
 import feedparser
 from google import genai
+from google.genai import types
 from pydantic import BaseModel
 
 # Empêche tout blocage réseau prolongé sur les flux RSS
-socket.setdefaulttimeout(10)
+socket.setdefaulttimeout(6)
 
 # --- CONFIGURATION MULTI-PLATEFORME DE LA PAGE ---
 st.set_page_config(
@@ -231,29 +232,37 @@ def charger_fichier_json(chemin: str):
     except Exception:
         return None
 
+@st.cache_resource
+def obtenir_client_gemini():
+    return genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
-    modeles = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
+    modeles = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     derniere_erreur = None
 
     seuils_securite = [
-        {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
-        {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
-        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
-        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+        types.SafetySetting(category="HARM_CATEGORY_HATE_SPEECH", threshold="BLOCK_NONE"),
+        types.SafetySetting(category="HARM_CATEGORY_HARASSMENT", threshold="BLOCK_NONE"),
+        types.SafetySetting(category="HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold="BLOCK_NONE"),
+        types.SafetySetting(category="HARM_CATEGORY_DANGEROUS_CONTENT", threshold="BLOCK_NONE"),
     ]
 
     for modele in modeles:
         for _ in range(2):
             try:
-                config = {"safety_settings": seuils_securite}
+                config_kwargs = {
+                    "safety_settings": seuils_securite,
+                    "temperature": 0.3,
+                    "thinking_config": types.ThinkingConfig(thinking_budget=0),
+                }
                 if schema is not None:
-                    config["response_mime_type"] = "application/json"
-                    config["response_schema"] = schema
+                    config_kwargs["response_mime_type"] = "application/json"
+                    config_kwargs["response_schema"] = schema
 
                 reponse = client.models.generate_content(
                     model=modele,
                     contents=prompt,
-                    config=config,
+                    config=types.GenerateContentConfig(**config_kwargs),
                 )
                 if not reponse.text:
                     raise ValueError("Réponse vide reçue.")
@@ -262,13 +271,24 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                 derniere_erreur = e
                 err_str = str(e).upper()
                 if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    time.sleep(1.5)
+                    time.sleep(0.8)
                     continue
                 break
     raise derniere_erreur
 
+def recuperer_articles_rss(requete: str, max_articles: int = 12):
+    requete_encodee = urllib.parse.quote(requete)
+    url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
+    try:
+        resp = requests.get(url_rss, timeout=5, headers={"User-Agent": "Mozilla/5.0"})
+        flux = feedparser.parse(resp.content)
+        return flux.entries[:max_articles]
+    except Exception:
+        flux = feedparser.parse(url_rss)
+        return flux.entries[:max_articles]
+
 def generer_decryptage_angle(briefing: dict, angle: str) -> str:
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    client = obtenir_client_gemini()
     resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
     faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
     contexte = (
@@ -283,24 +303,6 @@ def generer_decryptage_angle(briefing: dict, angle: str) -> str:
         f"réponds en français à la demande suivante : « {angle} ».\n"
         f"Sois direct, opérationnel et structuré (150 mots max).\n\n"
         f"Dossier :\n{contexte}"
-    )
-    reponse = appeler_modele_securise(client, prompt, schema=None)
-    return reponse.text
-
-def generer_note_comex(briefing: dict) -> str:
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    resume = briefing.get("synthese_executive") or briefing.get("humeur_marche", "")
-    actions = briefing.get("plan_action_recommande", [])
-    chiffres = briefing.get("chiffres_cles", [])
-    prompt = (
-        f"Rédige un e-mail interne court, professionnel et prêt à envoyer à une équipe ou un comité de direction "
-        f"à partir de cette veille métier :\n"
-        f"Sujet : {briefing['titre_du_jour']}\n"
-        f"Synthèse : {resume}\n"
-        f"Chiffres clés : {', '.join(chiffres)}\n"
-        f"Actions recommandées : {', '.join(actions)}\n\n"
-        f"Format attendu : Objet de l'e-mail + 3 paragraphes courts (Contexte, Impact pour nous, Prochaine étape). "
-        f"Ton sobre et exécutif."
     )
     reponse = appeler_modele_securise(client, prompt, schema=None)
     return reponse.text
@@ -326,17 +328,14 @@ def generer_veille_sur_mesure(
     elif "30 jours" in horizon:
         filtre_temps = " when:30d"
 
-    requete_encodee = urllib.parse.quote(requete_complete + filtre_temps)
-    url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
-    flux = feedparser.parse(url_rss)
-    articles = flux.entries[:20]
+    articles = recuperer_articles_rss(requete_complete + filtre_temps, max_articles=12)
 
     if not articles:
         return None
 
     contexte = "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles])
     sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    client = obtenir_client_gemini()
     date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 
     if metier:
@@ -365,9 +364,9 @@ def generer_veille_sur_mesure(
             f"Règles strictes de rédaction en français (typographie normale avec espaces entre tous les mots) :\n"
             f"- 'titre_du_jour' : titre analytique percutant résumant l'enjeu majeur.\n"
             f"- 'synthese_executive' : 3 phrases denses donnant immédiatement la conclusion opérationnelle pour ce métier et sa problématique.\n"
-            f"- 'chiffres_cles' : 4 à 5 données chiffrées exactes tirées des sources (taux, montants, variations %, seuils, dates). Si un chiffre manque, indiquer la tendance quantitative.\n"
-            f"- 'signaux_operationnels' : 5 faits détaillés (2 à 3 phrases chacun) expliquant ce qui change concrètement sur le terrain.\n"
-            f"- 'analyse_approfondie' : rapport structuré en 4 paragraphes détaillés (300 à 400 mots au total) couvrant : "
+            f"- 'chiffres_cles' : 4 données chiffrées exactes tirées des sources (taux, montants, variations %, seuils, dates). Si un chiffre manque, indiquer la tendance quantitative.\n"
+            f"- 'signaux_operationnels' : 4 à 5 faits détaillés (2 phrases chacun) expliquant ce qui change concrètement sur le terrain.\n"
+            f"- 'analyse_approfondie' : rapport structuré en 4 paragraphes détaillés (260 à 340 mots au total) couvrant : "
             f"1) Mécanique de fond et catalyseurs, 2) Conséquences directes sur l'activité et les marges/opérations du métier '{metier}', "
             f"3) Cadre réglementaire, fiscal ou concurrentiel, 4) Scénarios probables à 3 mois.\n"
             f"- 'opportunites' : 3 leviers ou fenêtres d'opportunité concrètes à saisir.\n"
@@ -393,8 +392,8 @@ def generer_veille_sur_mesure(
             f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
             f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français avec une typographie normale :\n"
             f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
-            f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
-            f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
+            f"- 'points_cles' : 4 points détaillés (2 phrases par point avec contexte, faits et chiffres).\n"
+            f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 230 mots) sur les enjeux de fond.\n"
             f"- 'a_surveiller' : 2 phrases sur les prochaines échéances clés.\n\n"
             f"Sources :\n{contexte}"
         )
@@ -457,9 +456,27 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], prof
         return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
     return False, "Impossible d'enregistrer votre inscription pour le moment."
 
+def correspond_theme(b: dict, themes_choisis: list[str]) -> bool:
+    tid = (b.get("theme_id") or "").lower().strip()
+    tnom = (b.get("theme_nom") or "").lower()
+
+    if not tid:
+        return True
+
+    if tid in themes_choisis:
+        return True
+
+    # Correspondances souples pour Bourse et Tech quel que soit l'ID stocké dans briefings.json
+    if "bourse" in themes_choisis and ("bourse" in tid or "marche" in tid or "bourse" in tnom):
+        return True
+    if "tech_innovation" in themes_choisis and ("tech" in tid or "ia" in tid or "innovation" in tid or "tech" in tnom):
+        return True
+
+    return False
+
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
     nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
-    cle_unique = f"{b['theme_id']}_{b['date']}_{suffixe_cle}"
+    cle_unique = f"{b.get('theme_id', 'item')}_{b['date']}_{suffixe_cle}"
     est_rapport_pro = b.get("est_pro") and "synthese_executive" in b
     classe_badge = "badge-pro" if b.get("est_pro") else "badge-pill"
 
@@ -524,61 +541,40 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
 
             st.warning(f"**À surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
 
-        # --- OUTILS INTERACTIFS : DÉCRYPTAGE & NOTE COMEX ---
-        col_tool1, col_tool2 = st.columns(2)
-        with col_tool1:
-            with st.expander("Décryptage & Impact ciblé"):
-                angles_predefinis = [
-                    "Conséquences concrètes sur la rentabilité et les coûts",
-                    "Qui sont les gagnants et les perdants de cette évolution ?",
-                    "Argumentaire client / commercial en 3 points",
-                    "Question libre..."
-                ]
-                choix_angle = st.selectbox(
-                    "Angle d'analyse",
-                    angles_predefinis,
-                    key=f"sel_angle_{cle_unique}",
+        # --- OUTIL INTERACTIF : DÉCRYPTAGE & IMPACT CIBLÉ ---
+        with st.expander("Décryptage & Impact ciblé"):
+            angles_predefinis = [
+                "Conséquences concrètes sur la rentabilité et les coûts",
+                "Qui sont les gagnants et les perdants de cette évolution ?",
+                "Argumentaire client / commercial en 3 points",
+                "Question libre..."
+            ]
+            choix_angle = st.selectbox(
+                "Angle d'analyse",
+                angles_predefinis,
+                key=f"sel_angle_{cle_unique}",
+                label_visibility="collapsed"
+            )
+            question_finale = choix_angle
+            if choix_angle == "Question libre...":
+                question_finale = st.text_input(
+                    "Votre question sur ce dossier",
+                    placeholder="Ex. Quel impact sur nos contrats fournisseurs ?",
+                    key=f"txt_angle_{cle_unique}",
                     label_visibility="collapsed"
                 )
-                question_finale = choix_angle
-                if choix_angle == "Question libre...":
-                    question_finale = st.text_input(
-                        "Votre question sur ce dossier",
-                        placeholder="Ex. Quel impact sur nos contrats fournisseurs ?",
-                        key=f"txt_angle_{cle_unique}",
-                        label_visibility="collapsed"
-                    )
 
-                if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}", use_container_width=True):
-                    if question_finale and question_finale.strip():
-                        with st.spinner("Rédaction de l'éclairage..."):
-                            try:
-                                reponse_angle = generer_decryptage_angle(b, question_finale.strip())
-                                st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
-                            except Exception:
-                                st.error("Le service est momentanément sollicité. Veuillez réessayer.")
-
-                if f"res_angle_{cle_unique}" in st.session_state:
-                    st.markdown(st.session_state[f"res_angle_{cle_unique}"])
-
-        with col_tool2:
-            with st.expander("Générer une Note COMEX / Mail Équipe"):
-                st.caption("Transforme instantanément ce dossier en e-mail professionnel prêt à envoyer.")
-                if st.button("Rédiger l'e-mail de synthèse", key=f"btn_comex_{cle_unique}", use_container_width=True):
-                    with st.spinner("Préparation de la note..."):
+            if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}", use_container_width=True):
+                if question_finale and question_finale.strip():
+                    with st.spinner("Rédaction de l'éclairage..."):
                         try:
-                            note_generee = generer_note_comex(b)
-                            st.session_state[f"res_comex_{cle_unique}"] = note_generee
+                            reponse_angle = generer_decryptage_angle(b, question_finale.strip())
+                            st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
                         except Exception:
-                            st.error("Impossible de générer la note pour le moment.")
+                            st.error("Le service est momentanément sollicité. Veuillez réessayer.")
 
-                if f"res_comex_{cle_unique}" in st.session_state:
-                    st.text_area(
-                        "Copiez votre e-mail prêt à l'emploi :",
-                        value=st.session_state[f"res_comex_{cle_unique}"],
-                        height=180,
-                        key=f"area_comex_{cle_unique}"
-                    )
+            if f"res_angle_{cle_unique}" in st.session_state:
+                st.markdown(st.session_state[f"res_angle_{cle_unique}"])
 
         # --- SOURCES & EXPORT ---
         sources = b.get("sources", [])
@@ -618,11 +614,33 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             st.download_button(
                 label="Exporter le rapport (.md)",
                 data=contenu_export,
-                file_name=f"rapport_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
+                file_name=f"rapport_{b.get('theme_id', 'veille')}_{b['date'].split(' ')[0].replace('/', '-')}.md",
                 mime="text/markdown",
                 key=f"dl_{cle_unique}",
                 use_container_width=True
             )
+
+# --- INITIALISATION DES ÉTATS PERSISTANTS (NE S'EFFACENT PAS AU CHANGEMENT D'ONGLET) ---
+defaults_state = {
+    "onglet_outil": "edition",
+    "saved_sujet_dossier": "",
+    "saved_profil_pro": "Dirigeant PME / CEO",
+    "saved_metier_custom": "",
+    "saved_secteur_taille": "PME (10 à 250 salariés)",
+    "saved_zone_geo": "National (France entière)",
+    "saved_probleme_prio": "",
+    "saved_indicateurs_suivis": "",
+    "saved_horizon_pro": "7 derniers jours (Hebdo)",
+    "saved_objectif_pro": "Prise de décision rapide",
+    "saved_acteurs_pro": "",
+    "saved_requete_pro": PROFILS_METIERS["Dirigeant PME / CEO"]["requete_defaut"],
+    "saved_mode_edition": "Édition du jour",
+    "saved_filtre_rapide": "Toutes les rubriques",
+    "saved_themes_choisis": ["bourse", "tech_innovation", "crypto"],
+}
+for k, v in defaults_state.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
 
 # --- EN-TÊTE ÉDITORIAL ---
 st.markdown("<div class='hero-title'>Briefing Matinal</div>", unsafe_allow_html=True)
@@ -632,9 +650,6 @@ st.markdown(
 )
 
 # --- BARRE DE NAVIGATION PRINCIPALE (4 ESPACES INDÉPENDANTS) ---
-if "onglet_outil" not in st.session_state:
-    st.session_state["onglet_outil"] = "edition"
-
 c_tab0, c_tab1, c_tab2, c_tab3 = st.columns(4)
 with c_tab0:
     if st.button(
@@ -718,29 +733,35 @@ if st.session_state["onglet_outil"] == "edition":
         mode_affichage = st.segmented_control(
             "Édition",
             options=["Édition du jour", "Éditions précédentes"],
-            default="Édition du jour",
+            default=st.session_state["saved_mode_edition"],
             label_visibility="collapsed"
         )
         if not mode_affichage:
-            mode_affichage = "Édition du jour"
+            mode_affichage = st.session_state["saved_mode_edition"]
+        st.session_state["saved_mode_edition"] = mode_affichage
 
     with col_filtre_rapide:
         filtre_rapide = st.segmented_control(
             "Affichage",
             options=["Toutes les rubriques", "Sélection personnalisée"],
-            default="Toutes les rubriques",
+            default=st.session_state["saved_filtre_rapide"],
             label_visibility="collapsed"
         )
+        if not filtre_rapide:
+            filtre_rapide = st.session_state["saved_filtre_rapide"]
+        st.session_state["saved_filtre_rapide"] = filtre_rapide
 
     if filtre_rapide == "Sélection personnalisée":
         themes_choisis = st.pills(
             "Choisissez vos rubriques",
             options=list(themes_disponibles.keys()),
-            default=["bourse", "tech_innovation", "crypto"],
+            default=st.session_state["saved_themes_choisis"],
             selection_mode="multi",
             format_func=lambda x: themes_disponibles[x],
             label_visibility="collapsed"
         )
+        if themes_choisis is not None:
+            st.session_state["saved_themes_choisis"] = themes_choisis
     else:
         themes_choisis = list(themes_disponibles.keys())
 
@@ -785,11 +806,7 @@ if st.session_state["onglet_outil"] == "edition":
             ]
             st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
 
-    briefings_filtres = [
-        b for b in donnees
-        if b.get("theme_id") in themes_choisis
-        or (b.get("theme_id") == "tech_ia" and "tech_innovation" in themes_choisis)
-    ]
+    briefings_filtres = [b for b in donnees if correspond_theme(b, themes_choisis)]
 
     if not briefings_filtres:
         st.info("Aucun dossier ne correspond aux critères sélectionnés.")
@@ -798,7 +815,7 @@ if st.session_state["onglet_outil"] == "edition":
             afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
 
 # ==============================================================================
-# ESPACE 2 : DOSSIER SUR MESURE (ISOLÉ, SANS LE FIL D'ACTUALITÉ EN DESSOUS)
+# ESPACE 2 : DOSSIER SUR MESURE (ISOLÉ + MÉMOIRE PERSISTANTE)
 # ==============================================================================
 elif st.session_state["onglet_outil"] == "dossier":
     with st.container(border=True):
@@ -808,14 +825,16 @@ elif st.session_state["onglet_outil"] == "dossier":
         with col_input:
             sujet_custom = st.text_input(
                 "Dossier sur mesure",
+                value=st.session_state["saved_sujet_dossier"],
                 placeholder="Rechercher un sujet précis (ex. Immobilier France, NVIDIA, Transition énergétique...)",
                 label_visibility="collapsed"
             )
+            st.session_state["saved_sujet_dossier"] = sujet_custom
         with col_btn:
             lancer_custom = st.button("Analyser", use_container_width=True, type="primary", key="btn_std")
 
         if lancer_custom and sujet_custom.strip():
-            with st.spinner("Rédaction du dossier en cours..."):
+            with st.spinner("Rédaction rapide du dossier..."):
                 try:
                     resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
                     if resultat_custom:
@@ -830,20 +849,28 @@ elif st.session_state["onglet_outil"] == "dossier":
         afficher_carte_briefing(st.session_state["briefing_dossier"], suffixe_cle="dossier_seul")
 
 # ==============================================================================
-# ESPACE 3 : VEILLE MÉTIER & HAUTE PRÉCISION (ISOLÉE + QUESTIONNAIRE CLIENT)
+# ESPACE 3 : VEILLE MÉTIER & PRO (ISOLÉE + MÉMOIRE PERSISTANTE)
 # ==============================================================================
 elif st.session_state["onglet_outil"] == "metier":
     with st.container(border=True):
         st.markdown("### Veille Métier & Intelligence Décisionnelle")
         st.caption("Configurez votre profil professionnel pour recevoir un rapport chiffré, les risques, les opportunités et un plan d'action adapté.")
 
+        liste_profils = list(PROFILS_METIERS.keys())
+        idx_profil = liste_profils.index(st.session_state["saved_profil_pro"]) if st.session_state["saved_profil_pro"] in liste_profils else 0
+
         col_m1, col_m2 = st.columns([1.3, 2])
         with col_m1:
             profil_choisi = st.selectbox(
                 "Votre métier / fonction",
-                options=list(PROFILS_METIERS.keys()),
-                key="select_profil_pro"
+                options=liste_profils,
+                index=idx_profil
             )
+            if profil_choisi != st.session_state["saved_profil_pro"]:
+                st.session_state["saved_profil_pro"] = profil_choisi
+                st.session_state["saved_requete_pro"] = PROFILS_METIERS[profil_choisi]["requete_defaut"]
+                st.rerun()
+
         with col_m2:
             if profil_choisi != "Profil métier personnalisé...":
                 metier_exact = profil_choisi
@@ -852,44 +879,60 @@ elif st.session_state["onglet_outil"] == "metier":
             else:
                 metier_exact = st.text_input(
                     "Intitulé exact de votre poste ou activité *",
+                    value=st.session_state["saved_metier_custom"],
                     placeholder="Ex. Pharmacien titulaire, Directeur d'usine agroalimentaire, Architecte..."
                 )
+                st.session_state["saved_metier_custom"] = metier_exact
 
         # --- QUESTIONNAIRE APPROFONDI LORSQUE "PROFIL MÉTIER PERSONNALISÉ" EST CHOISI ---
         contexte_client_perso = None
         if profil_choisi == "Profil métier personnalisé...":
             with st.container(border=True):
                 st.markdown("**Diagnostic rapide de votre activité (pour un rapport 100 % sur mesure)**")
+                tailles_liste = [
+                    "Indépendant / Profession libérale",
+                    "TPE (1 à 10 salariés)",
+                    "PME (10 à 250 salariés)",
+                    "ETI / Grand Groupe (+250 salariés)",
+                    "Secteur public / Association"
+                ]
+                zones_liste = [
+                    "Local / Régional (France)",
+                    "National (France entière)",
+                    "Union Européenne",
+                    "International / Import-Export"
+                ]
                 col_q1, col_q2 = st.columns(2)
                 with col_q1:
                     secteur_taille = st.selectbox(
                         "1. Taille de votre structure",
-                        [
-                            "Indépendant / Profession libérale",
-                            "TPE (1 à 10 salariés)",
-                            "PME (10 à 250 salariés)",
-                            "ETI / Grand Groupe (+250 salariés)",
-                            "Secteur public / Association"
-                        ]
+                        tailles_liste,
+                        index=tailles_liste.index(st.session_state["saved_secteur_taille"])
                     )
+                    st.session_state["saved_secteur_taille"] = secteur_taille
+
                     zone_geo = st.selectbox(
                         "2. Périmètre géographique d'activité",
-                        [
-                            "Local / Régional (France)",
-                            "National (France entière)",
-                            "Union Européenne",
-                            "International / Import-Export"
-                        ]
+                        zones_liste,
+                        index=zones_liste.index(st.session_state["saved_zone_geo"])
                     )
+                    st.session_state["saved_zone_geo"] = zone_geo
+
                 with col_q2:
                     probleme_prioritaire = st.text_input(
                         "3. Quel est votre défi ou problème prioritaire actuel ? *",
+                        value=st.session_state["saved_probleme_prio"],
                         placeholder="Ex. Hausse des coûts matières, recrutement, baisse de marge, norme 2026..."
                     )
+                    st.session_state["saved_probleme_prio"] = probleme_prioritaire
+
                     indicateurs_suivis = st.text_input(
                         "4. Quels chiffres ou signaux surveillez-vous ?",
+                        value=st.session_state["saved_indicateurs_suivis"],
                         placeholder="Ex. Prix de l'énergie, taux d'intérêt, aides publiques, prix concurrents..."
                     )
+                    st.session_state["saved_indicateurs_suivis"] = indicateurs_suivis
+
                 contexte_client_perso = {
                     "secteur_taille": secteur_taille,
                     "zone_geo": zone_geo,
@@ -897,36 +940,48 @@ elif st.session_state["onglet_outil"] == "metier":
                     "indicateurs_suivis": indicateurs_suivis
                 }
 
+        horizons_liste = ["Dernières 24h (Urgent)", "7 derniers jours (Hebdo)", "30 derniers jours (Tendance)"]
+        objectifs_liste = [
+            "Prise de décision rapide",
+            "Détection de risques & conformité",
+            "Opportunités commerciales & marché",
+            "Préparation réunion / COMEX"
+        ]
+
         col_opt1, col_opt2, col_opt3 = st.columns([1, 1.3, 1.5])
         with col_opt1:
             horizon_choisi = st.selectbox(
                 "Période d'analyse",
-                ["Dernières 24h (Urgent)", "7 derniers jours (Hebdo)", "30 derniers jours (Tendance)"],
-                index=1
+                horizons_liste,
+                index=horizons_liste.index(st.session_state["saved_horizon_pro"])
             )
+            st.session_state["saved_horizon_pro"] = horizon_choisi
+
         with col_opt2:
             objectif_choisi = st.selectbox(
                 "Objectif du rapport",
-                [
-                    "Prise de décision rapide",
-                    "Détection de risques & conformité",
-                    "Opportunités commerciales & marché",
-                    "Préparation réunion / COMEX"
-                ]
+                objectifs_liste,
+                index=objectifs_liste.index(st.session_state["saved_objectif_pro"])
             )
+            st.session_state["saved_objectif_pro"] = objectif_choisi
+
         with col_opt3:
             acteurs_surveilles = st.text_input(
                 "Concurrents ou régulateurs ciblés (optionnel)",
+                value=st.session_state["saved_acteurs_pro"],
                 placeholder="Ex. URSSAF, BPI, Amazon, ANSSI..."
             )
+            st.session_state["saved_acteurs_pro"] = acteurs_surveilles
 
         col_q_pro, col_btn_pro = st.columns([4, 1])
         with col_q_pro:
             requete_pro = st.text_input(
                 "Sujet, secteur ou mots-clés de recherche *",
-                value=PROFILS_METIERS[profil_choisi]["requete_defaut"],
+                value=st.session_state["saved_requete_pro"],
                 placeholder="Ex. facturation électronique PME 2026, ou coût transport routier France..."
             )
+            st.session_state["saved_requete_pro"] = requete_pro
+
         with col_btn_pro:
             st.write("")
             lancer_pro = st.button("Générer le rapport", use_container_width=True, type="primary", key="btn_pro")
@@ -935,7 +990,7 @@ elif st.session_state["onglet_outil"] == "metier":
             if not metier_exact.strip() or not requete_pro.strip():
                 st.warning("Veuillez renseigner votre métier et les mots-clés du sujet à analyser.")
             else:
-                with st.spinner("Analyse approfondie de votre secteur, des risques et du plan d'action..."):
+                with st.spinner("Génération rapide de votre rapport métier..."):
                     try:
                         focus_texte = PROFILS_METIERS[profil_choisi]["focus"]
                         resultat_pro = generer_veille_sur_mesure(
