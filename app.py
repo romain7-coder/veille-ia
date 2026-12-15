@@ -284,30 +284,28 @@ def normaliser_texte(texte: str) -> str:
     return "".join([c for c in nfkd if not unicodedata.combining(c)])
 
 def identifier_cle_theme(b: dict) -> str:
-    """Associe strictement un dossier JSON à l'une des 10 clés de THEMES_EDITION."""
+    """Associe un dossier JSON à l'une des 10 clés de THEMES_EDITION, quelle que soit la variante de nom."""
     tid = normaliser_texte(b.get("theme_id", "")).strip()
+    tnom = normaliser_texte(b.get("theme_nom", "")).strip()
+    texte_complet = f"{tid} {tnom}"
+
     if tid in THEMES_EDITION:
         return tid
-    if tid == "tech_ia":
-        return "tech_innovation"
-    if tid == "bourse_marches":
-        return "bourse"
 
-    tnom = normaliser_texte(b.get("theme_nom", ""))
     correspondances = [
-        ("bourse", ["bourse"]),
-        ("tech_innovation", ["tech", "innovation", "intelligence artificielle"]),
-        ("crypto", ["crypto", "actifs numeriques"]),
-        ("geopolitique", ["geopolitique", "international"]),
-        ("economie", ["economie", "macroeconomie"]),
-        ("immobilier", ["immobilier", "patrimoine"]),
-        ("energie", ["energie", "transition"]),
-        ("sante", ["sante", "sciences"]),
-        ("industrie", ["industrie", "auto", "defense"]),
-        ("consommation", ["consommation", "conso", "luxe", "retail"]),
+        ("bourse", ["bourse", "marche", "finance", "actions", "cac"]),
+        ("tech_innovation", ["tech", "innovation", "intelligence artificielle", "ia", "numerique", "digital"]),
+        ("crypto", ["crypto", "bitcoin", "blockchain", "actifs numeriques", "web3"]),
+        ("geopolitique", ["geopolitique", "international", "diplomatie", "monde"]),
+        ("economie", ["economie", "macroeconomie", "inflation", "bce", "fed"]),
+        ("immobilier", ["immobilier", "patrimoine", "logement", "scpi"]),
+        ("energie", ["energie", "transition", "petrole", "electricite", "climat"]),
+        ("sante", ["sante", "sciences", "biotech", "medecine", "pharma"]),
+        ("industrie", ["industrie", "auto", "automobile", "defense", "aeronautique"]),
+        ("consommation", ["consommation", "conso", "luxe", "retail", "distribution"]),
     ]
     for cle, mots in correspondances:
-        if any(m in tnom for m in mots):
+        if any(m in texte_complet for m in mots):
             return cle
     return tid
 
@@ -807,14 +805,36 @@ st.write("")
 # ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
 # ==============================================================================
 if st.session_state["onglet_outil"] == "edition":
-    baro, err_baro = charger_fichier_json_fiable("barometre.json")
+    baro, _ = charger_fichier_json_fiable("barometre.json")
+    donnees_jour_temp, _ = charger_fichier_json_fiable("briefings.json")
+
+    # Si barometre.json n'existe pas encore, on synthétise automatiquement les 4 cartes depuis briefings.json
+    if (not baro or not isinstance(baro, dict)) and isinstance(donnees_jour_temp, list) and len(donnees_jour_temp) > 0:
+        def extrait_court(texte: str, max_len: int = 75) -> str:
+            t = nettoyer_espacement(texte).strip()
+            return t if len(t) <= max_len else t[:max_len].rsplit(" ", 1)[0] + "…"
+
+        d0 = donnees_jour_temp[0]
+        d1 = donnees_jour_temp[1] if len(donnees_jour_temp) > 1 else d0
+        d2 = donnees_jour_temp[2] if len(donnees_jour_temp) > 2 else d0
+        baro = {
+            "tendance_marches": d0.get("theme_nom", "Édition du jour"),
+            "detail_marches": extrait_court(d0.get("titre_du_jour", "")),
+            "fait_geopolitique": d1.get("theme_nom", "À la une"),
+            "detail_geopolitique": extrait_court(d1.get("titre_du_jour", "")),
+            "secteur_mouvement": d2.get("theme_nom", "Focus secteur"),
+            "detail_secteur": extrait_court(d2.get("titre_du_jour", "")),
+            "agenda_jour": f"{len(donnees_jour_temp)} dossiers publiés",
+            "detail_agenda": extrait_court(d0.get("a_surveiller", "Mise à jour quotidienne à 7h00")),
+        }
+
     if baro and isinstance(baro, dict):
         b_col1, b_col2, b_col3, b_col4 = st.columns(4)
         cartes_baro = [
-            (b_col1, "📈 Marchés", baro.get("tendance_marches", "—"), baro.get("detail_marches", "")),
-            (b_col2, "🌍 Géopolitique", baro.get("fait_geopolitique", "—"), baro.get("detail_geopolitique", "")),
-            (b_col3, "⚡ Secteur clé", baro.get("secteur_mouvement", "—"), baro.get("detail_secteur", "")),
-            (b_col4, "📅 À l'agenda", baro.get("agenda_jour", "—"), baro.get("detail_agenda", "")),
+            (b_col1, "📈 À la une", baro.get("tendance_marches", "—"), baro.get("detail_marches", "")),
+            (b_col2, "🌍 En bref", baro.get("fait_geopolitique", "—"), baro.get("detail_geopolitique", "")),
+            (b_col3, "⚡ Focus", baro.get("secteur_mouvement", "—"), baro.get("detail_secteur", "")),
+            (b_col4, "📅 Édition", baro.get("agenda_jour", "—"), baro.get("detail_agenda", "")),
         ]
         for col, label, val, desc in cartes_baro:
             with col:
@@ -827,8 +847,6 @@ if st.session_state["onglet_outil"] == "edition":
                     unsafe_allow_html=True
                 )
         st.write("")
-    elif err_baro:
-        st.warning(f"Indicateurs du jour indisponibles : {err_baro}")
 
     col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
     with col_mode:
@@ -925,7 +943,14 @@ if st.session_state["onglet_outil"] == "edition":
             st.info("Aucune rubrique sélectionnée. Cliquez sur une ou plusieurs rubriques ci-dessus.")
         else:
             noms_choisis = ", ".join([THEMES_EDITION[k] for k in rubriques_selectionnees])
-            st.info(f"Aucun dossier disponible aujourd'hui pour : {noms_choisis}.")
+            rubriques_presentes = sorted(list({
+                THEMES_EDITION.get(identifier_cle_theme(b), b.get("theme_nom", "Autre"))
+                for b in donnees if isinstance(b, dict)
+            }))
+            st.info(
+                f"Aucun dossier disponible pour : **{noms_choisis}** dans ce fichier.\n\n"
+                f"**Rubriques actuellement présentes dans l'édition :** {', '.join(rubriques_presentes)}"
+            )
     else:
         for idx, b in enumerate(briefings_filtres):
             cle_dossier = identifier_cle_theme(b) or f"idx_{idx}"
