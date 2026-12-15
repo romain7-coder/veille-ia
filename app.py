@@ -153,6 +153,20 @@ for secret_key in ["GEMINI_API_KEY", "RESEND_API_KEY", "GITHUB_TOKEN"]:
 
 REPO_GITHUB = "romain7-coder/veille-ia"
 
+# Liste fixe et complète des 10 rubriques éditoriales
+THEMES_EDITION = {
+    "bourse": "📈 Bourse",
+    "tech_innovation": "💻 Tech",
+    "crypto": "🪙 Crypto",
+    "geopolitique": "🌍 Géopolitique",
+    "economie": "🏦 Économie",
+    "immobilier": "🏢 Immobilier",
+    "energie": "⚡ Énergie",
+    "sante": "🏥 Santé",
+    "industrie": "🏭 Industrie",
+    "consommation": "🛍️ Conso & Luxe"
+}
+
 PROFILS_METIERS = {
     "Dirigeant PME / CEO": {
         "requete_defaut": "aides entreprises fiscalité PME conjoncture France taux crédit BPI",
@@ -269,8 +283,36 @@ def normaliser_texte(texte: str) -> str:
     nfkd = unicodedata.normalize("NFKD", str(texte).lower())
     return "".join([c for c in nfkd if not unicodedata.combining(c)])
 
+def identifier_cle_theme(b: dict) -> str:
+    """Associe strictement un dossier JSON à l'une des 10 clés de THEMES_EDITION."""
+    tid = normaliser_texte(b.get("theme_id", "")).strip()
+    if tid in THEMES_EDITION:
+        return tid
+    if tid == "tech_ia":
+        return "tech_innovation"
+    if tid == "bourse_marches":
+        return "bourse"
+
+    tnom = normaliser_texte(b.get("theme_nom", ""))
+    correspondances = [
+        ("bourse", ["bourse"]),
+        ("tech_innovation", ["tech", "innovation", "intelligence artificielle"]),
+        ("crypto", ["crypto", "actifs numeriques"]),
+        ("geopolitique", ["geopolitique", "international"]),
+        ("economie", ["economie", "macroeconomie"]),
+        ("immobilier", ["immobilier", "patrimoine"]),
+        ("energie", ["energie", "transition"]),
+        ("sante", ["sante", "sciences"]),
+        ("industrie", ["industrie", "auto", "defense"]),
+        ("consommation", ["consommation", "conso", "luxe", "retail"]),
+    ]
+    for cle, mots in correspondances:
+        if any(m in tnom for m in mots):
+            return cle
+    return tid
+
 def extraire_mots_cles_rss(phrase: str) -> str:
-    """Transforme une phrase naturelle ('J'ai une entreprise de bougie...') en requête RSS courte."""
+    """Transforme une phrase naturelle en requête RSS courte."""
     mots_vides = {
         "j'ai", "jai", "une", "un", "des", "les", "le", "la", "de", "du", "d'", "en", "et", "ou",
         "pour", "sur", "dans", "avec", "mon", "ma", "mes", "entreprise", "societe", "société",
@@ -707,7 +749,7 @@ defaults_state = {
     "saved_requete_pro": PROFILS_METIERS["Dirigeant PME / CEO"]["requete_defaut"],
     "saved_mode_edition": "Édition du jour",
     "saved_filtre_rapide": "Toutes les rubriques",
-    "saved_rubriques_choisies": [],
+    "pills_rubriques_edition": ["bourse", "tech_innovation"],
 }
 for k, v in defaults_state.items():
     if k not in st.session_state:
@@ -794,6 +836,7 @@ if st.session_state["onglet_outil"] == "edition":
             "Édition",
             options=["Édition du jour", "Éditions précédentes"],
             default=st.session_state["saved_mode_edition"],
+            key="ctrl_mode_edition",
             label_visibility="collapsed"
         )
         if not mode_affichage:
@@ -805,11 +848,28 @@ if st.session_state["onglet_outil"] == "edition":
             "Affichage",
             options=["Toutes les rubriques", "Sélection personnalisée"],
             default=st.session_state["saved_filtre_rapide"],
+            key="ctrl_filtre_rapide",
             label_visibility="collapsed"
         )
         if not filtre_rapide:
             filtre_rapide = st.session_state["saved_filtre_rapide"]
         st.session_state["saved_filtre_rapide"] = filtre_rapide
+
+    if filtre_rapide == "Sélection personnalisée":
+        rubriques_selectionnees = st.pills(
+            "Choisissez vos rubriques",
+            options=list(THEMES_EDITION.keys()),
+            selection_mode="multi",
+            format_func=lambda x: THEMES_EDITION[x],
+            key="pills_rubriques_edition",
+            label_visibility="collapsed"
+        )
+        if rubriques_selectionnees is None:
+            rubriques_selectionnees = []
+    else:
+        rubriques_selectionnees = list(THEMES_EDITION.keys())
+
+    st.write("")
 
     if mode_affichage == "Édition du jour":
         donnees, err_donnees = charger_fichier_json_fiable("briefings.json")
@@ -852,47 +912,25 @@ if st.session_state["onglet_outil"] == "edition":
             ]
             st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
 
-    # Construction dynamique des rubriques réellement présentes dans les données (garantit 0 oubli)
-    rubriques_disponibles = []
-    for b in donnees:
-        if isinstance(b, dict):
-            nom_rub = b.get("theme_nom", "Autre").replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
-            if nom_rub not in rubriques_disponibles:
-                rubriques_disponibles.append(nom_rub)
-
-    if filtre_rapide == "Sélection personnalisée" and rubriques_disponibles:
-        defaut_valide = [r for r in st.session_state["saved_rubriques_choisies"] if r in rubriques_disponibles]
-        if not defaut_valide:
-            defaut_valide = rubriques_disponibles[:2]
-
-        rubriques_selectionnees = st.pills(
-            "Choisissez vos rubriques",
-            options=rubriques_disponibles,
-            default=defaut_valide,
-            selection_mode="multi",
-            label_visibility="collapsed"
-        )
-        if rubriques_selectionnees is not None:
-            st.session_state["saved_rubriques_choisies"] = rubriques_selectionnees
-    else:
-        rubriques_selectionnees = rubriques_disponibles
-
-    st.write("")
-
     if filtre_rapide == "Toutes les rubriques":
         briefings_filtres = donnees
     else:
         briefings_filtres = [
             b for b in donnees
-            if isinstance(b, dict) and b.get("theme_nom", "Autre").replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation") in rubriques_selectionnees
+            if isinstance(b, dict) and identifier_cle_theme(b) in rubriques_selectionnees
         ]
 
     if not briefings_filtres:
-        st.info("Aucun dossier sélectionné. Cochez au moins une rubrique ci-dessus pour afficher son contenu.")
+        if filtre_rapide == "Sélection personnalisée" and not rubriques_selectionnees:
+            st.info("Aucune rubrique sélectionnée. Cliquez sur une ou plusieurs rubriques ci-dessus.")
+        else:
+            noms_choisis = ", ".join([THEMES_EDITION[k] for k in rubriques_selectionnees])
+            st.info(f"Aucun dossier disponible aujourd'hui pour : {noms_choisis}.")
     else:
         for idx, b in enumerate(briefings_filtres):
+            cle_dossier = identifier_cle_theme(b) or f"idx_{idx}"
             try:
-                afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
+                afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{cle_dossier}_{idx}")
             except Exception as err_carte:
                 afficher_erreur_explicite(f"Affichage du dossier #{idx + 1}", err_carte)
 
