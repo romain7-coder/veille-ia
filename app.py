@@ -218,15 +218,55 @@ class BriefingProSchema(BaseModel):
     plan_action_recommande: list[str]
     a_surveiller: str
 
+def afficher_erreur_explicite(etape: str, erreur: Exception):
+    """Affiche un diagnostic clair en français + les détails techniques dans un panneau replié."""
+    msg = str(erreur)
+    msg_up = msg.upper()
+
+    if "API_KEY" in msg_up or "401" in msg_up or "403" in msg_up or "PERMISSION_DENIED" in msg_up:
+        explication = (
+            f"**Problème d'authentification API ({etape}) :** La clé `GEMINI_API_KEY` est manquante, expirée ou refusée par Google AI. "
+            f"Vérifiez votre configuration dans *Settings → Secrets* sur Streamlit Cloud."
+        )
+    elif "429" in msg_up or "RESOURCE_EXHAUSTED" in msg_up or "QUOTA" in msg_up:
+        explication = (
+            f"**Limite de requêtes atteinte ({etape}) :** Le quota gratuit par minute de l'API Gemini est temporairement saturé. "
+            f"Patientez 30 secondes puis relancez votre demande."
+        )
+    elif "404" in msg_up or "NOT_FOUND" in msg_up:
+        explication = (
+            f"**Modèle IA introuvable ({etape}) :** Le modèle configuré n'est pas reconnu ou n'est plus actif sur cette version de l'API."
+        )
+    elif "503" in msg_up or "UNAVAILABLE" in msg_up or "OVERLOADED" in msg_up:
+        explication = (
+            f"**Serveur IA surchargé ({etape}) :** Les serveurs Google Gemini subissent un pic de trafic momentané. Réessayez dans quelques instants."
+        )
+    elif "TIMEOUT" in msg_up or "TIMED OUT" in msg_up or "CONNECTION" in msg_up or "NAME RESOLUTION" in msg_up:
+        explication = (
+            f"**Délai réseau dépassé ({etape}) :** La connexion vers les sources d'actualités (Google News) ou l'API a pris trop de temps."
+        )
+    elif "JSON" in msg_up or "EXPECTING VALUE" in msg_up:
+        explication = (
+            f"**Erreur de format de données ({etape}) :** Les données reçues sont incomplètes ou mal structurées."
+        )
+    else:
+        explication = (
+            f"**Erreur inattendue lors de l'étape « {etape} » :** Une anomalie technique a interrompu l'opération."
+        )
+
+    st.error(explication)
+    with st.expander("Voir le détail technique de l'erreur"):
+        st.code(f"{type(erreur).__name__}: {msg}", language="text")
+
 def nettoyer_espacement(texte: str) -> str:
     if not texte:
         return ""
-    return re.sub(r'(?<=[a-zà-ÿ0-9])(?=[A-ZÀ-Ý])', ' ', texte)
+    return re.sub(r'(?<=[a-zà-ÿ0-9])(?=[A-ZÀ-Ý])', ' ', str(texte))
 
 def normaliser_texte(texte: str) -> str:
     if not texte:
         return ""
-    nfkd = unicodedata.normalize("NFKD", texte.lower())
+    nfkd = unicodedata.normalize("NFKD", str(texte).lower())
     return "".join([c for c in nfkd if not unicodedata.combining(c)])
 
 def extraire_mots_cles_rss(phrase: str) -> str:
@@ -243,15 +283,20 @@ def extraire_mots_cles_rss(phrase: str) -> str:
         return phrase.strip()
     return " ".join(mots[:5])
 
-@st.cache_data(ttl=300)
-def charger_fichier_json(chemin: str):
+def charger_fichier_json_fiable(chemin: str):
+    """Lit un fichier JSON avec diagnostic précis en cas d'absence ou de corruption."""
     if not os.path.exists(chemin):
-        return None
+        return None, f"Le fichier `{chemin}` est introuvable sur le serveur. Vérifiez que la génération automatique GitHub Actions a bien abouti."
     try:
         with open(chemin, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return None
+            contenu = json.load(f)
+        if not contenu:
+            return None, f"Le fichier `{chemin}` existe mais est vide."
+        return contenu, None
+    except json.JSONDecodeError as e:
+        return None, f"Le fichier `{chemin}` contient une erreur de syntaxe JSON (ligne {e.lineno}, colonne {e.colno}) : {e.msg}"
+    except Exception as e:
+        return None, f"Impossible de lire `{chemin}` : {type(e).__name__} — {e}"
 
 @st.cache_resource
 def obtenir_client_gemini():
@@ -262,9 +307,8 @@ def obtenir_client_gemini():
 
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     if client is None:
-        raise RuntimeError("Clé API Gemini manquante dans les secrets.")
+        raise RuntimeError("Clé API_KEY GEMINI_API_KEY manquante dans les secrets.")
 
-    # Modèles rapides et stables disponibles sur l'API Gemini
     modeles = ["gemini-2.5-flash", "gemini-2.0-flash"]
     derniere_erreur = None
 
@@ -276,7 +320,7 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     ]
 
     for modele in modeles:
-        for tentative in range(2):
+        for _ in range(2):
             try:
                 config_kwargs = {
                     "safety_settings": seuils_securite,
@@ -319,8 +363,8 @@ def generer_decryptage_angle(briefing: dict, angle: str) -> str:
     resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
     faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
     contexte = (
-        f"Rubrique : {briefing['theme_nom']}\n"
-        f"Titre : {briefing['titre_du_jour']}\n"
+        f"Rubrique : {briefing.get('theme_nom', '')}\n"
+        f"Titre : {briefing.get('titre_du_jour', '')}\n"
         f"Synthèse : {resume}\n"
         f"Faits : {' '.join(faits)}\n"
         f"Analyse : {briefing.get('analyse_approfondie', '')}"
@@ -357,7 +401,6 @@ def generer_veille_sur_mesure(
 
     articles = recuperer_articles_rss(mots_cles_rss + filtre_temps, max_articles=12)
 
-    # Repli automatique sans filtre de date ou sur un terme plus large si Google News renvoie 0 résultat
     if not articles:
         articles = recuperer_articles_rss(mots_cles_rss, max_articles=12)
     if not articles and len(mots_cles_rss.split()) > 1:
@@ -445,7 +488,7 @@ def generer_veille_sur_mesure(
 def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], profil_pro: dict | None = None):
     token = os.getenv("GITHUB_TOKEN")
     if not token:
-        return False, "Service d'inscription temporairement indisponible."
+        return False, "Configuration manquante : la variable `GITHUB_TOKEN` n'est pas définie dans les secrets de l'application."
 
     url = f"https://api.github.com/repos/{REPO_GITHUB}/contents/abonnes.json"
     headers = {
@@ -453,64 +496,57 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], prof
         "Accept": "application/vnd.github+json"
     }
 
-    res = requests.get(url, headers=headers, timeout=10)
-    sha = None
-    abonnes = []
+    try:
+        res = requests.get(url, headers=headers, timeout=10)
+        sha = None
+        abonnes = []
 
-    if res.status_code == 200:
-        contenu_b64 = res.json()["content"]
-        sha = res.json()["sha"]
-        abonnes = json.loads(base64.b64decode(contenu_b64).decode("utf-8"))
+        if res.status_code == 200:
+            contenu_b64 = res.json()["content"]
+            sha = res.json()["sha"]
+            abonnes = json.loads(base64.b64decode(contenu_b64).decode("utf-8"))
+        elif res.status_code != 404:
+            return False, f"Erreur GitHub lors de la lecture des abonnés (Code HTTP {res.status_code}) : {res.text[:120]}"
 
-    abonnes = [a for a in abonnes if a["email"].lower() != email.lower()]
-    entree = {
-        "email": email.strip(),
-        "themes": themes,
-        "mots_cles": mots_cles
-    }
-    if profil_pro:
-        entree["profil_pro"] = profil_pro
+        abonnes = [a for a in abonnes if a["email"].lower() != email.lower()]
+        entree = {
+            "email": email.strip(),
+            "themes": themes,
+            "mots_cles": mots_cles
+        }
+        if profil_pro:
+            entree["profil_pro"] = profil_pro
 
-    abonnes.append(entree)
+        abonnes.append(entree)
 
-    nouveau_contenu = base64.b64encode(
-        json.dumps(abonnes, ensure_ascii=False, indent=2).encode("utf-8")
-    ).decode("utf-8")
+        nouveau_contenu = base64.b64encode(
+            json.dumps(abonnes, ensure_ascii=False, indent=2).encode("utf-8")
+        ).decode("utf-8")
 
-    payload = {
-        "message": f"Inscription lecteur : {email}",
-        "content": nouveau_contenu
-    }
-    if sha:
-        payload["sha"] = sha
+        payload = {
+            "message": f"Inscription lecteur : {email}",
+            "content": nouveau_contenu
+        }
+        if sha:
+            payload["sha"] = sha
 
-    put_res = requests.put(url, headers=headers, json=payload, timeout=10)
-    if put_res.status_code in [200, 201]:
-        return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
-    return False, "Impossible d'enregistrer votre inscription pour le moment."
-
-def correspond_theme(b: dict, themes_choisis: list[str], index_global: int = -1) -> bool:
-    tid = normaliser_texte(b.get("theme_id", "")).strip()
-    tnom = normaliser_texte(b.get("theme_nom", "")).strip()
-
-    if tid in themes_choisis:
-        return True
-
-    # Correspondance exacte et par mots-clés sans accents (Bourse & Marchés = index 0, Tech & Innovation = index 1)
-    if "bourse" in themes_choisis and (
-        "bourse" in tid or "marche" in tid or "bourse" in tnom or index_global == 0
-    ):
-        return True
-    if "tech_innovation" in themes_choisis and (
-        "tech" in tid or "ia" in tid or "innovation" in tid or "tech" in tnom or index_global == 1
-    ):
-        return True
-
-    return False
+        put_res = requests.put(url, headers=headers, json=payload, timeout=10)
+        if put_res.status_code in [200, 201]:
+            return True, "Inscription confirmée. Vous recevrez votre édition chaque matin à 7h00."
+        return False, f"Échec de l'enregistrement sur GitHub (Code HTTP {put_res.status_code}) : {put_res.text[:150]}"
+    except Exception as e:
+        return False, f"Erreur réseau lors de l'inscription : {type(e).__name__} — {e}"
 
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
-    nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
-    cle_unique = f"{b.get('theme_id', 'item')}_{b['date']}_{suffixe_cle}"
+    if not isinstance(b, dict):
+        st.warning("Un dossier mal formaté a été ignoré dans l'affichage.")
+        return
+
+    nom_brut = b.get("theme_nom", "Actualité")
+    nom_affiche = nom_brut.replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
+    date_affiche = b.get("date", "Aujourd'hui")
+    nb_sources = b.get("nb_sources", 0)
+    cle_unique = f"{b.get('theme_id', 'item')}_{date_affiche}_{suffixe_cle}"
     est_rapport_pro = b.get("est_pro") and "synthese_executive" in b
     classe_badge = "badge-pro" if b.get("est_pro") else "badge-pill"
 
@@ -518,12 +554,12 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         col1, col2 = st.columns([4, 1])
         with col1:
             st.markdown(f"<span class='{classe_badge}'>{nom_affiche}</span>", unsafe_allow_html=True)
-            st.subheader(nettoyer_espacement(b["titre_du_jour"]))
+            st.subheader(nettoyer_espacement(b.get("titre_du_jour", "Synthèse du jour")))
         with col2:
-            st.caption(f"{b['date']} • {b['nb_sources']} sources")
+            st.caption(f"{date_affiche} • {nb_sources} sources")
 
         if est_rapport_pro:
-            st.info(f"**Synthèse exécutive :** {nettoyer_espacement(b['synthese_executive'])}")
+            st.info(f"**Synthèse exécutive :** {nettoyer_espacement(b.get('synthese_executive', ''))}")
 
             chiffres = [nettoyer_espacement(c) for c in b.get("chiffres_cles", [])]
             if chiffres:
@@ -559,12 +595,12 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if actions:
                 st.success("**Plan d'action recommandé cette semaine :**\n" + "\n".join([f"- {act}" for act in actions]))
 
-            st.warning(f"**Prochaines échéances à surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
+            st.warning(f"**Prochaines échéances à surveiller :** {nettoyer_espacement(b.get('a_surveiller', ''))}")
 
         else:
-            st.info(f"**En bref :** {nettoyer_espacement(b['humeur_marche'])}")
+            st.info(f"**En bref :** {nettoyer_espacement(b.get('humeur_marche', ''))}")
 
-            points_propres = [nettoyer_espacement(p) for p in b["points_cles"]]
+            points_propres = [nettoyer_espacement(p) for p in b.get("points_cles", [])]
             for point in points_propres:
                 st.markdown(f"- {point}")
 
@@ -573,7 +609,8 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 with st.expander("Lire l'analyse approfondie"):
                     st.markdown(analyse_longue)
 
-            st.warning(f"**À surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
+            if b.get("a_surveiller"):
+                st.warning(f"**À surveiller :** {nettoyer_espacement(b.get('a_surveiller', ''))}")
 
         # --- OUTIL INTERACTIF : DÉCRYPTAGE & IMPACT CIBLÉ ---
         with st.expander("Décryptage & Impact ciblé"):
@@ -605,7 +642,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                             reponse_angle = generer_decryptage_angle(b, question_finale.strip())
                             st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
                         except Exception as err:
-                            st.error(f"Impossible de générer l'éclairage : {err}")
+                            afficher_erreur_explicite("Décryptage ciblé", err)
 
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
@@ -617,16 +654,16 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if sources:
                 with st.expander(f"Consulter les {len(sources)} sources"):
                     for s in sources:
-                        parties = s["titre"].rsplit(" - ", 1)
+                        parties = s.get("titre", "").rsplit(" - ", 1)
                         titre_propre = parties[0]
                         media = parties[1] if len(parties) > 1 else "Source presse"
                         st.markdown(
-                            f"• [{titre_propre}]({s['lien']}) — <span style='font-size:0.82rem; color:#64748b;'>{media}</span>",
+                            f"• [{titre_propre}]({s.get('lien', '#')}) — <span style='font-size:0.82rem; color:#64748b;'>{media}</span>",
                             unsafe_allow_html=True
                         )
         with col_dl:
             points_texte = "\n".join([f"- {p}" for p in points_propres])
-            sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
+            sources_texte = "\n".join([f"- [{s.get('titre', '')}]({s.get('lien', '')})" for s in sources])
             resume_export = b.get("synthese_executive") or b.get("humeur_marche", "")
             bloc_actions_export = ""
             if est_rapport_pro:
@@ -636,19 +673,19 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     + "\n"
                 )
             contenu_export = (
-                f"# {nom_affiche} — {b['titre_du_jour']}\n"
-                f"{b['date']} • {b['nb_sources']} sources\n\n"
+                f"# {nom_affiche} — {b.get('titre_du_jour', '')}\n"
+                f"{date_affiche} • {nb_sources} sources\n\n"
                 f"**Synthèse :** {resume_export}\n\n"
                 f"## Faits & Signaux clés\n{points_texte}\n\n"
                 f"## Analyse approfondie\n{analyse_longue}\n"
                 f"{bloc_actions_export}\n"
-                f"**À surveiller :** {b['a_surveiller']}\n\n"
+                f"**À surveiller :** {b.get('a_surveiller', '')}\n\n"
                 f"## Sources\n{sources_texte}\n"
             )
             st.download_button(
                 label="Exporter le rapport (.md)",
                 data=contenu_export,
-                file_name=f"rapport_{b.get('theme_id', 'veille')}_{b['date'].split(' ')[0].replace('/', '-')}.md",
+                file_name=f"rapport_{b.get('theme_id', 'veille')}_{date_affiche.split(' ')[0].replace('/', '-')}.md",
                 mime="text/markdown",
                 key=f"dl_{cle_unique}",
                 use_container_width=True
@@ -670,7 +707,7 @@ defaults_state = {
     "saved_requete_pro": PROFILS_METIERS["Dirigeant PME / CEO"]["requete_defaut"],
     "saved_mode_edition": "Édition du jour",
     "saved_filtre_rapide": "Toutes les rubriques",
-    "saved_themes_choisis": ["bourse", "tech_innovation", "crypto"],
+    "saved_rubriques_choisies": [],
 }
 for k, v in defaults_state.items():
     if k not in st.session_state:
@@ -728,14 +765,14 @@ st.write("")
 # ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
 # ==============================================================================
 if st.session_state["onglet_outil"] == "edition":
-    baro = charger_fichier_json("barometre.json")
-    if baro:
+    baro, err_baro = charger_fichier_json_fiable("barometre.json")
+    if baro and isinstance(baro, dict):
         b_col1, b_col2, b_col3, b_col4 = st.columns(4)
         cartes_baro = [
-            (b_col1, "📈 Marchés", baro.get("tendance_marches", ""), baro.get("detail_marches", "")),
-            (b_col2, "🌍 Géopolitique", baro.get("fait_geopolitique", ""), baro.get("detail_geopolitique", "")),
-            (b_col3, "⚡ Secteur clé", baro.get("secteur_mouvement", ""), baro.get("detail_secteur", "")),
-            (b_col4, "📅 À l'agenda", baro.get("agenda_jour", ""), baro.get("detail_agenda", "")),
+            (b_col1, "📈 Marchés", baro.get("tendance_marches", "—"), baro.get("detail_marches", "")),
+            (b_col2, "🌍 Géopolitique", baro.get("fait_geopolitique", "—"), baro.get("detail_geopolitique", "")),
+            (b_col3, "⚡ Secteur clé", baro.get("secteur_mouvement", "—"), baro.get("detail_secteur", "")),
+            (b_col4, "📅 À l'agenda", baro.get("agenda_jour", "—"), baro.get("detail_agenda", "")),
         ]
         for col, label, val, desc in cartes_baro:
             with col:
@@ -748,19 +785,8 @@ if st.session_state["onglet_outil"] == "edition":
                     unsafe_allow_html=True
                 )
         st.write("")
-
-    themes_disponibles = {
-        "bourse": "📈 Bourse",
-        "tech_innovation": "💻 Tech",
-        "crypto": "🪙 Crypto",
-        "geopolitique": "🌍 Géopolitique",
-        "economie": "🏦 Économie",
-        "immobilier": "🏢 Immobilier",
-        "energie": "⚡ Énergie",
-        "sante": "🏥 Santé",
-        "industrie": "🏭 Industrie",
-        "consommation": "🛍️ Conso & Luxe"
-    }
+    elif err_baro:
+        st.warning(f"Indicateurs du jour indisponibles : {err_baro}")
 
     col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
     with col_mode:
@@ -785,37 +811,21 @@ if st.session_state["onglet_outil"] == "edition":
             filtre_rapide = st.session_state["saved_filtre_rapide"]
         st.session_state["saved_filtre_rapide"] = filtre_rapide
 
-    if filtre_rapide == "Sélection personnalisée":
-        themes_choisis = st.pills(
-            "Choisissez vos rubriques",
-            options=list(themes_disponibles.keys()),
-            default=st.session_state["saved_themes_choisis"],
-            selection_mode="multi",
-            format_func=lambda x: themes_disponibles[x],
-            label_visibility="collapsed"
-        )
-        if themes_choisis is not None:
-            st.session_state["saved_themes_choisis"] = themes_choisis
-    else:
-        themes_choisis = list(themes_disponibles.keys())
-
-    st.write("")
-
     if mode_affichage == "Édition du jour":
-        donnees = charger_fichier_json("briefings.json")
-        if not donnees:
-            st.info("L'édition du jour est en cours de préparation.")
+        donnees, err_donnees = charger_fichier_json_fiable("briefings.json")
+        if err_donnees or not isinstance(donnees, list):
+            st.error(f"**Impossible d'afficher l'Édition du jour :** {err_donnees or 'Format de fichier invalide (une liste de dossiers était attendue).'}")
             st.stop()
     else:
-        tout_historique = charger_fichier_json("historique.json")
-        if not tout_historique:
-            st.info("Aucune édition archivée disponible pour le moment.")
+        tout_historique, err_hist = charger_fichier_json_fiable("historique.json")
+        if err_hist or not isinstance(tout_historique, list):
+            st.error(f"**Impossible d'afficher les Éditions précédentes :** {err_hist or 'Format de fichier invalide.'}")
             st.stop()
 
         col_date, col_search_arch = st.columns([1, 2])
         with col_date:
             dates_dispos = ["Toutes les dates"] + sorted(
-                list({b["date"].split(" ")[0] for b in tout_historique}),
+                list({b.get("date", "").split(" ")[0] for b in tout_historique if isinstance(b, dict) and b.get("date")}),
                 reverse=True
             )
             date_selectionnee = st.selectbox("Date de parution", dates_dispos)
@@ -827,32 +837,64 @@ if st.session_state["onglet_outil"] == "edition":
 
         donnees = tout_historique
         if date_selectionnee != "Toutes les dates":
-            donnees = [b for b in donnees if b["date"].startswith(date_selectionnee)]
+            donnees = [b for b in donnees if isinstance(b, dict) and b.get("date", "").startswith(date_selectionnee)]
 
         if mot_cle_archive.strip():
             terme = mot_cle_archive.strip().lower()
             donnees = [
                 b for b in donnees
-                if terme in b.get("titre_du_jour", "").lower()
-                or terme in b.get("humeur_marche", "").lower()
-                or terme in b.get("analyse_approfondie", "").lower()
-                or any(terme in p.lower() for p in b.get("points_cles", []))
+                if isinstance(b, dict) and (
+                    terme in b.get("titre_du_jour", "").lower()
+                    or terme in b.get("humeur_marche", "").lower()
+                    or terme in b.get("analyse_approfondie", "").lower()
+                    or any(terme in str(p).lower() for p in b.get("points_cles", []))
+                )
             ]
             st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
+
+    # Construction dynamique des rubriques réellement présentes dans les données (garantit 0 oubli)
+    rubriques_disponibles = []
+    for b in donnees:
+        if isinstance(b, dict):
+            nom_rub = b.get("theme_nom", "Autre").replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
+            if nom_rub not in rubriques_disponibles:
+                rubriques_disponibles.append(nom_rub)
+
+    if filtre_rapide == "Sélection personnalisée" and rubriques_disponibles:
+        defaut_valide = [r for r in st.session_state["saved_rubriques_choisies"] if r in rubriques_disponibles]
+        if not defaut_valide:
+            defaut_valide = rubriques_disponibles[:2]
+
+        rubriques_selectionnees = st.pills(
+            "Choisissez vos rubriques",
+            options=rubriques_disponibles,
+            default=defaut_valide,
+            selection_mode="multi",
+            label_visibility="collapsed"
+        )
+        if rubriques_selectionnees is not None:
+            st.session_state["saved_rubriques_choisies"] = rubriques_selectionnees
+    else:
+        rubriques_selectionnees = rubriques_disponibles
+
+    st.write("")
 
     if filtre_rapide == "Toutes les rubriques":
         briefings_filtres = donnees
     else:
         briefings_filtres = [
-            b for idx, b in enumerate(donnees)
-            if correspond_theme(b, themes_choisis, index_global=idx if mode_affichage == "Édition du jour" else -1)
+            b for b in donnees
+            if isinstance(b, dict) and b.get("theme_nom", "Autre").replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation") in rubriques_selectionnees
         ]
 
     if not briefings_filtres:
-        st.info("Aucun dossier ne correspond aux critères sélectionnés.")
+        st.info("Aucun dossier sélectionné. Cochez au moins une rubrique ci-dessus pour afficher son contenu.")
     else:
         for idx, b in enumerate(briefings_filtres):
-            afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
+            try:
+                afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
+            except Exception as err_carte:
+                afficher_erreur_explicite(f"Affichage du dossier #{idx + 1}", err_carte)
 
 # ==============================================================================
 # ESPACE 2 : DOSSIER SUR MESURE (ISOLÉ + MÉMOIRE PERSISTANTE)
@@ -873,16 +915,19 @@ elif st.session_state["onglet_outil"] == "dossier":
         with col_btn:
             lancer_custom = st.button("Analyser", use_container_width=True, type="primary", key="btn_std")
 
-        if lancer_custom and sujet_custom.strip():
-            with st.spinner("Rédaction rapide du dossier..."):
-                try:
-                    resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
-                    if resultat_custom:
-                        st.session_state["briefing_dossier"] = resultat_custom
-                    else:
-                        st.warning("Aucune actualité récente trouvée sur ce sujet.")
-                except Exception as e:
-                    st.error(f"Erreur technique lors de l'analyse : {e}")
+        if lancer_custom:
+            if not sujet_custom.strip():
+                st.warning("Veuillez saisir un sujet ou un mot-clé avant de lancer l'analyse.")
+            else:
+                with st.spinner("Rédaction rapide du dossier..."):
+                    try:
+                        resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
+                        if resultat_custom:
+                            st.session_state["briefing_dossier"] = resultat_custom
+                        else:
+                            st.warning("Aucune actualité récente trouvée sur ce sujet.")
+                    except Exception as e:
+                        afficher_erreur_explicite("Génération du dossier sur mesure", e)
 
     if "briefing_dossier" in st.session_state:
         st.write("")
@@ -1028,7 +1073,7 @@ elif st.session_state["onglet_outil"] == "metier":
 
         if lancer_pro:
             if not metier_exact.strip() or not requete_pro.strip():
-                st.warning("Veuillez renseigner votre métier et les mots-clés du sujet à analyser.")
+                st.warning("Champs requis manquants : veuillez préciser l'intitulé de votre métier et le sujet de recherche.")
             else:
                 with st.spinner("Génération rapide de votre rapport métier..."):
                     try:
@@ -1047,7 +1092,7 @@ elif st.session_state["onglet_outil"] == "metier":
                         else:
                             st.warning("Aucun signal récent trouvé sur ces critères.")
                     except Exception as e:
-                        st.error(f"Erreur technique lors de la génération : {e}")
+                        afficher_erreur_explicite("Génération de la Veille Métier", e)
 
     if "briefing_metier" in st.session_state:
         st.write("")
@@ -1109,9 +1154,9 @@ elif st.session_state["onglet_outil"] == "email":
                         "requete": criteres_email.strip()
                     }
                 if "@" not in email_user or (not themes_email and not mots_cles_liste and not profil_pro_data):
-                    st.error("Veuillez saisir un e-mail valide et au moins une rubrique ou un sujet.")
+                    st.error("Validation impossible : veuillez saisir une adresse e-mail valide (contenant `@`) et sélectionner au moins une rubrique ou un sujet.")
                 else:
-                    with st.spinner("Validation..."):
+                    with st.spinner("Enregistrement de votre abonnement..."):
                         ok, msg = sauvegarder_abonne(email_user, themes_email, mots_cles_liste, profil_pro_data)
                         if ok:
                             st.success(msg)
