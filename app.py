@@ -87,31 +87,6 @@ st.markdown("""
         color: #059669;
         margin-bottom: 0.6rem;
     }
-    .baro-card {
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        border-radius: 8px;
-        padding: 12px 14px;
-        height: 100%;
-        margin-bottom: 8px;
-    }
-    .baro-label {
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        opacity: 0.65;
-        font-weight: 700;
-        margin-bottom: 4px;
-    }
-    .baro-val {
-        font-size: 1.02rem;
-        font-weight: 700;
-        margin-bottom: 4px;
-    }
-    .baro-desc {
-        font-size: 0.82rem;
-        opacity: 0.8;
-        line-height: 1.35;
-    }
     .kpi-box {
         border-left: 3px solid #10b981;
         background-color: rgba(16, 185, 129, 0.06);
@@ -315,7 +290,8 @@ def extraire_mots_cles_rss(phrase: str) -> str:
         "j'ai", "jai", "une", "un", "des", "les", "le", "la", "de", "du", "d'", "en", "et", "ou",
         "pour", "sur", "dans", "avec", "mon", "ma", "mes", "entreprise", "societe", "société",
         "activite", "activité", "fait", "faire", "besoin", "veux", "voudrais", "cherche", "suis",
-        "est", "sont", "plus", "très", "tres", "qui", "que", "quoi", "comment"
+        "est", "sont", "plus", "très", "tres", "qui", "que", "quoi", "comment", "info", "infos",
+        "information", "informations", "donne", "moi"
     }
     nettoye = re.sub(r"[^\w\sàâäéèêëïîôöùûüç-]", " ", phrase.lower())
     mots = [m for m in nettoye.split() if len(m) > 2 and m not in mots_vides]
@@ -355,16 +331,19 @@ def lister_modeles_flash_actifs() -> list[str]:
     try:
         for m in client.models.list():
             nom = getattr(m, "name", "")
-            # Retire le préfixe 'models/' si présent
             nom_court = nom.replace("models/", "")
             methodes = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
-            if "gemini" in nom_court.lower() and "flash" in nom_court.lower() and "image" not in nom_court.lower() and "audio" not in nom_court.lower():
+            if (
+                "gemini" in nom_court.lower()
+                and "flash" in nom_court.lower()
+                and "image" not in nom_court.lower()
+                and "audio" not in nom_court.lower()
+            ):
                 if not methodes or "generateContent" in methodes:
                     modeles_valides.append(nom_court)
     except Exception:
         pass
 
-    # Trie pour privilégier les versions les plus récentes (ex. 2.5, 3, etc.)
     modeles_valides.sort(reverse=True)
     return modeles_valides
 
@@ -411,7 +390,7 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                     continue
                 break
     raise derniere_erreur
-    
+
 def recuperer_articles_rss(requete: str, max_articles: int = 12):
     requete_encodee = urllib.parse.quote(requete)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
@@ -427,18 +406,30 @@ def generer_decryptage_angle(briefing: dict, angle: str) -> str:
     client = obtenir_client_gemini()
     resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
     faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
-    contexte = (
+    contexte_dossier = (
         f"Rubrique : {briefing.get('theme_nom', '')}\n"
         f"Titre : {briefing.get('titre_du_jour', '')}\n"
         f"Synthèse : {resume}\n"
         f"Faits : {' '.join(faits)}\n"
         f"Analyse : {briefing.get('analyse_approfondie', '')}"
     )
+
+    # Recherche complémentaire en direct sur Google News pour répondre aux questions précises
+    mots_cles = extraire_mots_cles_rss(angle)
+    articles_directs = recuperer_articles_rss(mots_cles, max_articles=8) if mots_cles else []
+    contexte_web = (
+        "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles_directs])
+        if articles_directs else "Aucune dépêche complémentaire trouvée."
+    )
+
     prompt = (
-        f"Tu es consultant senior en stratégie et veille économique. En te basant sur le dossier ci-dessous, "
-        f"réponds en français à la demande suivante : « {angle} ».\n"
-        f"Sois direct, opérationnel et structuré (150 mots max).\n\n"
-        f"Dossier :\n{contexte}"
+        f"Tu es analyste et journaliste spécialisé. Réponds directement, concrètement et en français à la question de l'utilisateur : « {angle} ».\n"
+        f"Règles :\n"
+        f"1. Donne d'abord la réponse factuelle et précise en t'appuyant sur les actualités récentes ci-dessous et tes connaissances à jour.\n"
+        f"2. Relie ensuite brièvement avec le contexte du dossier si pertinent.\n"
+        f"3. Ne dis jamais « le dossier ne contient pas l'information » : réponds directement à la demande (150 à 200 mots max).\n\n"
+        f"Actualités récentes trouvées sur cette question :\n{contexte_web}\n\n"
+        f"Contexte du dossier initial :\n{contexte_dossier}"
     )
     reponse = appeler_modele_securise(client, prompt, schema=None)
     return reponse.text
@@ -702,7 +693,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
 
             if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}", use_container_width=True):
                 if question_finale and question_finale.strip():
-                    with st.spinner("Rédaction de l'éclairage..."):
+                    with st.spinner("Recherche en direct et rédaction de l'éclairage..."):
                         try:
                             reponse_angle = generer_decryptage_angle(b, question_finale.strip())
                             st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
@@ -830,49 +821,6 @@ st.write("")
 # ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
 # ==============================================================================
 if st.session_state["onglet_outil"] == "edition":
-    baro, _ = charger_fichier_json_fiable("barometre.json")
-    donnees_jour_temp, _ = charger_fichier_json_fiable("briefings.json")
-
-    # Si barometre.json n'existe pas encore, on synthétise automatiquement les 4 cartes depuis briefings.json
-    if (not baro or not isinstance(baro, dict)) and isinstance(donnees_jour_temp, list) and len(donnees_jour_temp) > 0:
-        def extrait_court(texte: str, max_len: int = 75) -> str:
-            t = nettoyer_espacement(texte).strip()
-            return t if len(t) <= max_len else t[:max_len].rsplit(" ", 1)[0] + "…"
-
-        d0 = donnees_jour_temp[0]
-        d1 = donnees_jour_temp[1] if len(donnees_jour_temp) > 1 else d0
-        d2 = donnees_jour_temp[2] if len(donnees_jour_temp) > 2 else d0
-        baro = {
-            "tendance_marches": d0.get("theme_nom", "Édition du jour"),
-            "detail_marches": extrait_court(d0.get("titre_du_jour", "")),
-            "fait_geopolitique": d1.get("theme_nom", "À la une"),
-            "detail_geopolitique": extrait_court(d1.get("titre_du_jour", "")),
-            "secteur_mouvement": d2.get("theme_nom", "Focus secteur"),
-            "detail_secteur": extrait_court(d2.get("titre_du_jour", "")),
-            "agenda_jour": f"{len(donnees_jour_temp)} dossiers publiés",
-            "detail_agenda": extrait_court(d0.get("a_surveiller", "Mise à jour quotidienne à 7h00")),
-        }
-
-    if baro and isinstance(baro, dict):
-        b_col1, b_col2, b_col3, b_col4 = st.columns(4)
-        cartes_baro = [
-            (b_col1, "📈 À la une", baro.get("tendance_marches", "—"), baro.get("detail_marches", "")),
-            (b_col2, "🌍 En bref", baro.get("fait_geopolitique", "—"), baro.get("detail_geopolitique", "")),
-            (b_col3, "⚡ Focus", baro.get("secteur_mouvement", "—"), baro.get("detail_secteur", "")),
-            (b_col4, "📅 Édition", baro.get("agenda_jour", "—"), baro.get("detail_agenda", "")),
-        ]
-        for col, label, val, desc in cartes_baro:
-            with col:
-                st.markdown(
-                    f"<div class='baro-card'>"
-                    f"<div class='baro-label'>{label}</div>"
-                    f"<div class='baro-val'>{val}</div>"
-                    f"<div class='baro-desc'>{desc}</div>"
-                    f"</div>",
-                    unsafe_allow_html=True
-                )
-        st.write("")
-
     col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
     with col_mode:
         mode_affichage = st.segmented_control(
