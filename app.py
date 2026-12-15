@@ -87,6 +87,31 @@ st.markdown("""
         color: #059669;
         margin-bottom: 0.6rem;
     }
+    .baro-card {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 12px 14px;
+        height: 100%;
+        margin-bottom: 8px;
+    }
+    .baro-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.65;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .baro-val {
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .baro-desc {
+        font-size: 0.82rem;
+        opacity: 0.8;
+        line-height: 1.35;
+    }
     .kpi-box {
         border-left: 3px solid #10b981;
         background-color: rgba(16, 185, 129, 0.06);
@@ -320,11 +345,36 @@ def obtenir_client_gemini():
         return None
     return genai.Client(api_key=api_key)
 
+@st.cache_data(ttl=3600)
+def lister_modeles_flash_actifs() -> list[str]:
+    """Détecte automatiquement les modèles Gemini Flash actifs compatibles avec generateContent."""
+    client = obtenir_client_gemini()
+    if client is None:
+        return []
+    modeles_valides = []
+    try:
+        for m in client.models.list():
+            nom = getattr(m, "name", "")
+            # Retire le préfixe 'models/' si présent
+            nom_court = nom.replace("models/", "")
+            methodes = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
+            if "gemini" in nom_court.lower() and "flash" in nom_court.lower() and "image" not in nom_court.lower() and "audio" not in nom_court.lower():
+                if not methodes or "generateContent" in methodes:
+                    modeles_valides.append(nom_court)
+    except Exception:
+        pass
+
+    # Trie pour privilégier les versions les plus récentes (ex. 2.5, 3, etc.)
+    modeles_valides.sort(reverse=True)
+    return modeles_valides
+
 def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     if client is None:
         raise RuntimeError("Clé API_KEY GEMINI_API_KEY manquante dans les secrets.")
 
-    modeles = ["gemini-2.5-flash", "gemini-2.0-flash"]
+    modeles_detectes = lister_modeles_flash_actifs()
+    modeles_fallback = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]
+    modeles = list(dict.fromkeys(modeles_detectes + modeles_fallback))
     derniere_erreur = None
 
     seuils_securite = [
@@ -361,7 +411,7 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                     continue
                 break
     raise derniere_erreur
-
+    
 def recuperer_articles_rss(requete: str, max_articles: int = 12):
     requete_encodee = urllib.parse.quote(requete)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
@@ -780,6 +830,49 @@ st.write("")
 # ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
 # ==============================================================================
 if st.session_state["onglet_outil"] == "edition":
+    baro, _ = charger_fichier_json_fiable("barometre.json")
+    donnees_jour_temp, _ = charger_fichier_json_fiable("briefings.json")
+
+    # Si barometre.json n'existe pas encore, on synthétise automatiquement les 4 cartes depuis briefings.json
+    if (not baro or not isinstance(baro, dict)) and isinstance(donnees_jour_temp, list) and len(donnees_jour_temp) > 0:
+        def extrait_court(texte: str, max_len: int = 75) -> str:
+            t = nettoyer_espacement(texte).strip()
+            return t if len(t) <= max_len else t[:max_len].rsplit(" ", 1)[0] + "…"
+
+        d0 = donnees_jour_temp[0]
+        d1 = donnees_jour_temp[1] if len(donnees_jour_temp) > 1 else d0
+        d2 = donnees_jour_temp[2] if len(donnees_jour_temp) > 2 else d0
+        baro = {
+            "tendance_marches": d0.get("theme_nom", "Édition du jour"),
+            "detail_marches": extrait_court(d0.get("titre_du_jour", "")),
+            "fait_geopolitique": d1.get("theme_nom", "À la une"),
+            "detail_geopolitique": extrait_court(d1.get("titre_du_jour", "")),
+            "secteur_mouvement": d2.get("theme_nom", "Focus secteur"),
+            "detail_secteur": extrait_court(d2.get("titre_du_jour", "")),
+            "agenda_jour": f"{len(donnees_jour_temp)} dossiers publiés",
+            "detail_agenda": extrait_court(d0.get("a_surveiller", "Mise à jour quotidienne à 7h00")),
+        }
+
+    if baro and isinstance(baro, dict):
+        b_col1, b_col2, b_col3, b_col4 = st.columns(4)
+        cartes_baro = [
+            (b_col1, "📈 À la une", baro.get("tendance_marches", "—"), baro.get("detail_marches", "")),
+            (b_col2, "🌍 En bref", baro.get("fait_geopolitique", "—"), baro.get("detail_geopolitique", "")),
+            (b_col3, "⚡ Focus", baro.get("secteur_mouvement", "—"), baro.get("detail_secteur", "")),
+            (b_col4, "📅 Édition", baro.get("agenda_jour", "—"), baro.get("detail_agenda", "")),
+        ]
+        for col, label, val, desc in cartes_baro:
+            with col:
+                st.markdown(
+                    f"<div class='baro-card'>"
+                    f"<div class='baro-label'>{label}</div>"
+                    f"<div class='baro-val'>{val}</div>"
+                    f"<div class='baro-desc'>{desc}</div>"
+                    f"</div>",
+                    unsafe_allow_html=True
+                )
+        st.write("")
+
     col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
     with col_mode:
         mode_affichage = st.segmented_control(
