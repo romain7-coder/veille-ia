@@ -62,7 +62,7 @@ st.markdown("""
     .hero-subtitle {
         font-size: 1.05rem;
         opacity: 0.75;
-        margin-bottom: 1.4rem;
+        margin-bottom: 1.2rem;
         line-height: 1.45;
     }
     .badge-pill {
@@ -162,7 +162,7 @@ PROFILS_METIERS = {
     },
     "Directeur Achats & Supply Chain": {
         "requete_defaut": "matières premières fret maritime pénurie chaîne approvisionnement coûts",
-        "focus": "Indices des matières premières et métaux, tarifs du fret maritime/aérien, risques de rupture fournisseurs, droits de douane et coûts énergétiques."
+        "focus": "Prix des matières premières et métaux, indices du fret maritime/aérien, risques de rupture fournisseurs, droits de douane et coûts énergétiques."
     },
     "Juriste Affaires & Conformité": {
         "requete_defaut": "réglementation européenne directive conformité RGPD sanctions jurisprudence",
@@ -311,11 +311,12 @@ def generer_veille_sur_mesure(
     focus_metier: str = "",
     horizon: str = "7 derniers jours",
     objectif: str = "Prise de décision rapide",
-    acteurs_surveilles: str = ""
+    acteurs_surveilles: str = "",
+    contexte_client: dict | None = None
 ):
-    requete_complète = sujet.strip()
+    requete_complete = sujet.strip()
     if acteurs_surveilles.strip():
-        requete_complète = f"{requete_complète} {acteurs_surveilles.strip()}"
+        requete_complete = f"{requete_complete} {acteurs_surveilles.strip()}"
 
     filtre_temps = ""
     if "24h" in horizon:
@@ -325,7 +326,7 @@ def generer_veille_sur_mesure(
     elif "30 jours" in horizon:
         filtre_temps = " when:30d"
 
-    requete_encodee = urllib.parse.quote(requete_complète + filtre_temps)
+    requete_encodee = urllib.parse.quote(requete_complete + filtre_temps)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
     flux = feedparser.parse(url_rss)
     articles = flux.entries[:20]
@@ -343,15 +344,27 @@ def generer_veille_sur_mesure(
             f"Acteurs / concurrents / régulateurs spécifiquement surveillés : {acteurs_surveilles}.\n"
             if acteurs_surveilles.strip() else ""
         )
+        bloc_cadrage_client = ""
+        if contexte_client:
+            bloc_cadrage_client = (
+                f"Cadrage précis du client :\n"
+                f"- Secteur d'activité & Taille d'entreprise : {contexte_client.get('secteur_taille', 'Non précisé')}\n"
+                f"- Zone géographique d'opération : {contexte_client.get('zone_geo', 'France')}\n"
+                f"- Problématique ou enjeu prioritaire à résoudre : {contexte_client.get('probleme_prioritaire', 'Non précisé')}\n"
+                f"- Indicateurs / métriques suivis au quotidien : {contexte_client.get('indicateurs_suivis', 'Non précisé')}\n"
+                f"IMPORTANT : Adapte impérativement chaque recommandation, risque et analyse à la taille de cette structure, à sa zone géographique et à son problème prioritaire.\n"
+            )
+
         prompt = (
             f"Tu es directeur de la veille stratégique et consultant senior dédié à un professionnel exerçant le métier : '{metier}'.\n"
             f"Produis un rapport d'intelligence décisionnelle complet, dense, chiffré et directement exploitable sur le sujet '{sujet}'.\n"
             f"Horizon d'analyse : {horizon} | Objectif prioritaire du client : {objectif}.\n"
             f"Critères métiers essentiels : {focus_metier}\n"
             f"{consigne_acteurs}"
+            f"{bloc_cadrage_client}"
             f"Règles strictes de rédaction en français (typographie normale avec espaces entre tous les mots) :\n"
             f"- 'titre_du_jour' : titre analytique percutant résumant l'enjeu majeur.\n"
-            f"- 'synthese_executive' : 3 phrases denses donnant immédiatement la conclusion opérationnelle pour ce métier.\n"
+            f"- 'synthese_executive' : 3 phrases denses donnant immédiatement la conclusion opérationnelle pour ce métier et sa problématique.\n"
             f"- 'chiffres_cles' : 4 à 5 données chiffrées exactes tirées des sources (taux, montants, variations %, seuils, dates). Si un chiffre manque, indiquer la tendance quantitative.\n"
             f"- 'signaux_operationnels' : 5 faits détaillés (2 à 3 phrases chacun) expliquant ce qui change concrètement sur le terrain.\n"
             f"- 'analyse_approfondie' : rapport structuré en 4 paragraphes détaillés (300 à 400 mots au total) couvrant : "
@@ -359,7 +372,7 @@ def generer_veille_sur_mesure(
             f"3) Cadre réglementaire, fiscal ou concurrentiel, 4) Scénarios probables à 3 mois.\n"
             f"- 'opportunites' : 3 leviers ou fenêtres d'opportunité concrètes à saisir.\n"
             f"- 'risques_menaces' : 3 risques opérationnels, financiers ou réglementaires à anticiper.\n"
-            f"- 'plan_action_recommande' : 3 actions concrètes et immédiates que ce professionnel doit entreprendre cette semaine.\n"
+            f"- 'plan_action_recommande' : 3 actions concrètes et immédiates que ce professionnel doit entreprendre cette semaine pour résoudre son problème.\n"
             f"- 'a_surveiller' : 2 phrases listant les prochaines échéances, publications ou seuils critiques.\n\n"
             f"Sources récentes :\n{contexte}"
         )
@@ -461,7 +474,6 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         if est_rapport_pro:
             st.info(f"**Synthèse exécutive :** {nettoyer_espacement(b['synthese_executive'])}")
 
-            # Chiffres clés mis en avant
             chiffres = [nettoyer_espacement(c) for c in b.get("chiffres_cles", [])]
             if chiffres:
                 st.markdown("**Chiffres & Indicateurs clés**")
@@ -470,13 +482,11 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     with c_cols[idx_c % len(c_cols)]:
                         st.markdown(f"<div class='kpi-box'>{ch}</div>", unsafe_allow_html=True)
 
-            # Signaux opérationnels
             st.markdown("**Signaux opérationnels & Faits marquants**")
             points_propres = [nettoyer_espacement(p) for p in b.get("signaux_operationnels", [])]
             for point in points_propres:
                 st.markdown(f"- {point}")
 
-            # Matrice Opportunités vs Risques
             col_opp, col_risk = st.columns(2)
             with col_opp:
                 with st.container(border=True):
@@ -489,13 +499,11 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     for rsk in b.get("risques_menaces", []):
                         st.markdown(f"⚠️ {nettoyer_espacement(rsk)}")
 
-            # Analyse approfondie 4 axes
             analyse_longue = nettoyer_espacement(b.get("analyse_approfondie", ""))
             if analyse_longue:
                 with st.expander("Lire l'analyse approfondie (4 axes stratégiques)", expanded=True):
                     st.markdown(analyse_longue)
 
-            # Plan d'action concret
             actions = [nettoyer_espacement(a) for a in b.get("plan_action_recommande", [])]
             if actions:
                 st.success("**Plan d'action recommandé cette semaine :**\n" + "\n".join([f"- {act}" for act in actions]))
@@ -623,65 +631,179 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# --- BAROMÈTRE & CHIFFRES CLÉS DU JOUR ---
-baro = charger_fichier_json("barometre.json")
-if baro:
-    b_col1, b_col2, b_col3, b_col4 = st.columns(4)
-    cartes_baro = [
-        (b_col1, "📈 Marchés", baro.get("tendance_marches", ""), baro.get("detail_marches", "")),
-        (b_col2, "🌍 Géopolitique", baro.get("fait_geopolitique", ""), baro.get("detail_geopolitique", "")),
-        (b_col3, "⚡ Secteur clé", baro.get("secteur_mouvement", ""), baro.get("detail_secteur", "")),
-        (b_col4, "📅 À l'agenda", baro.get("agenda_jour", ""), baro.get("detail_agenda", "")),
-    ]
-    for col, label, val, desc in cartes_baro:
-        with col:
-            st.markdown(
-                f"<div class='baro-card'>"
-                f"<div class='baro-label'>{label}</div>"
-                f"<div class='baro-val'>{val}</div>"
-                f"<div class='baro-desc'>{desc}</div>"
-                f"</div>",
-                unsafe_allow_html=True
-            )
-    st.write("")
-
-# --- OUTILS : 3 ONGLETS SUR 3 COLONNES ÉGALES ---
+# --- BARRE DE NAVIGATION PRINCIPALE (4 ESPACES INDÉPENDANTS) ---
 if "onglet_outil" not in st.session_state:
-    st.session_state["onglet_outil"] = "metier"
+    st.session_state["onglet_outil"] = "edition"
 
-with st.container(border=True):
-    c_tab1, c_tab2, c_tab3 = st.columns(3)
-    with c_tab1:
-        if st.button(
-            "Dossier sur mesure",
-            use_container_width=True,
-            type="primary" if st.session_state["onglet_outil"] == "dossier" else "secondary",
-            key="nav_dossier"
-        ):
-            st.session_state["onglet_outil"] = "dossier"
-            st.rerun()
-    with c_tab2:
-        if st.button(
-            "Veille Métier & Haute Précision",
-            use_container_width=True,
-            type="primary" if st.session_state["onglet_outil"] == "metier" else "secondary",
-            key="nav_metier"
-        ):
-            st.session_state["onglet_outil"] = "metier"
-            st.rerun()
-    with c_tab3:
-        if st.button(
-            "Recevoir l'édition à 7h00",
-            use_container_width=True,
-            type="primary" if st.session_state["onglet_outil"] == "email" else "secondary",
-            key="nav_email"
-        ):
-            st.session_state["onglet_outil"] = "email"
-            st.rerun()
+c_tab0, c_tab1, c_tab2, c_tab3 = st.columns(4)
+with c_tab0:
+    if st.button(
+        "Édition du jour",
+        use_container_width=True,
+        type="primary" if st.session_state["onglet_outil"] == "edition" else "secondary",
+        key="nav_edition"
+    ):
+        st.session_state["onglet_outil"] = "edition"
+        st.rerun()
+with c_tab1:
+    if st.button(
+        "Dossier sur mesure",
+        use_container_width=True,
+        type="primary" if st.session_state["onglet_outil"] == "dossier" else "secondary",
+        key="nav_dossier"
+    ):
+        st.session_state["onglet_outil"] = "dossier"
+        st.rerun()
+with c_tab2:
+    if st.button(
+        "Veille Métier & Pro",
+        use_container_width=True,
+        type="primary" if st.session_state["onglet_outil"] == "metier" else "secondary",
+        key="nav_metier"
+    ):
+        st.session_state["onglet_outil"] = "metier"
+        st.rerun()
+with c_tab3:
+    if st.button(
+        "Recevoir à 7h00",
+        use_container_width=True,
+        type="primary" if st.session_state["onglet_outil"] == "email" else "secondary",
+        key="nav_email"
+    ):
+        st.session_state["onglet_outil"] = "email"
+        st.rerun()
+
+st.write("")
+
+# ==============================================================================
+# ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
+# ==============================================================================
+if st.session_state["onglet_outil"] == "edition":
+    baro = charger_fichier_json("barometre.json")
+    if baro:
+        b_col1, b_col2, b_col3, b_col4 = st.columns(4)
+        cartes_baro = [
+            (b_col1, "📈 Marchés", baro.get("tendance_marches", ""), baro.get("detail_marches", "")),
+            (b_col2, "🌍 Géopolitique", baro.get("fait_geopolitique", ""), baro.get("detail_geopolitique", "")),
+            (b_col3, "⚡ Secteur clé", baro.get("secteur_mouvement", ""), baro.get("detail_secteur", "")),
+            (b_col4, "📅 À l'agenda", baro.get("agenda_jour", ""), baro.get("detail_agenda", "")),
+        ]
+        for col, label, val, desc in cartes_baro:
+            with col:
+                st.markdown(
+                    f"<div class='baro-card'>"
+                    f"<div class='baro-label'>{label}</div>"
+                    f"<div class='baro-val'>{val}</div>"
+                    f"<div class='baro-desc'>{desc}</div>"
+                    f"</div>",
+                    unsafe_allow_html=True
+                )
+        st.write("")
+
+    themes_disponibles = {
+        "bourse": "📈 Bourse",
+        "tech_innovation": "💻 Tech",
+        "crypto": "🪙 Crypto",
+        "geopolitique": "🌍 Géopolitique",
+        "economie": "🏦 Économie",
+        "immobilier": "🏢 Immobilier",
+        "energie": "⚡ Énergie",
+        "sante": "🏥 Santé",
+        "industrie": "🏭 Industrie",
+        "consommation": "🛍️ Conso & Luxe"
+    }
+
+    col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
+    with col_mode:
+        mode_affichage = st.segmented_control(
+            "Édition",
+            options=["Édition du jour", "Éditions précédentes"],
+            default="Édition du jour",
+            label_visibility="collapsed"
+        )
+        if not mode_affichage:
+            mode_affichage = "Édition du jour"
+
+    with col_filtre_rapide:
+        filtre_rapide = st.segmented_control(
+            "Affichage",
+            options=["Toutes les rubriques", "Sélection personnalisée"],
+            default="Toutes les rubriques",
+            label_visibility="collapsed"
+        )
+
+    if filtre_rapide == "Sélection personnalisée":
+        themes_choisis = st.pills(
+            "Choisissez vos rubriques",
+            options=list(themes_disponibles.keys()),
+            default=["bourse", "tech_innovation", "crypto"],
+            selection_mode="multi",
+            format_func=lambda x: themes_disponibles[x],
+            label_visibility="collapsed"
+        )
+    else:
+        themes_choisis = list(themes_disponibles.keys())
 
     st.write("")
 
-    if st.session_state["onglet_outil"] == "dossier":
+    if mode_affichage == "Édition du jour":
+        donnees = charger_fichier_json("briefings.json")
+        if not donnees:
+            st.info("L'édition du jour est en cours de préparation.")
+            st.stop()
+    else:
+        tout_historique = charger_fichier_json("historique.json")
+        if not tout_historique:
+            st.info("Aucune édition archivée disponible pour le moment.")
+            st.stop()
+
+        col_date, col_search_arch = st.columns([1, 2])
+        with col_date:
+            dates_dispos = ["Toutes les dates"] + sorted(
+                list({b["date"].split(" ")[0] for b in tout_historique}),
+                reverse=True
+            )
+            date_selectionnee = st.selectbox("Date de parution", dates_dispos)
+        with col_search_arch:
+            mot_cle_archive = st.text_input(
+                "Rechercher dans les archives",
+                placeholder="Filtrer par mot-clé (ex. BCE, pétrole, immobilier, Bitcoin...)"
+            )
+
+        donnees = tout_historique
+        if date_selectionnee != "Toutes les dates":
+            donnees = [b for b in donnees if b["date"].startswith(date_selectionnee)]
+
+        if mot_cle_archive.strip():
+            terme = mot_cle_archive.strip().lower()
+            donnees = [
+                b for b in donnees
+                if terme in b.get("titre_du_jour", "").lower()
+                or terme in b.get("humeur_marche", "").lower()
+                or terme in b.get("analyse_approfondie", "").lower()
+                or any(terme in p.lower() for p in b.get("points_cles", []))
+            ]
+            st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
+
+    briefings_filtres = [
+        b for b in donnees
+        if b.get("theme_id") in themes_choisis
+        or (b.get("theme_id") == "tech_ia" and "tech_innovation" in themes_choisis)
+    ]
+
+    if not briefings_filtres:
+        st.info("Aucun dossier ne correspond aux critères sélectionnés.")
+    else:
+        for idx, b in enumerate(briefings_filtres):
+            afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
+
+# ==============================================================================
+# ESPACE 2 : DOSSIER SUR MESURE (ISOLÉ, SANS LE FIL D'ACTUALITÉ EN DESSOUS)
+# ==============================================================================
+elif st.session_state["onglet_outil"] == "dossier":
+    with st.container(border=True):
+        st.markdown("### Dossier sur mesure")
+        st.caption("Saisissez n'importe quel sujet, entreprise ou thématique pour obtenir une synthèse journalistique immédiate.")
         col_input, col_btn = st.columns([4, 1])
         with col_input:
             sujet_custom = st.text_input(
@@ -697,30 +819,83 @@ with st.container(border=True):
                 try:
                     resultat_custom = generer_veille_sur_mesure(sujet_custom.strip())
                     if resultat_custom:
-                        st.session_state["briefing_custom"] = resultat_custom
+                        st.session_state["briefing_dossier"] = resultat_custom
                     else:
                         st.warning("Aucune actualité récente trouvée sur ce sujet.")
                 except Exception:
                     st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
-    elif st.session_state["onglet_outil"] == "metier":
+    if "briefing_dossier" in st.session_state:
+        st.write("")
+        afficher_carte_briefing(st.session_state["briefing_dossier"], suffixe_cle="dossier_seul")
+
+# ==============================================================================
+# ESPACE 3 : VEILLE MÉTIER & HAUTE PRÉCISION (ISOLÉE + QUESTIONNAIRE CLIENT)
+# ==============================================================================
+elif st.session_state["onglet_outil"] == "metier":
+    with st.container(border=True):
+        st.markdown("### Veille Métier & Intelligence Décisionnelle")
+        st.caption("Configurez votre profil professionnel pour recevoir un rapport chiffré, les risques, les opportunités et un plan d'action adapté.")
+
         col_m1, col_m2 = st.columns([1.3, 2])
         with col_m1:
             profil_choisi = st.selectbox(
                 "Votre métier / fonction",
                 options=list(PROFILS_METIERS.keys()),
-                label_visibility="collapsed"
+                key="select_profil_pro"
             )
         with col_m2:
-            if profil_choisi == "Profil métier personnalisé...":
-                metier_exact = st.text_input(
-                    "Votre métier",
-                    placeholder="Indiquez votre fonction (ex. Pharmacien titulaire, Architecte, Directeur hôtelier...)",
-                    label_visibility="collapsed"
-                )
-            else:
+            if profil_choisi != "Profil métier personnalisé...":
                 metier_exact = profil_choisi
-                st.caption(f"🎯 **Focus automatique :** {PROFILS_METIERS[profil_choisi]['focus']}")
+                st.write("")
+                st.info(f"**Axes surveillés automatiquement :** {PROFILS_METIERS[profil_choisi]['focus']}")
+            else:
+                metier_exact = st.text_input(
+                    "Intitulé exact de votre poste ou activité *",
+                    placeholder="Ex. Pharmacien titulaire, Directeur d'usine agroalimentaire, Architecte..."
+                )
+
+        # --- QUESTIONNAIRE APPROFONDI LORSQUE "PROFIL MÉTIER PERSONNALISÉ" EST CHOISI ---
+        contexte_client_perso = None
+        if profil_choisi == "Profil métier personnalisé...":
+            with st.container(border=True):
+                st.markdown("**Diagnostic rapide de votre activité (pour un rapport 100 % sur mesure)**")
+                col_q1, col_q2 = st.columns(2)
+                with col_q1:
+                    secteur_taille = st.selectbox(
+                        "1. Taille de votre structure",
+                        [
+                            "Indépendant / Profession libérale",
+                            "TPE (1 à 10 salariés)",
+                            "PME (10 à 250 salariés)",
+                            "ETI / Grand Groupe (+250 salariés)",
+                            "Secteur public / Association"
+                        ]
+                    )
+                    zone_geo = st.selectbox(
+                        "2. Périmètre géographique d'activité",
+                        [
+                            "Local / Régional (France)",
+                            "National (France entière)",
+                            "Union Européenne",
+                            "International / Import-Export"
+                        ]
+                    )
+                with col_q2:
+                    probleme_prioritaire = st.text_input(
+                        "3. Quel est votre défi ou problème prioritaire actuel ? *",
+                        placeholder="Ex. Hausse des coûts matières, recrutement, baisse de marge, norme 2026..."
+                    )
+                    indicateurs_suivis = st.text_input(
+                        "4. Quels chiffres ou signaux surveillez-vous ?",
+                        placeholder="Ex. Prix de l'énergie, taux d'intérêt, aides publiques, prix concurrents..."
+                    )
+                contexte_client_perso = {
+                    "secteur_taille": secteur_taille,
+                    "zone_geo": zone_geo,
+                    "probleme_prioritaire": probleme_prioritaire,
+                    "indicateurs_suivis": indicateurs_suivis
+                }
 
         col_opt1, col_opt2, col_opt3 = st.columns([1, 1.3, 1.5])
         with col_opt1:
@@ -748,41 +923,54 @@ with st.container(border=True):
         col_q_pro, col_btn_pro = st.columns([4, 1])
         with col_q_pro:
             requete_pro = st.text_input(
-                "Sujet, secteur ou indicateurs à analyser",
+                "Sujet, secteur ou mots-clés de recherche *",
                 value=PROFILS_METIERS[profil_choisi]["requete_defaut"],
-                placeholder="Ex. facturation électronique PME 2026, ou taux crédit immobilier SCPI...",
-                label_visibility="collapsed"
+                placeholder="Ex. facturation électronique PME 2026, ou coût transport routier France..."
             )
         with col_btn_pro:
+            st.write("")
             lancer_pro = st.button("Générer le rapport", use_container_width=True, type="primary", key="btn_pro")
 
-        if lancer_pro and requete_pro.strip() and metier_exact.strip():
-            with st.spinner("Analyse approfondie des signaux métiers, risques et opportunités..."):
-                try:
-                    focus_texte = PROFILS_METIERS[profil_choisi]["focus"]
-                    resultat_pro = generer_veille_sur_mesure(
-                        requete_pro.strip(),
-                        metier=metier_exact.strip(),
-                        focus_metier=focus_texte,
-                        horizon=horizon_choisi,
-                        objectif=objectif_choisi,
-                        acteurs_surveilles=acteurs_surveilles
-                    )
-                    if resultat_pro:
-                        st.session_state["briefing_custom"] = resultat_pro
-                    else:
-                        st.warning("Aucun signal récent trouvé sur ces critères. Essayez d'élargir la période à 30 jours.")
-                except Exception:
-                    st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+        if lancer_pro:
+            if not metier_exact.strip() or not requete_pro.strip():
+                st.warning("Veuillez renseigner votre métier et les mots-clés du sujet à analyser.")
+            else:
+                with st.spinner("Analyse approfondie de votre secteur, des risques et du plan d'action..."):
+                    try:
+                        focus_texte = PROFILS_METIERS[profil_choisi]["focus"]
+                        resultat_pro = generer_veille_sur_mesure(
+                            requete_pro.strip(),
+                            metier=metier_exact.strip(),
+                            focus_metier=focus_texte,
+                            horizon=horizon_choisi,
+                            objectif=objectif_choisi,
+                            acteurs_surveilles=acteurs_surveilles,
+                            contexte_client=contexte_client_perso
+                        )
+                        if resultat_pro:
+                            st.session_state["briefing_metier"] = resultat_pro
+                        else:
+                            st.warning("Aucun signal récent trouvé sur ces critères. Essayez d'élargir la période à 30 jours ou d'utiliser des mots-clés plus larges.")
+                    except Exception:
+                        st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
-    elif st.session_state["onglet_outil"] == "email":
-        st.caption("Recevez gratuitement chaque matin à 7h00 votre sélection de rubriques, mots-clés et veille métier.")
+    if "briefing_metier" in st.session_state:
+        st.write("")
+        afficher_carte_briefing(st.session_state["briefing_metier"], suffixe_cle="metier_seul")
+
+# ==============================================================================
+# ESPACE 4 : ABONNEMENT MATINAL À 7H00 (ISOLÉ)
+# ==============================================================================
+elif st.session_state["onglet_outil"] == "email":
+    with st.container(border=True):
+        st.markdown("### Recevoir votre édition chaque matin à 7h00")
+        st.caption("Configurez votre briefing quotidien sur mesure livré directement dans votre boîte mail professionnelle.")
         with st.form("form_newsletter_integre"):
             col_em1, col_em2 = st.columns([1.2, 2])
             with col_em1:
                 email_user = st.text_input("Adresse e-mail professionnelle", placeholder="nom@entreprise.fr")
                 metier_email = st.text_input(
-                    "Option Veille Métier (rôle)",
+                    "Option Veille Métier (votre poste)",
                     placeholder="Ex. Dirigeant PME, Acheteur, Juriste"
                 )
             with col_em2:
@@ -834,107 +1022,3 @@ with st.container(border=True):
                             st.success(msg)
                         else:
                             st.error(msg)
-
-    if "briefing_custom" in st.session_state:
-        afficher_carte_briefing(st.session_state["briefing_custom"], suffixe_cle="custom")
-
-st.write("")
-
-# --- BARRE DE NAVIGATION ET FILTRES INTÉGRÉS ---
-themes_disponibles = {
-    "bourse": "📈 Bourse",
-    "tech_innovation": "💻 Tech",
-    "crypto": "🪙 Crypto",
-    "geopolitique": "🌍 Géopolitique",
-    "economie": "🏦 Économie",
-    "immobilier": "🏢 Immobilier",
-    "energie": "⚡ Énergie",
-    "sante": "🏥 Santé",
-    "industrie": "🏭 Industrie",
-    "consommation": "🛍️ Conso & Luxe"
-}
-
-col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
-with col_mode:
-    mode_affichage = st.segmented_control(
-        "Édition",
-        options=["Édition du jour", "Éditions précédentes"],
-        default="Édition du jour",
-        label_visibility="collapsed"
-    )
-    if not mode_affichage:
-        mode_affichage = "Édition du jour"
-
-with col_filtre_rapide:
-    filtre_rapide = st.segmented_control(
-        "Affichage",
-        options=["Toutes les rubriques", "Sélection personnalisée"],
-        default="Toutes les rubriques",
-        label_visibility="collapsed"
-    )
-
-if filtre_rapide == "Sélection personnalisée":
-    themes_choisis = st.pills(
-        "Choisissez vos rubriques",
-        options=list(themes_disponibles.keys()),
-        default=["bourse", "tech_innovation", "crypto"],
-        selection_mode="multi",
-        format_func=lambda x: themes_disponibles[x],
-        label_visibility="collapsed"
-    )
-else:
-    themes_choisis = list(themes_disponibles.keys())
-
-st.write("")
-
-# --- AFFICHAGE DU CONTENU PRINCIPAL (LECTURE EN CACHE) ---
-if mode_affichage == "Édition du jour":
-    donnees = charger_fichier_json("briefings.json")
-    if not donnees:
-        st.info("L'édition du jour est en cours de préparation.")
-        st.stop()
-else:
-    tout_historique = charger_fichier_json("historique.json")
-    if not tout_historique:
-        st.info("Aucune édition archivée disponible pour le moment.")
-        st.stop()
-
-    col_date, col_search_arch = st.columns([1, 2])
-    with col_date:
-        dates_dispos = ["Toutes les dates"] + sorted(
-            list({b["date"].split(" ")[0] for b in tout_historique}),
-            reverse=True
-        )
-        date_selectionnee = st.selectbox("Date de parution", dates_dispos)
-    with col_search_arch:
-        mot_cle_archive = st.text_input(
-            "Rechercher dans les archives",
-            placeholder="Filtrer par mot-clé (ex. BCE, pétrole, immobilier, Bitcoin...)"
-        )
-
-    donnees = tout_historique
-    if date_selectionnee != "Toutes les dates":
-        donnees = [b for b in donnees if b["date"].startswith(date_selectionnee)]
-
-    if mot_cle_archive.strip():
-        terme = mot_cle_archive.strip().lower()
-        donnees = [
-            b for b in donnees
-            if terme in b.get("titre_du_jour", "").lower()
-            or terme in b.get("humeur_marche", "").lower()
-            or terme in b.get("analyse_approfondie", "").lower()
-            or any(terme in p.lower() for p in b.get("points_cles", []))
-        ]
-        st.caption(f"{len(donnees)} dossier(s) trouvé(s) pour « {mot_cle_archive.strip()} »")
-
-briefings_filtres = [
-    b for b in donnees
-    if b.get("theme_id") in themes_choisis
-    or (b.get("theme_id") == "tech_ia" and "tech_innovation" in themes_choisis)
-]
-
-if not briefings_filtres:
-    st.info("Aucun dossier ne correspond aux critères sélectionnés.")
-else:
-    for idx, b in enumerate(briefings_filtres):
-        afficher_carte_briefing(b, suffixe_cle=f"{mode_affichage}_{idx}")
