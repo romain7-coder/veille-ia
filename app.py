@@ -18,7 +18,7 @@ socket.setdefaulttimeout(10)
 
 # --- CONFIGURATION MULTI-PLATEFORME DE LA PAGE ---
 st.set_page_config(
-    page_title="Briefing Matinal — L'essentiel de l'actualité",
+    page_title="Briefing Matinal — Intelligence Économique & Veille Métier",
     page_icon="🗞️",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -34,7 +34,7 @@ st.markdown("""
 
 <style>
     .block-container {
-        padding-top: 3.2rem !important;
+        padding-top: 2rem !important;
         padding-bottom: 3rem;
         padding-left: 1.2rem;
         padding-right: 1.2rem;
@@ -42,6 +42,15 @@ st.markdown("""
     }
     [data-testid="stSidebar"], [data-testid="collapsedControl"] {
         display: none !important;
+    }
+    header[data-testid="stHeader"],
+    [data-testid="stToolbar"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
+    #MainMenu,
+    footer {
+        display: none !important;
+        visibility: hidden !important;
     }
     .hero-title {
         font-size: 2.3rem;
@@ -101,6 +110,13 @@ st.markdown("""
         opacity: 0.8;
         line-height: 1.35;
     }
+    .kpi-box {
+        border-left: 3px solid #10b981;
+        background-color: rgba(16, 185, 129, 0.06);
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        margin-bottom: 10px;
+    }
     button[kind="primary"], button[kind="secondary"], .stDownloadButton button {
         min-height: 44px !important;
         border-radius: 8px !important;
@@ -110,7 +126,7 @@ st.markdown("""
     }
     @media (max-width: 768px) {
         .block-container {
-            padding-top: 2.8rem !important;
+            padding-top: 1.5rem !important;
             padding-left: 0.85rem;
             padding-right: 0.85rem;
         }
@@ -126,8 +142,6 @@ st.markdown("""
             line-height: 1.3 !important;
         }
     }
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -138,25 +152,45 @@ for secret_key in ["GEMINI_API_KEY", "RESEND_API_KEY", "GITHUB_TOKEN"]:
 REPO_GITHUB = "romain7-coder/veille-ia"
 
 PROFILS_METIERS = {
-    "Trader Crypto & DeFi": {
-        "requete_defaut": "Bitcoin ETF flux liquidations funding rate SEC MiCA DeFi",
-        "focus": "Flux institutionnels (ETF spot), liquidations, funding rates, annonces macro (Fed/CPI), régulation (SEC/MiCA), mises à jour protocoles et mouvements on-chain majeurs."
+    "Dirigeant PME / CEO": {
+        "requete_defaut": "aides entreprises fiscalité PME conjoncture France taux crédit BPI",
+        "focus": "Coût du financement, dispositifs d'aides BPI/État, évolution de la consommation des ménages, tensions sur les coûts salariaux et opportunités de croissance externe."
     },
-    "Gérant de Portefeuille / Finance": {
-        "requete_defaut": "taux obligataires Fed BCE résultats trimestriels valorisation actions",
-        "focus": "Rendements obligataires, politique monétaire, révisions de bénéfices (EPS), valorisations sectorielles, flux de capitaux et indicateurs macroéconomiques avancés."
+    "Expert-Comptable & Fiscaliste": {
+        "requete_defaut": "loi de finances fiscalité entreprise TVA IS contrôle fiscal BOFiP",
+        "focus": "Nouvelles mesures fiscales (IS, TVA, CFE), doctrine administrative (BOFiP), obligations déclaratives, facturation électronique et jurisprudence fiscale."
     },
     "Directeur Achats & Supply Chain": {
         "requete_defaut": "matières premières fret maritime pénurie chaîne approvisionnement coûts",
-        "focus": "Prix des matières premières et métaux, indices du fret maritime, tensions logistiques, goulets d'étranglement fournisseurs et droits de douane."
+        "focus": "Indices des matières premières et métaux, tarifs du fret maritime/aérien, risques de rupture fournisseurs, droits de douane et coûts énergétiques."
     },
     "Juriste Affaires & Conformité": {
         "requete_defaut": "réglementation européenne directive conformité RGPD sanctions jurisprudence",
-        "focus": "Nouvelles directives européennes, décisions des régulateurs (AMF, CNIL, Autorité de la concurrence), obligations de conformité et évolutions jurisprudentielles."
+        "focus": "Directives européennes (CSRD, AI Act, DORA), sanctions CNIL/AMF/Autorité de la concurrence, obligations de conformité et revirements de jurisprudence."
+    },
+    "DRH & Droit Social": {
+        "requete_defaut": "droit du travail URSSAF cotisations sociales accord branche télétravail",
+        "focus": "Évolutions du Code du travail, barèmes URSSAF, négociations de branches, réformes retraite/chômage et jurisprudence de la Cour de cassation sociale."
+    },
+    "Gérant de Portefeuille / Finance": {
+        "requete_defaut": "taux obligataires Fed BCE résultats trimestriels valorisation actions",
+        "focus": "Rendements souverains (OAT 10 ans, Bund, Treasury), politique monétaire Fed/BCE, révisions de BPA, flux sectoriels et indicateurs PMI."
+    },
+    "Trader Crypto & DeFi": {
+        "requete_defaut": "Bitcoin ETF flux liquidations funding rate SEC MiCA DeFi",
+        "focus": "Flux nets ETF spot, niveaux de liquidations, funding rates, annonces macro (CPI/FOMC), cadre réglementaire SEC/MiCA et mouvements on-chain majeurs."
     },
     "Investisseur Immobilier Pro": {
-        "requete_defaut": "taux crédit immobilier SCPI rendement locatif fiscalité construction",
-        "focus": "Évolution des taux d'emprunt, rendements locatifs, valorisation des SCPI et foncières, normes énergétiques (DPE) et fiscalité immobilière."
+        "requete_defaut": "taux crédit immobilier SCPI rendement locatif fiscalité construction DPE",
+        "focus": "Barèmes des taux immobiliers, collecte et valorisation des SCPI, calendrier DPE/passoires thermiques, fiscalité locative (LMNP) et mises en chantier."
+    },
+    "Consultant Cybersécurité & DSI": {
+        "requete_defaut": "cyberattaque faille critique ANSSI ransomware NIS2 cloud souverain",
+        "focus": "Vulnérabilités critiques (CVE), alertes CERT-FR/ANSSI, application de la directive NIS2, incidents majeurs chez les éditeurs et gouvernance IA."
+    },
+    "Directeur Marketing & E-commerce": {
+        "requete_defaut": "e-commerce consommation IA marketing Google algorithme retail media",
+        "focus": "Tendances d'achat en ligne, mises à jour des algorithmes (Google/Meta), coût d'acquisition (CAC), retail media et réglementation publicitaire."
     },
     "Profil métier personnalisé...": {
         "requete_defaut": "",
@@ -169,6 +203,17 @@ class BriefingSchema(BaseModel):
     humeur_marche: str
     points_cles: list[str]
     analyse_approfondie: str
+    a_surveiller: str
+
+class BriefingProSchema(BaseModel):
+    titre_du_jour: str
+    synthese_executive: str
+    chiffres_cles: list[str]
+    signaux_operationnels: list[str]
+    analyse_approfondie: str
+    opportunites: list[str]
+    risques_menaces: list[str]
+    plan_action_recommande: list[str]
     a_surveiller: str
 
 def nettoyer_espacement(texte: str) -> str:
@@ -224,27 +269,66 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
 
 def generer_decryptage_angle(briefing: dict, angle: str) -> str:
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
+    faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
     contexte = (
         f"Rubrique : {briefing['theme_nom']}\n"
         f"Titre : {briefing['titre_du_jour']}\n"
-        f"En bref : {briefing['humeur_marche']}\n"
-        f"Faits : {' '.join(briefing['points_cles'])}\n"
+        f"Synthèse : {resume}\n"
+        f"Faits : {' '.join(faits)}\n"
         f"Analyse : {briefing.get('analyse_approfondie', '')}"
     )
     prompt = (
-        f"Tu es analyste économique senior. En te basant strictement sur le dossier ci-dessous, "
+        f"Tu es consultant senior en stratégie et veille économique. En te basant sur le dossier ci-dessous, "
         f"réponds en français à la demande suivante : « {angle} ».\n"
-        f"Sois direct, concret et structuré en 2 courts paragraphes ou 3 points clés maximum (120 mots max).\n\n"
+        f"Sois direct, opérationnel et structuré (150 mots max).\n\n"
         f"Dossier :\n{contexte}"
     )
     reponse = appeler_modele_securise(client, prompt, schema=None)
     return reponse.text
 
-def generer_veille_sur_mesure(sujet: str, metier: str = "", focus_metier: str = ""):
-    requete_encodee = urllib.parse.quote(sujet)
+def generer_note_comex(briefing: dict) -> str:
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    resume = briefing.get("synthese_executive") or briefing.get("humeur_marche", "")
+    actions = briefing.get("plan_action_recommande", [])
+    chiffres = briefing.get("chiffres_cles", [])
+    prompt = (
+        f"Rédige un e-mail interne court, professionnel et prêt à envoyer à une équipe ou un comité de direction "
+        f"à partir de cette veille métier :\n"
+        f"Sujet : {briefing['titre_du_jour']}\n"
+        f"Synthèse : {resume}\n"
+        f"Chiffres clés : {', '.join(chiffres)}\n"
+        f"Actions recommandées : {', '.join(actions)}\n\n"
+        f"Format attendu : Objet de l'e-mail + 3 paragraphes courts (Contexte, Impact pour nous, Prochaine étape). "
+        f"Ton sobre et exécutif."
+    )
+    reponse = appeler_modele_securise(client, prompt, schema=None)
+    return reponse.text
+
+def generer_veille_sur_mesure(
+    sujet: str,
+    metier: str = "",
+    focus_metier: str = "",
+    horizon: str = "7 derniers jours",
+    objectif: str = "Prise de décision rapide",
+    acteurs_surveilles: str = ""
+):
+    requete_complète = sujet.strip()
+    if acteurs_surveilles.strip():
+        requete_complète = f"{requete_complète} {acteurs_surveilles.strip()}"
+
+    filtre_temps = ""
+    if "24h" in horizon:
+        filtre_temps = " when:1d"
+    elif "7 jours" in horizon:
+        filtre_temps = " when:7d"
+    elif "30 jours" in horizon:
+        filtre_temps = " when:30d"
+
+    requete_encodee = urllib.parse.quote(requete_complète + filtre_temps)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
     flux = feedparser.parse(url_rss)
-    articles = flux.entries[:15]
+    articles = flux.entries[:20]
 
     if not articles:
         return None
@@ -252,44 +336,66 @@ def generer_veille_sur_mesure(sujet: str, metier: str = "", focus_metier: str = 
     contexte = "\n".join([f"- {a.title} ({a.get('published', '')})" for a in articles])
     sources_liste = [{"titre": a.title, "lien": a.link} for a in articles if hasattr(a, "link")]
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
 
     if metier:
-        prompt = (
-            f"Tu es analyste senior spécialisé pour un professionnel exerçant le métier : '{metier}'. "
-            f"Analyse ces actualités récentes sur '{sujet}' en français avec un niveau de précision technique élevé et une typographie française normale (espaces entre tous les mots).\n"
-            f"Critères prioritaires pour ce métier : {focus_metier}\n"
-            f"- 'humeur_marche' : 2 phrases techniques résumant le biais dominant, la volatilité ou la dynamique opérationnelle immédiate.\n"
-            f"- 'points_cles' : 5 signaux précis et chiffrés (seuils, volumes, flux, décisions, taux, textes) rédigés en phrases complètes avec espaces normaux.\n"
-            f"- 'analyse_approfondie' : décryptage opérationnel de 3 paragraphes (200 à 260 mots) : 1) Catalyseurs et mécanique de fond, 2) Risques techniques ou réglementaires immédiats, 3) Scénarios à surveiller à court terme.\n"
-            f"- 'a_surveiller' : 2 phrases listant les prochaines échéances critiques, publications de chiffres ou seuils décisifs.\n\n"
-            f"Sources :\n{contexte}"
+        consigne_acteurs = (
+            f"Acteurs / concurrents / régulateurs spécifiquement surveillés : {acteurs_surveilles}.\n"
+            if acteurs_surveilles.strip() else ""
         )
-        badge_nom = f"Veille Métier • {metier} ({sujet})"
+        prompt = (
+            f"Tu es directeur de la veille stratégique et consultant senior dédié à un professionnel exerçant le métier : '{metier}'.\n"
+            f"Produis un rapport d'intelligence décisionnelle complet, dense, chiffré et directement exploitable sur le sujet '{sujet}'.\n"
+            f"Horizon d'analyse : {horizon} | Objectif prioritaire du client : {objectif}.\n"
+            f"Critères métiers essentiels : {focus_metier}\n"
+            f"{consigne_acteurs}"
+            f"Règles strictes de rédaction en français (typographie normale avec espaces entre tous les mots) :\n"
+            f"- 'titre_du_jour' : titre analytique percutant résumant l'enjeu majeur.\n"
+            f"- 'synthese_executive' : 3 phrases denses donnant immédiatement la conclusion opérationnelle pour ce métier.\n"
+            f"- 'chiffres_cles' : 4 à 5 données chiffrées exactes tirées des sources (taux, montants, variations %, seuils, dates). Si un chiffre manque, indiquer la tendance quantitative.\n"
+            f"- 'signaux_operationnels' : 5 faits détaillés (2 à 3 phrases chacun) expliquant ce qui change concrètement sur le terrain.\n"
+            f"- 'analyse_approfondie' : rapport structuré en 4 paragraphes détaillés (300 à 400 mots au total) couvrant : "
+            f"1) Mécanique de fond et catalyseurs, 2) Conséquences directes sur l'activité et les marges/opérations du métier '{metier}', "
+            f"3) Cadre réglementaire, fiscal ou concurrentiel, 4) Scénarios probables à 3 mois.\n"
+            f"- 'opportunites' : 3 leviers ou fenêtres d'opportunité concrètes à saisir.\n"
+            f"- 'risques_menaces' : 3 risques opérationnels, financiers ou réglementaires à anticiper.\n"
+            f"- 'plan_action_recommande' : 3 actions concrètes et immédiates que ce professionnel doit entreprendre cette semaine.\n"
+            f"- 'a_surveiller' : 2 phrases listant les prochaines échéances, publications ou seuils critiques.\n\n"
+            f"Sources récentes :\n{contexte}"
+        )
+        reponse = appeler_modele_securise(client, prompt, schema=BriefingProSchema)
+        data = json.loads(reponse.text)
+        return {
+            "theme_id": "pro_metier",
+            "theme_nom": f"Veille Métier • {metier} ({horizon})",
+            "est_pro": True,
+            "objectif_pro": objectif,
+            "date": date_paris,
+            "nb_sources": len(articles),
+            "sources": sources_liste,
+            **data
+        }
     else:
         prompt = (
             f"Tu es rédacteur en chef d'une lettre d'information économique et stratégique. "
-            f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français avec une typographie normale (espaces entre tous les mots) :\n"
+            f"Synthétise de manière factuelle, neutre et journalistique ces actualités récentes sur le sujet '{sujet}' en français avec une typographie normale :\n"
             f"- 'humeur_marche' : 2 phrases claires résumant la dynamique générale.\n"
             f"- 'points_cles' : 4 à 5 points détaillés (2 à 3 phrases par point avec contexte, faits et chiffres).\n"
             f"- 'analyse_approfondie' : décryptage de 3 paragraphes (180 à 250 mots) sur les enjeux de fond.\n"
             f"- 'a_surveiller' : 2 phrases sur les prochaines échéances clés.\n\n"
             f"Sources :\n{contexte}"
         )
-        badge_nom = f"Dossier : {sujet}"
-
-    reponse = appeler_modele_securise(client, prompt, schema=BriefingSchema)
-    data = json.loads(reponse.text)
-    date_paris = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y à %H:%M")
-
-    return {
-        "theme_id": "pro_metier" if metier else "custom",
-        "theme_nom": badge_nom,
-        "est_pro": bool(metier),
-        "date": date_paris,
-        "nb_sources": len(articles),
-        "sources": sources_liste,
-        **data
-    }
+        reponse = appeler_modele_securise(client, prompt, schema=BriefingSchema)
+        data = json.loads(reponse.text)
+        return {
+            "theme_id": "custom",
+            "theme_nom": f"Dossier : {sujet}",
+            "est_pro": False,
+            "date": date_paris,
+            "nb_sources": len(articles),
+            "sources": sources_liste,
+            **data
+        }
 
 def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], profil_pro: dict | None = None):
     token = os.getenv("GITHUB_TOKEN")
@@ -341,6 +447,7 @@ def sauvegarder_abonne(email: str, themes: list[str], mots_cles: list[str], prof
 def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
     nom_affiche = b["theme_nom"].replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
     cle_unique = f"{b['theme_id']}_{b['date']}_{suffixe_cle}"
+    est_rapport_pro = b.get("est_pro") and "synthese_executive" in b
     classe_badge = "badge-pro" if b.get("est_pro") else "badge-pill"
 
     with st.container(border=True):
@@ -351,53 +458,119 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         with col2:
             st.caption(f"{b['date']} • {b['nb_sources']} sources")
 
-        st.info(f"**En bref :** {nettoyer_espacement(b['humeur_marche'])}")
+        if est_rapport_pro:
+            st.info(f"**Synthèse exécutive :** {nettoyer_espacement(b['synthese_executive'])}")
 
-        points_propres = [nettoyer_espacement(p) for p in b["points_cles"]]
-        for point in points_propres:
-            st.markdown(f"- {point}")
+            # Chiffres clés mis en avant
+            chiffres = [nettoyer_espacement(c) for c in b.get("chiffres_cles", [])]
+            if chiffres:
+                st.markdown("**Chiffres & Indicateurs clés**")
+                c_cols = st.columns(min(len(chiffres), 3))
+                for idx_c, ch in enumerate(chiffres):
+                    with c_cols[idx_c % len(c_cols)]:
+                        st.markdown(f"<div class='kpi-box'>{ch}</div>", unsafe_allow_html=True)
 
-        analyse_longue = nettoyer_espacement(b.get("analyse_approfondie", ""))
-        if analyse_longue:
-            with st.expander("Lire l'analyse approfondie"):
-                st.markdown(analyse_longue)
+            # Signaux opérationnels
+            st.markdown("**Signaux opérationnels & Faits marquants**")
+            points_propres = [nettoyer_espacement(p) for p in b.get("signaux_operationnels", [])]
+            for point in points_propres:
+                st.markdown(f"- {point}")
 
-        st.warning(f"**À surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
+            # Matrice Opportunités vs Risques
+            col_opp, col_risk = st.columns(2)
+            with col_opp:
+                with st.container(border=True):
+                    st.markdown("**Opportunités à saisir**")
+                    for opp in b.get("opportunites", []):
+                        st.markdown(f"✅ {nettoyer_espacement(opp)}")
+            with col_risk:
+                with st.container(border=True):
+                    st.markdown("**Risques & Points de vigilance**")
+                    for rsk in b.get("risques_menaces", []):
+                        st.markdown(f"⚠️ {nettoyer_espacement(rsk)}")
 
-        # --- MODE DÉCRYPTAGE / IMPACT INTERACTIF ---
-        with st.expander("Décryptage & Impact ciblé"):
-            angles_predefinis = [
-                "Conséquences concrètes pour les entreprises et PME françaises",
-                "Qui sont les gagnants et les perdants de cette situation ?",
-                "Expliquer les enjeux et le contexte en 30 secondes",
-                "Question libre..."
-            ]
-            choix_angle = st.selectbox(
-                "Angle d'analyse",
-                angles_predefinis,
-                key=f"sel_angle_{cle_unique}",
-                label_visibility="collapsed"
-            )
-            question_finale = choix_angle
-            if choix_angle == "Question libre...":
-                question_finale = st.text_input(
-                    "Votre question sur ce dossier",
-                    placeholder="Ex. Quel impact sur les taux immobiliers d'ici 6 mois ?",
-                    key=f"txt_angle_{cle_unique}",
+            # Analyse approfondie 4 axes
+            analyse_longue = nettoyer_espacement(b.get("analyse_approfondie", ""))
+            if analyse_longue:
+                with st.expander("Lire l'analyse approfondie (4 axes stratégiques)", expanded=True):
+                    st.markdown(analyse_longue)
+
+            # Plan d'action concret
+            actions = [nettoyer_espacement(a) for a in b.get("plan_action_recommande", [])]
+            if actions:
+                st.success("**Plan d'action recommandé cette semaine :**\n" + "\n".join([f"- {act}" for act in actions]))
+
+            st.warning(f"**Prochaines échéances à surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
+
+        else:
+            st.info(f"**En bref :** {nettoyer_espacement(b['humeur_marche'])}")
+
+            points_propres = [nettoyer_espacement(p) for p in b["points_cles"]]
+            for point in points_propres:
+                st.markdown(f"- {point}")
+
+            analyse_longue = nettoyer_espacement(b.get("analyse_approfondie", ""))
+            if analyse_longue:
+                with st.expander("Lire l'analyse approfondie"):
+                    st.markdown(analyse_longue)
+
+            st.warning(f"**À surveiller :** {nettoyer_espacement(b['a_surveiller'])}")
+
+        # --- OUTILS INTERACTIFS : DÉCRYPTAGE & NOTE COMEX ---
+        col_tool1, col_tool2 = st.columns(2)
+        with col_tool1:
+            with st.expander("Décryptage & Impact ciblé"):
+                angles_predefinis = [
+                    "Conséquences concrètes sur la rentabilité et les coûts",
+                    "Qui sont les gagnants et les perdants de cette évolution ?",
+                    "Argumentaire client / commercial en 3 points",
+                    "Question libre..."
+                ]
+                choix_angle = st.selectbox(
+                    "Angle d'analyse",
+                    angles_predefinis,
+                    key=f"sel_angle_{cle_unique}",
                     label_visibility="collapsed"
                 )
+                question_finale = choix_angle
+                if choix_angle == "Question libre...":
+                    question_finale = st.text_input(
+                        "Votre question sur ce dossier",
+                        placeholder="Ex. Quel impact sur nos contrats fournisseurs ?",
+                        key=f"txt_angle_{cle_unique}",
+                        label_visibility="collapsed"
+                    )
 
-            if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}", use_container_width=True):
-                if question_finale and question_finale.strip():
-                    with st.spinner("Rédaction de l'éclairage..."):
+                if st.button("Obtenir l'éclairage", key=f"btn_angle_{cle_unique}", use_container_width=True):
+                    if question_finale and question_finale.strip():
+                        with st.spinner("Rédaction de l'éclairage..."):
+                            try:
+                                reponse_angle = generer_decryptage_angle(b, question_finale.strip())
+                                st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
+                            except Exception:
+                                st.error("Le service est momentanément sollicité. Veuillez réessayer.")
+
+                if f"res_angle_{cle_unique}" in st.session_state:
+                    st.markdown(st.session_state[f"res_angle_{cle_unique}"])
+
+        with col_tool2:
+            with st.expander("Générer une Note COMEX / Mail Équipe"):
+                st.caption("Transforme instantanément ce dossier en e-mail professionnel prêt à envoyer.")
+                if st.button("Rédiger l'e-mail de synthèse", key=f"btn_comex_{cle_unique}", use_container_width=True):
+                    with st.spinner("Préparation de la note..."):
                         try:
-                            reponse_angle = generer_decryptage_angle(b, question_finale.strip())
-                            st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
+                            note_generee = generer_note_comex(b)
+                            st.session_state[f"res_comex_{cle_unique}"] = note_generee
                         except Exception:
-                            st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
+                            st.error("Impossible de générer la note pour le moment.")
 
-            if f"res_angle_{cle_unique}" in st.session_state:
-                st.markdown(st.session_state[f"res_angle_{cle_unique}"])
+                if f"res_comex_{cle_unique}" in st.session_state:
+                    st.text_area(
+                        "Copiez votre e-mail prêt à l'emploi :",
+                        value=st.session_state[f"res_comex_{cle_unique}"],
+                        height=180,
+                        key=f"area_comex_{cle_unique}"
+                    )
 
         # --- SOURCES & EXPORT ---
         sources = b.get("sources", [])
@@ -416,19 +589,28 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
         with col_dl:
             points_texte = "\n".join([f"- {p}" for p in points_propres])
             sources_texte = "\n".join([f"- [{s['titre']}]({s['lien']})" for s in sources])
+            resume_export = b.get("synthese_executive") or b.get("humeur_marche", "")
+            bloc_actions_export = ""
+            if est_rapport_pro:
+                bloc_actions_export = (
+                    f"\n## Plan d'action recommandé\n"
+                    + "\n".join([f"- {a}" for a in b.get("plan_action_recommande", [])])
+                    + "\n"
+                )
             contenu_export = (
                 f"# {nom_affiche} — {b['titre_du_jour']}\n"
                 f"{b['date']} • {b['nb_sources']} sources\n\n"
-                f"**En bref :** {b['humeur_marche']}\n\n"
-                f"## Faits marquants\n{points_texte}\n\n"
-                f"## Analyse approfondie\n{analyse_longue}\n\n"
+                f"**Synthèse :** {resume_export}\n\n"
+                f"## Faits & Signaux clés\n{points_texte}\n\n"
+                f"## Analyse approfondie\n{analyse_longue}\n"
+                f"{bloc_actions_export}\n"
                 f"**À surveiller :** {b['a_surveiller']}\n\n"
                 f"## Sources\n{sources_texte}\n"
             )
             st.download_button(
-                label="Exporter (.md)",
+                label="Exporter le rapport (.md)",
                 data=contenu_export,
-                file_name=f"briefing_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
+                file_name=f"rapport_{b['theme_id']}_{b['date'].split(' ')[0].replace('/', '-')}.md",
                 mime="text/markdown",
                 key=f"dl_{cle_unique}",
                 use_container_width=True
@@ -463,9 +645,9 @@ if baro:
             )
     st.write("")
 
-# --- OUTILS : 3 ONGLETS SUR 3 COLONNES ÉGALES (100 % PLEINE LARGEUR) ---
+# --- OUTILS : 3 ONGLETS SUR 3 COLONNES ÉGALES ---
 if "onglet_outil" not in st.session_state:
-    st.session_state["onglet_outil"] = "dossier"
+    st.session_state["onglet_outil"] = "metier"
 
 with st.container(border=True):
     c_tab1, c_tab2, c_tab3 = st.columns(3)
@@ -525,7 +707,7 @@ with st.container(border=True):
         col_m1, col_m2 = st.columns([1.3, 2])
         with col_m1:
             profil_choisi = st.selectbox(
-                "Profil professionnel",
+                "Votre métier / fonction",
                 options=list(PROFILS_METIERS.keys()),
                 label_visibility="collapsed"
             )
@@ -533,37 +715,63 @@ with st.container(border=True):
             if profil_choisi == "Profil métier personnalisé...":
                 metier_exact = st.text_input(
                     "Votre métier",
-                    placeholder="Indiquez votre fonction (ex. Analyste fusion-acquisition, Pharmacien...)",
+                    placeholder="Indiquez votre fonction (ex. Pharmacien titulaire, Architecte, Directeur hôtelier...)",
                     label_visibility="collapsed"
                 )
             else:
                 metier_exact = profil_choisi
-                st.caption(PROFILS_METIERS[profil_choisi]["focus"])
+                st.caption(f"🎯 **Focus automatique :** {PROFILS_METIERS[profil_choisi]['focus']}")
+
+        col_opt1, col_opt2, col_opt3 = st.columns([1, 1.3, 1.5])
+        with col_opt1:
+            horizon_choisi = st.selectbox(
+                "Période d'analyse",
+                ["Dernières 24h (Urgent)", "7 derniers jours (Hebdo)", "30 derniers jours (Tendance)"],
+                index=1
+            )
+        with col_opt2:
+            objectif_choisi = st.selectbox(
+                "Objectif du rapport",
+                [
+                    "Prise de décision rapide",
+                    "Détection de risques & conformité",
+                    "Opportunités commerciales & marché",
+                    "Préparation réunion / COMEX"
+                ]
+            )
+        with col_opt3:
+            acteurs_surveilles = st.text_input(
+                "Concurrents ou régulateurs ciblés (optionnel)",
+                placeholder="Ex. URSSAF, BPI, Amazon, ANSSI..."
+            )
 
         col_q_pro, col_btn_pro = st.columns([4, 1])
         with col_q_pro:
             requete_pro = st.text_input(
-                "Sujet ou actifs ciblés",
+                "Sujet, secteur ou indicateurs à analyser",
                 value=PROFILS_METIERS[profil_choisi]["requete_defaut"],
-                placeholder="Ex. BTC funding rate ETF spot SEC, ou Ethereum layer 2 TVL...",
+                placeholder="Ex. facturation électronique PME 2026, ou taux crédit immobilier SCPI...",
                 label_visibility="collapsed"
             )
         with col_btn_pro:
-            lancer_pro = st.button("Lancer la veille", use_container_width=True, type="primary", key="btn_pro")
+            lancer_pro = st.button("Générer le rapport", use_container_width=True, type="primary", key="btn_pro")
 
         if lancer_pro and requete_pro.strip() and metier_exact.strip():
-            with st.spinner("Extraction des signaux opérationnels..."):
+            with st.spinner("Analyse approfondie des signaux métiers, risques et opportunités..."):
                 try:
                     focus_texte = PROFILS_METIERS[profil_choisi]["focus"]
                     resultat_pro = generer_veille_sur_mesure(
                         requete_pro.strip(),
                         metier=metier_exact.strip(),
-                        focus_metier=focus_texte
+                        focus_metier=focus_texte,
+                        horizon=horizon_choisi,
+                        objectif=objectif_choisi,
+                        acteurs_surveilles=acteurs_surveilles
                     )
                     if resultat_pro:
                         st.session_state["briefing_custom"] = resultat_pro
                     else:
-                        st.warning("Aucun signal récent trouvé sur ces critères précis.")
+                        st.warning("Aucun signal récent trouvé sur ces critères. Essayez d'élargir la période à 30 jours.")
                 except Exception:
                     st.error("Le service est momentanément sollicité. Veuillez réessayer dans quelques secondes.")
 
@@ -572,10 +780,10 @@ with st.container(border=True):
         with st.form("form_newsletter_integre"):
             col_em1, col_em2 = st.columns([1.2, 2])
             with col_em1:
-                email_user = st.text_input("Adresse e-mail", placeholder="nom@entreprise.fr")
+                email_user = st.text_input("Adresse e-mail professionnelle", placeholder="nom@entreprise.fr")
                 metier_email = st.text_input(
                     "Option Veille Métier (rôle)",
-                    placeholder="Ex. Trader Crypto, Acheteur, Juriste"
+                    placeholder="Ex. Dirigeant PME, Acheteur, Juriste"
                 )
             with col_em2:
                 themes_disponibles_form = {
@@ -605,7 +813,7 @@ with st.container(border=True):
                 with col_mc2:
                     criteres_email = st.text_input(
                         "Indicateurs Veille Métier",
-                        placeholder="Ex. Bitcoin ETF flux funding rate"
+                        placeholder="Ex. aides PME fiscalité taux BPI"
                     )
 
             submit_sub = st.form_submit_button("S'abonner gratuitement à l'édition de 7h00", use_container_width=True, type="primary")
