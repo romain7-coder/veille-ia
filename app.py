@@ -7,7 +7,7 @@ import socket
 import base64
 import unicodedata
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import requests
 import feedparser
@@ -66,6 +66,24 @@ st.markdown("""
         opacity: 0.75;
         margin-bottom: 1.2rem;
         line-height: 1.45;
+    }
+    .freshness-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        opacity: 0.78;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        margin-bottom: 0.9rem;
+    }
+    .freshness-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #10b981;
+        display: inline-block;
     }
     .badge-pill {
         display: inline-block;
@@ -284,6 +302,38 @@ def identifier_cle_theme(b: dict) -> str:
             return cle
     return tid
 
+def dedupliquer_sources_affichage(sources: list[dict]) -> list[dict]:
+    """Supprime les doublons de sources dans les cartes avant affichage."""
+    vues = set()
+    propres = []
+    for s in sources:
+        if not isinstance(s, dict):
+            continue
+        titre = str(s.get("titre", "")).strip()
+        cle = re.sub(r"\W+", "", normaliser_texte(titre.rsplit(" - ", 1)[0]))[:55]
+        if cle and cle not in vues:
+            vues.add(cle)
+            propres.append(s)
+    return propres
+
+def obtenir_indicateur_fraicheur(chemin: str, donnees: list | None) -> str:
+    """Calcule l'horodatage lisible de dernière mise à jour du fichier d'édition."""
+    horodatage_fichier = None
+    if os.path.exists(chemin):
+        ts = os.path.getmtime(chemin)
+        dt_paris = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(ZoneInfo("Europe/Paris"))
+        aujourd_hui = datetime.now(ZoneInfo("Europe/Paris")).date()
+        if dt_paris.date() == aujourd_hui:
+            horodatage_fichier = f"Aujourd'hui à {dt_paris.strftime('%H:%M')}"
+        else:
+            horodatage_fichier = dt_paris.strftime("Le %d/%m/%Y à %H:%M")
+
+    if not horodatage_fichier and isinstance(donnees, list) and donnees:
+        horodatage_fichier = donnees[0].get("date", "Date inconnue")
+
+    nb_rubriques = len(donnees) if isinstance(donnees, list) else 0
+    return f"Dernière mise à jour : **{horodatage_fichier or 'Non disponible'}** • {nb_rubriques} rubrique(s) publiée(s)"
+
 def extraire_mots_cles_rss(phrase: str) -> str:
     """Transforme une phrase naturelle en requête RSS courte."""
     mots_vides = {
@@ -397,10 +447,26 @@ def recuperer_articles_rss(requete: str, max_articles: int = 12):
     try:
         resp = requests.get(url_rss, timeout=5, headers={"User-Agent": "Mozilla/5.0"})
         flux = feedparser.parse(resp.content)
-        return flux.entries[:max_articles]
+        entrees = flux.entries
     except Exception:
         flux = feedparser.parse(url_rss)
-        return flux.entries[:max_articles]
+        entrees = flux.entries
+
+    # Déduplication et filtrage des dépêches trop courtes
+    vues = set()
+    articles_propres = []
+    for a in entrees:
+        titre = getattr(a, "title", "").strip()
+        titre_base = titre.rsplit(" - ", 1)[0].strip()
+        if len(titre_base) < 25:
+            continue
+        cle = re.sub(r"\W+", "", normaliser_texte(titre_base))[:55]
+        if cle and cle not in vues:
+            vues.add(cle)
+            articles_propres.append(a)
+        if len(articles_propres) >= max_articles:
+            break
+    return articles_propres
 
 def generer_decryptage_angle(briefing: dict, angle: str) -> str:
     client = obtenir_client_gemini()
@@ -414,7 +480,6 @@ def generer_decryptage_angle(briefing: dict, angle: str) -> str:
         f"Analyse : {briefing.get('analyse_approfondie', '')}"
     )
 
-    # Recherche complémentaire en direct sur Google News pour répondre aux questions précises
     mots_cles = extraire_mots_cles_rss(angle)
     articles_directs = recuperer_articles_rss(mots_cles, max_articles=8) if mots_cles else []
     contexte_web = (
@@ -601,7 +666,8 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
     nom_brut = b.get("theme_nom", "Actualité")
     nom_affiche = nom_brut.replace("Intelligence Artificielle", "Innovation").replace("IA", "Innovation")
     date_affiche = b.get("date", "Aujourd'hui")
-    nb_sources = b.get("nb_sources", 0)
+    sources = dedupliquer_sources_affichage(b.get("sources", []))
+    nb_sources = len(sources) if sources else b.get("nb_sources", 0)
     cle_unique = f"{b.get('theme_id', 'item')}_{date_affiche}_{suffixe_cle}"
     est_rapport_pro = b.get("est_pro") and "synthese_executive" in b
     classe_badge = "badge-pro" if b.get("est_pro") else "badge-pill"
@@ -704,7 +770,6 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
 
         # --- SOURCES & EXPORT ---
-        sources = b.get("sources", [])
         col_src, col_dl = st.columns([3, 1])
         with col_src:
             if sources:
@@ -821,6 +886,15 @@ st.write("")
 # ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
 # ==============================================================================
 if st.session_state["onglet_outil"] == "edition":
+    # Pré-chargement pour afficher l'indicateur de fraîcheur de l'édition du jour
+    donnees_jour_meta, err_donnees_meta = charger_fichier_json_fiable("briefings.json")
+    if donnees_jour_meta:
+        texte_fraicheur = obtenir_indicateur_fraicheur("briefings.json", donnees_jour_meta)
+        st.markdown(
+            f"<div class='freshness-bar'><span class='freshness-dot'></span><span>{texte_fraicheur}</span></div>",
+            unsafe_allow_html=True
+        )
+
     col_mode, col_filtre_rapide = st.columns([1.4, 2.6])
     with col_mode:
         mode_affichage = st.segmented_control(
@@ -847,23 +921,35 @@ if st.session_state["onglet_outil"] == "edition":
         st.session_state["saved_filtre_rapide"] = filtre_rapide
 
     if filtre_rapide == "Sélection personnalisée":
-        rubriques_selectionnees = st.pills(
-            "Choisissez vos rubriques",
-            options=list(THEMES_EDITION.keys()),
-            selection_mode="multi",
-            format_func=lambda x: THEMES_EDITION[x],
-            key="pills_rubriques_edition",
-            label_visibility="collapsed"
-        )
-        if rubriques_selectionnees is None:
-            rubriques_selectionnees = []
+        col_pills, col_actions_pills = st.columns([4.2, 1.3])
+        with col_pills:
+            rubriques_selectionnees = st.pills(
+                "Choisissez vos rubriques",
+                options=list(THEMES_EDITION.keys()),
+                selection_mode="multi",
+                format_func=lambda x: THEMES_EDITION[x],
+                key="pills_rubriques_edition",
+                label_visibility="collapsed"
+            )
+            if rubriques_selectionnees is None:
+                rubriques_selectionnees = []
+        with col_actions_pills:
+            c_all, c_reset = st.columns(2)
+            with c_all:
+                if st.button("Tout", key="btn_pills_all", help="Sélectionner les 10 rubriques", use_container_width=True):
+                    st.session_state["pills_rubriques_edition"] = list(THEMES_EDITION.keys())
+                    st.rerun()
+            with c_reset:
+                if st.button("Réinit.", key="btn_pills_reset", help="Décocher toutes les rubriques", use_container_width=True):
+                    st.session_state["pills_rubriques_edition"] = []
+                    st.rerun()
     else:
         rubriques_selectionnees = list(THEMES_EDITION.keys())
 
     st.write("")
 
     if mode_affichage == "Édition du jour":
-        donnees, err_donnees = charger_fichier_json_fiable("briefings.json")
+        donnees, err_donnees = donnees_jour_meta, err_donnees_meta
         if err_donnees or not isinstance(donnees, list):
             st.error(f"**Impossible d'afficher l'Édition du jour :** {err_donnees or 'Format de fichier invalide (une liste de dossiers était attendue).'}")
             st.stop()
@@ -913,7 +999,7 @@ if st.session_state["onglet_outil"] == "edition":
 
     if not briefings_filtres:
         if filtre_rapide == "Sélection personnalisée" and not rubriques_selectionnees:
-            st.info("Aucune rubrique sélectionnée. Cliquez sur une ou plusieurs rubriques ci-dessus.")
+            st.info("Aucune rubrique sélectionnée. Cliquez sur une rubrique ci-dessus ou sur **Tout** pour afficher l'édition complète.")
         else:
             noms_choisis = ", ".join([THEMES_EDITION[k] for k in rubriques_selectionnees])
             rubriques_presentes = sorted(list({
