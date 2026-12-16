@@ -5,12 +5,18 @@ import re
 import time
 import socket
 import base64
+import asyncio
+import tempfile
+import textwrap
 import unicodedata
 import urllib.parse
+from io import BytesIO
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import requests
 import feedparser
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
@@ -146,7 +152,6 @@ for secret_key in ["GEMINI_API_KEY", "RESEND_API_KEY", "GITHUB_TOKEN"]:
 
 REPO_GITHUB = "romain7-coder/veille-ia"
 
-# Liste fixe et complète des 10 rubriques éditoriales
 THEMES_EDITION = {
     "bourse": "📈 Bourse",
     "tech_innovation": "💻 Tech",
@@ -225,6 +230,18 @@ class BriefingProSchema(BaseModel):
     plan_action_recommande: list[str]
     a_surveiller: str
 
+class SceneVideoSchema(BaseModel):
+    narration: str
+    titre_ecran: str
+    mot_cle_visuel: str
+    prompt_image_minimaliste: str
+
+class ScriptVideoSchema(BaseModel):
+    titre_couverture: str
+    description_post: str
+    hashtags: str
+    scenes: list[SceneVideoSchema]
+
 def afficher_erreur_explicite(etape: str, erreur: Exception):
     """Affiche un diagnostic clair en français + les détails techniques dans un panneau replié."""
     msg = str(erreur)
@@ -277,7 +294,6 @@ def normaliser_texte(texte: str) -> str:
     return "".join([c for c in nfkd if not unicodedata.combining(c)])
 
 def identifier_cle_theme(b: dict) -> str:
-    """Associe un dossier JSON à l'une des 10 clés de THEMES_EDITION, quelle que soit la variante de nom."""
     tid = normaliser_texte(b.get("theme_id", "")).strip()
     tnom = normaliser_texte(b.get("theme_nom", "")).strip()
     texte_complet = f"{tid} {tnom}"
@@ -303,7 +319,6 @@ def identifier_cle_theme(b: dict) -> str:
     return tid
 
 def dedupliquer_sources_affichage(sources: list[dict]) -> list[dict]:
-    """Supprime les doublons de sources dans les cartes avant affichage."""
     vues = set()
     propres = []
     for s in sources:
@@ -317,7 +332,6 @@ def dedupliquer_sources_affichage(sources: list[dict]) -> list[dict]:
     return propres
 
 def obtenir_indicateur_fraicheur(chemin: str, donnees: list | None) -> str:
-    """Calcule l'horodatage lisible de dernière mise à jour du fichier d'édition."""
     horodatage_fichier = None
     if os.path.exists(chemin):
         ts = os.path.getmtime(chemin)
@@ -335,7 +349,6 @@ def obtenir_indicateur_fraicheur(chemin: str, donnees: list | None) -> str:
     return f"Dernière mise à jour : **{horodatage_fichier or 'Non disponible'}** • {nb_rubriques} rubrique(s) publiée(s)"
 
 def extraire_mots_cles_rss(phrase: str) -> str:
-    """Transforme une phrase naturelle en requête RSS courte."""
     mots_vides = {
         "j'ai", "jai", "une", "un", "des", "les", "le", "la", "de", "du", "d'", "en", "et", "ou",
         "pour", "sur", "dans", "avec", "mon", "ma", "mes", "entreprise", "societe", "société",
@@ -350,7 +363,6 @@ def extraire_mots_cles_rss(phrase: str) -> str:
     return " ".join(mots[:5])
 
 def charger_fichier_json_fiable(chemin: str):
-    """Lit un fichier JSON avec diagnostic précis en cas d'absence ou de corruption."""
     if not os.path.exists(chemin):
         return None, f"Le fichier `{chemin}` est introuvable sur le serveur. Vérifiez que la génération automatique GitHub Actions a bien abouti."
     try:
@@ -373,7 +385,6 @@ def obtenir_client_gemini():
 
 @st.cache_data(ttl=3600)
 def lister_modeles_flash_actifs() -> list[str]:
-    """Détecte automatiquement les modèles Gemini Flash actifs compatibles avec generateContent."""
     client = obtenir_client_gemini()
     if client is None:
         return []
@@ -441,6 +452,281 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
                 break
     raise derniere_erreur
 
+# ==============================================================================
+# MODULE STUDIO VIDÉO AUTOMATISÉ (SCRIPT 65s + VOIX OFF + VISUELS 9:16 + MP4)
+# ==============================================================================
+def generer_script_video_ia(briefing: dict) -> dict:
+    """Transforme un dossier d'actualité en storyboard vidéo de 65 secondes (5 scènes)."""
+    client = obtenir_client_gemini()
+    resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
+    faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
+    contexte = (
+        f"Rubrique : {briefing.get('theme_nom', '')}\n"
+        f"Titre : {briefing.get('titre_du_jour', '')}\n"
+        f"Synthèse : {resume}\n"
+        f"Faits clés : {' '.join(faits)}\n"
+        f"Analyse : {briefing.get('analyse_approfondie', '')}\n"
+        f"À surveiller : {briefing.get('a_surveiller', '')}"
+    )
+
+    prompt = (
+        "Tu es créateur de contenu viral sur TikTok, YouTube Shorts et Instagram Reels spécialisé en économie, tech et business.\n"
+        "Transforme ce dossier d'actualité en une vidéo verticale percutante d'environ 65 secondes (150 à 165 mots au total répartis sur exactement 5 scènes) :\n"
+        "- Scène 1 : Accroche choc (3-4 secondes) qui capte immédiatement l'attention.\n"
+        "- Scène 2 : Fait majeur n°1 expliqué simplement avec chiffres/enjeux.\n"
+        "- Scène 3 : Fait majeur n°2 ou mécanique cachée derrière l'actualité.\n"
+        "- Scène 4 : Conséquence concrète pour les gens, les entreprises ou le portefeuille.\n"
+        "- Scène 5 : Conclusion + appel à l'action naturel invitant à rejoindre le Briefing Matinal gratuit à 7h00 (lien en bio).\n\n"
+        "Contraintes strictes :\n"
+        "- 'narration' : texte français fluide, oral, naturel, sans astérisques ni crochets (il sera lu tel quel par la voix off IA).\n"
+        "- 'titre_ecran' : 4 à 6 mots maximum en majuscules résumant la scène pour l'affichage graphique.\n"
+        "- 'mot_cle_visuel' : 1 mot-clé en anglais désignant l'icône/forme géométrique centrale (ex. chart, rocket, shield, globe, coin, building, bolt, brain).\n"
+        "- 'prompt_image_minimaliste' : prompt en anglais pour illustration minimaliste vectorielle sombre 9:16 sans texte.\n\n"
+        f"Dossier source :\n{contexte}"
+    )
+    reponse = appeler_modele_securise(client, prompt, schema=ScriptVideoSchema)
+    return json.loads(reponse.text)
+
+async def _synthetiser_voix_edge_async(texte: str, chemin_mp3: str, voix: str):
+    import edge_tts
+    communicate = edge_tts.Communicate(texte, voice=voix, rate="+8%")
+    await communicate.save(chemin_mp3)
+
+def generer_audio_voix_off(texte: str, chemin_mp3: str, voix: str = "fr-FR-HenriNeural"):
+    """Génère le fichier MP3 de voix off française via Edge-TTS."""
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(_synthetiser_voix_edge_async(texte, chemin_mp3, voix))
+    finally:
+        loop.close()
+
+def creer_visuel_minimaliste_9_16(
+    client,
+    scene: dict,
+    index_scene: int,
+    total_scenes: int,
+    rubrique_nom: str,
+    utiliser_ia_image: bool = True
+) -> Image.Image:
+    """
+    Génère un visuel vertical 1080x1920 minimaliste :
+    1) Tente Imagen 3 via l'API Google si activé,
+    2) Sinon génère un visuel éditorial minimaliste vectoriel haute définition (fond sombre + géométrie néon douce + typographie).
+    """
+    W, H = 1080, 1920
+    img_base = None
+
+    if utiliser_ia_image and client is not None:
+        try:
+            res_img = client.models.generate_images(
+                model="imagen-3.0-generate-002",
+                prompt=scene.get("prompt_image_minimaliste", "Minimalist dark geometric finance illustration, 9:16"),
+                config=types.GenerateImagesConfig(
+                    number_of_images=1,
+                    aspect_ratio="9:16",
+                    output_mime_type="image/png"
+                )
+            )
+            if res_img and getattr(res_img, "generated_images", None):
+                img_bytes = res_img.generated_images[0].image.image_bytes
+                img_base = Image.open(BytesIO(img_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        except Exception:
+            img_base = None
+
+    if img_base is None:
+        # Génération graphique minimaliste éditoriale (fond bleu nuit #0B1120 + formes géométriques épurées)
+        palettes = [
+            ((11, 17, 32), (56, 189, 248), (16, 185, 129)),   # Bleu nuit / Cyan / Émeraude
+            ((15, 23, 42), (99, 102, 241), (56, 189, 248)),   # Ardoise / Indigo / Cyan
+            ((10, 20, 28), (16, 185, 129), (245, 158, 11)),   # Pétrole / Émeraude / Or
+            ((17, 17, 34), (244, 63, 94), (99, 102, 241)),    # Sombre / Corail / Indigo
+            ((11, 17, 32), (245, 158, 11), (56, 189, 248)),   # Nuit / Or / Cyan
+        ]
+        bg_col, accent1, accent2 = palettes[index_scene % len(palettes)]
+        img_base = Image.new("RGB", (W, H), bg_col)
+        draw = ImageDraw.Draw(img_base)
+
+        # Grille minimaliste très discrète
+        grid_col = tuple(min(255, c + 14) for c in bg_col)
+        for gx in range(90, W, 180):
+            draw.line([(gx, 0), (gx, H)], fill=grid_col, width=2)
+        for gy in range(160, H, 180):
+            draw.line([(0, gy), (W, gy)], fill=grid_col, width=2)
+
+        # Illustration géométrique centrale minimaliste (zone haute/centrale y=480..980)
+        cx, cy = W // 2, 740
+        draw.ellipse([cx - 250, cy - 250, cx + 250, cy + 250], outline=accent1, width=6)
+        draw.ellipse([cx - 185, cy - 185, cx + 185, cy + 185], outline=accent2, width=3)
+
+        mot_vis = scene.get("mot_cle_visuel", "").lower()
+        if any(k in mot_vis for k in ["chart", "graph", "market", "finance", "bourse"]):
+            pts = [(cx - 130, cy + 70), (cx - 45, cy - 10), (cx + 25, cy + 35), (cx + 130, cy - 95)]
+            draw.line(pts, fill=accent2, width=14)
+            for px, py in pts:
+                draw.ellipse([px - 14, py - 14, px + 14, py + 14], fill=(255, 255, 255))
+        elif any(k in mot_vis for k in ["shield", "law", "security", "lock"]):
+            poly = [(cx, cy - 130), (cx + 115, cy - 75), (cx + 95, cy + 65), (cx, cy + 145), (cx - 95, cy + 65), (cx - 115, cy - 75)]
+            draw.polygon(poly, outline=accent2, width=10)
+        elif any(k in mot_vis for k in ["rocket", "growth", "tech", "ai", "brain"]):
+            draw.polygon([(cx, cy - 145), (cx + 95, cy + 65), (cx, cy + 25), (cx - 95, cy + 65)], outline=accent2, width=10)
+            draw.ellipse([cx - 28, cy - 35, cx + 28, cy + 21], fill=accent1)
+        else:
+            # Symbole d'ondes / globe minimaliste
+            draw.ellipse([cx - 115, cy - 115, cx + 115, cy + 115], outline=(255, 255, 255), width=8)
+            draw.ellipse([cx - 55, cy - 115, cx + 55, cy + 115], outline=accent1, width=5)
+            draw.line([(cx - 115, cy), (cx + 115, cy)], fill=accent2, width=5)
+
+    # Incrustation de l'habillage éditorial & des sous-titres dynamiques
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+
+    # Bandeau sombre dégradé en haut et en bas pour garantir une lisibilité parfaite
+    odraw.rectangle([0, 0, W, 340], fill=(8, 12, 24, 195))
+    odraw.rectangle([0, 1060, W, H], fill=(8, 12, 24, 215))
+
+    # Chargement des polices (DejaVuSans disponible sur Linux/Streamlit Cloud et Windows)
+    font_paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "C:/Windows/Fonts/arialbd.ttf",
+        "C:/Windows/Fonts/segoeui.ttf"
+    ]
+    font_reg_paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arial.ttf"
+    ]
+    f_badge = f_titre = f_sous_titre = None
+    for fp in font_paths:
+        if os.path.exists(fp):
+            f_badge = ImageFont.truetype(fp, 34)
+            f_titre = ImageFont.truetype(fp, 54)
+            break
+    for frp in font_reg_paths:
+        if os.path.exists(frp):
+            f_sous_titre = ImageFont.truetype(frp, 42)
+            break
+    if f_badge is None:
+        f_badge = ImageFont.load_default()
+        f_titre = ImageFont.load_default()
+        f_sous_titre = ImageFont.load_default()
+
+    # Badge supérieur : Briefing Matinal + Rubrique
+    rub_clean = re.sub(r"[^\w\s&•-]", "", rubrique_nom).strip().upper()
+    header_txt = f"BRIEFING MATINAL  •  {rub_clean[:24]}"
+    odraw.rounded_rectangle([80, 120, W - 80, 195], radius=36, fill=(37, 99, 235, 220))
+    odraw.text((W // 2, 158), header_txt, font=f_badge, fill=(255, 255, 255, 255), anchor="mm")
+
+    # Barre de progression des scènes
+    seg_w = (W - 160 - (total_scenes - 1) * 14) // total_scenes
+    for s_i in range(total_scenes):
+        x0 = 80 + s_i * (seg_w + 14)
+        col_bar = (16, 185, 129, 255) if s_i <= index_scene else (255, 255, 255, 70)
+        odraw.rounded_rectangle([x0, 225, x0 + seg_w, 237], radius=6, fill=col_bar)
+
+    # Titre fort de la scène (jaune vif / blanc)
+    titre_sc = nettoyer_espacement(scene.get("titre_ecran", "")).upper()
+    lignes_titre = textwrap.wrap(titre_sc, width=24)[:2]
+    y_t = 1145
+    for lt in lignes_titre:
+        odraw.text((W // 2, y_t), lt, font=f_titre, fill=(250, 204, 21, 255), anchor="mm")
+        y_t += 68
+
+    # Sous-titre narratif lisible (4 lignes max)
+    narration_sc = nettoyer_espacement(scene.get("narration", ""))
+    lignes_nar = textwrap.wrap(narration_sc, width=36)[:5]
+    y_n = y_t + 38
+    for ln in lignes_nar:
+        odraw.text((W // 2, y_n), ln, font=f_sous_titre, fill=(241, 245, 249, 255), anchor="mm")
+        y_n += 56
+
+    final_rgba = Image.alpha_composite(img_base.convert("RGBA"), overlay)
+    return final_rgba.convert("RGB")
+
+def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", utiliser_ia_image: bool = True) -> dict:
+    """
+    Pipeline complet 100% automatisé :
+    Script 65s -> Voix off MP3 -> Visuels 9:16 -> Montage MP4 final.
+    """
+    from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
+
+    script_data = generer_script_video_ia(briefing)
+    scenes = script_data.get("scenes", [])
+    if not scenes:
+        raise ValueError("Le scénario vidéo généré ne contient aucune scène.")
+
+    client = obtenir_client_gemini()
+    rubrique_nom = briefing.get("theme_nom", "Actualité")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        clips_video = []
+        clips_audio = []
+
+        for idx, sc in enumerate(scenes):
+            narration = sc.get("narration", "").strip()
+            if not narration:
+                continue
+
+            chemin_audio_sc = os.path.join(tmpdir, f"scene_{idx}.mp3")
+            generer_audio_voix_off(narration, chemin_audio_sc, voix=voix)
+
+            audio_clip = AudioFileClip(chemin_audio_sc)
+            duree = max(audio_clip.duration + 0.15, 2.5)
+            clips_audio.append(audio_clip)
+
+            img_pil = creer_visuel_minimaliste_9_16(
+                client=client,
+                scene=sc,
+                index_scene=idx,
+                total_scenes=len(scenes),
+                rubrique_nom=rubrique_nom,
+                utiliser_ia_image=utiliser_ia_image
+            )
+            arr_img = np.array(img_pil)
+
+            # Léger mouvement Ken Burns (zoom progressif de 1.0 à 1.06) pour dynamiser la scène
+            clip_img = (
+                ImageClip(arr_img)
+                .set_duration(duree)
+                .resize(lambda t: 1.0 + 0.05 * (t / duree))
+                .set_position("center")
+                .set_audio(audio_clip)
+            )
+            clips_video.append(clip_img)
+
+        if not clips_video:
+            raise ValueError("Impossible d'assembler les séquences vidéo.")
+
+        video_finale = concatenate_videoclips(clips_video, method="compose")
+        chemin_mp4 = os.path.join(tmpdir, "briefing_short.mp4")
+
+        video_finale.write_videofile(
+            chemin_mp4,
+            fps=24,
+            codec="libx264",
+            audio_codec="aac",
+            preset="ultrafast",
+            threads=2,
+            logger=None
+        )
+
+        with open(chemin_mp4, "rb") as f_mp4:
+            mp4_bytes = f_mp4.read()
+
+        duree_totale = round(video_finale.duration, 1)
+
+        # Libération propre des ressources mémoire
+        video_finale.close()
+        for c in clips_video:
+            c.close()
+        for a in clips_audio:
+            a.close()
+
+    return {
+        "mp4_bytes": mp4_bytes,
+        "duree": duree_totale,
+        "script_data": script_data
+    }
+
 def recuperer_articles_rss(requete: str, max_articles: int = 12):
     requete_encodee = urllib.parse.quote(requete)
     url_rss = f"https://news.google.com/rss/search?q={requete_encodee}&hl=fr&gl=FR&ceid=FR:fr"
@@ -452,7 +738,6 @@ def recuperer_articles_rss(requete: str, max_articles: int = 12):
         flux = feedparser.parse(url_rss)
         entrees = flux.entries
 
-    # Déduplication et filtrage des dépêches trop courtes
     vues = set()
     articles_propres = []
     for a in entrees:
@@ -734,7 +1019,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if b.get("a_surveiller"):
                 st.warning(f"**À surveiller :** {nettoyer_espacement(b.get('a_surveiller', ''))}")
 
-        # --- OUTIL INTERACTIF : DÉCRYPTAGE & IMPACT CIBLÉ ---
+        # --- OUTIL INTERACTIF 1 : DÉCRYPTAGE & IMPACT CIBLÉ ---
         with st.expander("Décryptage & Impact ciblé"):
             angles_predefinis = [
                 "Conséquences concrètes sur la rentabilité et les coûts",
@@ -768,6 +1053,77 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
 
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
+
+        # --- OUTIL INTERACTIF 2 : STUDIO VIDÉO AUTOMATISÉ (TIKTOK / SHORTS / REELS) ---
+        with st.expander("🎬 Studio Vidéo TikTok / Shorts (Génération MP4 automatique)"):
+            st.caption("Transforme automatiquement ce dossier en vidéo verticale 9:16 avec script 65s, voix off IA, visuels minimalistes et sous-titres.")
+            c_v1, c_v2, c_v3 = st.columns([1.4, 1.3, 1.3])
+            with c_v1:
+                voix_choisie = st.selectbox(
+                    "Voix off française",
+                    options=["fr-FR-HenriNeural", "fr-FR-DeniseNeural", "fr-FR-RemyMultilingualNeural"],
+                    format_func=lambda v: {
+                        "fr-FR-HenriNeural": "Henri (Homme, dynamique)",
+                        "fr-FR-DeniseNeural": "Denise (Femme, journalistique)",
+                        "fr-FR-RemyMultilingualNeural": "Rémy (Homme, posé)"
+                    }[v],
+                    key=f"voix_{cle_unique}"
+                )
+            with c_v2:
+                style_visuel = st.selectbox(
+                    "Style des visuels",
+                    options=["Minimaliste éditorial (Ultra-rapide)", "Illustrations IA Imagen 3 + Fallback"],
+                    key=f"style_vis_{cle_unique}"
+                )
+            with c_v3:
+                st.write("")
+                lancer_video = st.button(
+                    "Générer la vidéo MP4",
+                    key=f"btn_vid_{cle_unique}",
+                    type="primary",
+                    use_container_width=True
+                )
+
+            if lancer_video:
+                with st.spinner("Production complète en cours (écriture du script, synthèse vocale, rendu 9:16 et montage MP4)..."):
+                    try:
+                        utiliser_img_ia = "Imagen" in style_visuel
+                        resultat_vid = assembler_video_mp4_complete(
+                            b,
+                            voix=voix_choisie,
+                            utiliser_ia_image=utiliser_img_ia
+                        )
+                        st.session_state[f"vid_ready_{cle_unique}"] = resultat_vid
+                    except Exception as err_vid:
+                        afficher_erreur_explicite("Production vidéo automatique", err_vid)
+
+            if f"vid_ready_{cle_unique}" in st.session_state:
+                vid_pack = st.session_state[f"vid_ready_{cle_unique}"]
+                sc_info = vid_pack["script_data"]
+                col_player, col_meta = st.columns([1.1, 1.9])
+                with col_player:
+                    st.video(vid_pack["mp4_bytes"])
+                    st.download_button(
+                        label=f"Télécharger la vidéo (.mp4 • {vid_pack['duree']}s)",
+                        data=vid_pack["mp4_bytes"],
+                        file_name=f"short_{b.get('theme_id', 'actu')}_{date_affiche.split(' ')[0].replace('/', '-')}.mp4",
+                        mime="video/mp4",
+                        key=f"dl_mp4_{cle_unique}",
+                        use_container_width=True
+                    )
+                with col_meta:
+                    st.markdown(f"**Couverture suggérée :** `{sc_info.get('titre_couverture', '')}`")
+                    st.text_area(
+                        "Description + Hashtags prêts à copier",
+                        value=f"{sc_info.get('description_post', '')}\n\n{sc_info.get('hashtags', '')}",
+                        height=115,
+                        key=f"desc_vid_{cle_unique}"
+                    )
+                    script_complet_txt = "\n\n".join(
+                        [f"[Scène {i+1} • {s.get('titre_ecran', '')}]\n{s.get('narration', '')}" for i, s in enumerate(sc_info.get("scenes", []))]
+                    )
+                    with st.expander("Voir le script complet des 5 scènes"):
+                        st.text(script_complet_txt)
 
         # --- SOURCES & EXPORT ---
         col_src, col_dl = st.columns([3, 1])
@@ -886,7 +1242,6 @@ st.write("")
 # ESPACE 1 : ÉDITION DU JOUR & ARCHIVES (TOTALEMENT INDÉPENDANT)
 # ==============================================================================
 if st.session_state["onglet_outil"] == "edition":
-    # Pré-chargement pour afficher l'indicateur de fraîcheur de l'édition du jour
     donnees_jour_meta, err_donnees_meta = charger_fichier_json_fiable("briefings.json")
     if donnees_jour_meta:
         texte_fraicheur = obtenir_indicateur_fraicheur("briefings.json", donnees_jour_meta)
@@ -1091,7 +1446,6 @@ elif st.session_state["onglet_outil"] == "metier":
                 )
                 st.session_state["saved_metier_custom"] = metier_exact
 
-        # --- QUESTIONNAIRE APPROFONDI LORSQUE "PROFIL MÉTIER PERSONNALISÉ" EST CHOISI ---
         contexte_client_perso = None
         if profil_choisi == "Profil métier personnalisé...":
             with st.container(border=True):
