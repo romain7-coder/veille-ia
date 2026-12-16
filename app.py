@@ -211,6 +211,13 @@ PROFILS_METIERS = {
     }
 }
 
+STYLES_DA_VIDEO = {
+    "prisma_3d": "Test 1 — Data-Journalisme 3D (Prisma × Info Finance)",
+    "neon_story": "Test 2 — Storytelling Néon & Radar (Humainement.smart × CosmoVibes)",
+    "mix_signature": "Test 3 — Mix Signature (Prisma × Humainement.smart × Noctivum)",
+    "whiteboard": "Test 4 — Tableau Blanc & Mascotte (Octo Savoir × Singe Explique)"
+}
+
 class BriefingSchema(BaseModel):
     titre_du_jour: str
     humeur_marche: str
@@ -231,13 +238,16 @@ class BriefingProSchema(BaseModel):
 
 class SceneVideoSchema(BaseModel):
     narration: str
-    chiffre_ou_choc: str
-    type_animation: str
-    legende_dessin: str
+    statut_hud: str
+    type_scene: str
+    acteur_gauche: str
+    acteur_droite: str
+    valeur_centrale: str
+    legende_scene: str
 
 class ScriptVideoSchema(BaseModel):
     titre_couverture: str
-    titre_bandeau_haut: str
+    chapitre_haut: str
     description_post: str
     hashtags: str
     scenes: list[SceneVideoSchema]
@@ -433,10 +443,10 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     raise derniere_erreur
 
 # ==============================================================================
-# STUDIO DESSINS ANIMÉS EXPLICATIFS (MOTION DESIGN 2D SYNCHRONISÉ SUR LE TEXTE)
+# LABORATOIRE DE DIRECTION ARTISTIQUE VIDÉO (4 DA INSPIRÉES DE TES RÉFÉRENCES)
 # ==============================================================================
 def generer_script_video_ia(briefing: dict) -> dict:
-    """Découpe l'actualité en 8 scènes animées illustrant chaque idée du texte."""
+    """Découpe l'actualité en 8 scènes narratives avec acteurs, flux, chiffres et mécanismes."""
     client = obtenir_client_gemini()
     resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
     faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
@@ -450,30 +460,31 @@ def generer_script_video_ia(briefing: dict) -> dict:
     )
 
     prompt = (
-        "Tu es réalisateur de vidéos explicatives en dessins animés (style Kurzgesagt / motion design économique).\n"
+        "Tu es réalisateur de vidéos explicatives virales (inspiré de Prisma, L'Informatique Finance, Humainement.smart et CosmoVibes).\n"
         "Découpe cette actualité en EXACTEMENT 8 séquences dynamiques (total 155 à 175 mots, ~62s à l'oral) :\n"
-        "- Scène 1 : Hook choc qui pose la question ou le fait surprenant.\n"
-        "- Scène 2 : Contexte immédiat.\n"
-        "- Scène 3 : Chiffre clé ou hausse/baisse majeure.\n"
-        "- Scène 4 : Explication du mécanisme.\n"
-        "- Scène 5 : Deuxième enjeu ou acteur impliqué.\n"
-        "- Scène 6 : Impact concret sur le quotidien ou les entreprises.\n"
-        "- Scène 7 : Ce qui va se passer ensuite.\n"
+        "- Scène 1 : Hook choc qui pose l'enjeu ou la révélation.\n"
+        "- Scène 2 : Contexte immédiat et acteurs en présence.\n"
+        "- Scène 3 : Chiffre clé ou record majeur.\n"
+        "- Scène 4 : Mécanisme caché (qui transfère quoi à qui).\n"
+        "- Scène 5 : Deuxième tension ou rapport de force.\n"
+        "- Scène 6 : Impact direct sur les entreprises ou les ménages.\n"
+        "- Scène 7 : Scénario à venir.\n"
         "- Scène 8 : Conclusion + appel à l'action vers le Briefing Matinal gratuit à 7h00.\n\n"
-        "Pour chaque scène, choisis OBLIGATOIREMENT le champ 'type_animation' parmi cette liste exacte selon ce que raconte la phrase :\n"
-        "- 'bourse_hausse' : courbe qui monte, bougies vertes, flèche ascendante (pour croissance, records, gains)\n"
-        "- 'bourse_baisse' : courbe qui chute, alerte rouge, flèche descendante (pour chute, crise, perte, inflation)\n"
-        "- 'ia_puce' : processeur central avec impulsions lumineuses sur circuits (pour IA, tech, logiciel, cyber)\n"
-        "- 'monde_flux' : globe terrestre animé avec satellites et arcs entre pays (pour géopolitique, export, Europe, monde)\n"
-        "- 'banque_argent' : pièces d'or empilées, coffre/banque et balance financière (pour taux, BCE, Fed, budget, impôts, crypto)\n"
-        "- 'energie_usine' : éoliennes rotatives + engrenages industriels synchronisés (pour énergie, pétrole, industrie, immobilier)\n"
-        "- 'bouclier_loi' : bouclier énergétique et balance de justice animée (pour loi, régulation, sécurité, santé)\n"
-        "- 'fusee_action' : fusée qui décolle avec flammes et étoiles (pour lancement, opportunité, conclusion, briefing 7h00)\n\n"
-        "Remplis aussi :\n"
-        "- 'titre_bandeau_haut' : titre accrocheur très court de 5 à 7 mots maximum résumant le sujet de la vidéo (affiché en haut de l'écran).\n"
+        "Pour chaque scène, remplis précisément :\n"
         "- 'narration' : 1 à 2 phrases courtes, naturelles, orales, sans astérisques ni parenthèses.\n"
-        "- 'chiffre_ou_choc' : mot-clé court ou chiffre (ex. '+14 %', 'ALERTE', 'CE QUI CHANGE', '7H00').\n"
-        "- 'legende_dessin' : court libellé de 2 à 3 mots affiché sous le dessin animé (ex. 'CROISSANCE RECORD', 'IMPULSION IA', 'TENSIONS MONDIALES').\n\n"
+        "- 'statut_hud' : badge éditorial court de 1 à 2 mots (ex. 'CHIFFRE OFFICIEL', 'MÉCANISME', 'ALERTE', 'ANALYSE', 'SCÉNARIO', 'IMPACT').\n"
+        "- 'type_scene' : choisis OBLIGATOIREMENT parmi :\n"
+        "   * 'flux_acteurs' : échange/transfert d'argent, de données ou de pouvoir entre 2 acteurs (acteur_gauche -> acteur_droite)\n"
+        "   * 'courbe_hausse' : croissance forte, record, flèche ascendante et chiffre géant\n"
+        "   * 'courbe_baisse' : chute, crise, alerte rouge et flèche descendante\n"
+        "   * 'comparaison_blocs' : duel ou comparaison de volume entre 2 forces (acteur_gauche vs acteur_droite)\n"
+        "   * 'systeme_monde' : réseau mondial, radar, satellites, géopolitique ou technologie globale\n"
+        "   * 'bouclier_decision' : régulation, protection, loi ou plan d'action\n"
+        "- 'acteur_gauche' : nom très court (1 à 2 mots max, ex. 'BANQUES', 'ÉTAT', 'IA', 'EUROPE', 'MARCHÉS') tiré de l'article.\n"
+        "- 'acteur_droite' : nom très court (1 à 2 mots max, ex. 'PME', 'MÉNAGES', 'CHINE', 'INVESTISSEURS') tiré de l'article.\n"
+        "- 'valeur_centrale' : chiffre clé ou mot choc ultra-court (ex. '+14,5 %', '320 MDS €', 'ALERTE', 'RECORD', '7H00').\n"
+        "- 'legende_scene' : courte annotation technique de 3 à 5 mots (ex. 'TRANSFERT DE LIQUIDITÉ', 'PRESSION SUR LES MARGES').\n"
+        "- 'chapitre_haut' : titre de sujet de 4 à 6 mots en majuscules (ex. 'LA NOUVELLE BATAILLE DES TAUX').\n\n"
         f"Dossier source :\n{contexte}"
     )
     reponse = appeler_modele_securise(client, prompt, schema=ScriptVideoSchema)
@@ -502,163 +513,151 @@ def generer_audio_voix_off(texte: str, chemin_mp3: str, voix: str = "fr-FR-Henri
     tts.save(chemin_mp3)
 
 def generer_musique_fond_subtile(duree_sec: float, chemin_wav: str):
-    """Nappe musicale motion-design douce et libre de droits."""
+    """Nappe musicale atmosphérique grave et rythmée (style Prisma / CosmoVibes)."""
     from scipy.io import wavfile
     sr = 22050
     t = np.linspace(0, duree_sec, int(sr * duree_sec), endpoint=False)
-    freqs = [130.81, 155.56, 196.00, 233.08]
+    freqs = [65.41, 98.00, 130.81, 155.56]
     signal = np.zeros_like(t)
     for i, f in enumerate(freqs):
-        lfo = 0.5 + 0.5 * np.sin(2 * np.pi * (0.18 + 0.05 * i) * t)
+        lfo = 0.55 + 0.45 * np.sin(2 * np.pi * (0.14 + 0.04 * i) * t)
         signal += lfo * np.sin(2 * np.pi * f * t)
-    beat = 0.65 + 0.35 * np.maximum(0, np.sin(2 * np.pi * (112 / 60.0) * t)) ** 6
-    signal = signal * beat
+    pulse = 0.60 + 0.40 * np.maximum(0, np.sin(2 * np.pi * (108 / 60.0) * t)) ** 8
+    signal = signal * pulse
     signal = signal / (np.max(np.abs(signal)) + 1e-6)
-    audio_int16 = (signal * 0.055 * 32767).astype(np.int16)
+    audio_int16 = (signal * 0.06 * 32767).astype(np.int16)
     wavfile.write(chemin_wav, sr, audio_int16)
 
-def construire_fond_studio_degrade(W: int, H: int, c_centre: tuple, c_bord: tuple, halo_col: tuple) -> Image.Image:
-    """Précalcule un fond studio cinématographique (dégradé radial profond + halo lumineux + vignettage)."""
+# --- PRÉPARATION DES FONDS DE STUDIO SELON LA DA ---
+def construire_fond_da(W: int, H: int, style_da: str) -> Image.Image:
     y, x = np.ogrid[:H, :W]
-    cx, cy = W * 0.5, H * 0.40
-    dist = np.sqrt(((x - cx) / (W * 0.65)) ** 2 + ((y - cy) / (H * 0.55)) ** 2)
+    cx, cy = W * 0.5, H * 0.43
+
+    if style_da == "whiteboard":
+        # Fond papier studio légèrement texturé façon Octo Savoir / Singe Explique
+        base = np.ones((H, W, 3), dtype=np.float32) * np.array([244, 246, 250], dtype=np.float32)
+        rng = np.random.default_rng(42)
+        grain = rng.normal(0, 2.5, (H, W, 1))
+        img_arr = np.clip(base + grain, 0, 255).astype(np.uint8)
+        return Image.fromarray(img_arr, mode="RGB")
+
+    # Fonds sombres texturés (Prisma 3D / Néon Story / Mix Signature)
+    dist = np.sqrt(((x - cx) / (W * 0.72)) ** 2 + ((y - cy) / (H * 0.58)) ** 2)
     dist = np.clip(dist, 0.0, 1.0)[..., None]
 
-    c1 = np.array(c_centre, dtype=np.float32)
-    c2 = np.array(c_bord, dtype=np.float32)
-    fond = c1 * (1.0 - dist) + c2 * dist
+    if style_da == "prisma_3d":
+        c_in = np.array([20, 22, 28], dtype=np.float32)
+        c_out = np.array([6, 7, 10], dtype=np.float32)
+        halo_col = np.array([245, 158, 11], dtype=np.float32)
+    elif style_da == "neon_story":
+        c_in = np.array([14, 16, 26], dtype=np.float32)
+        c_out = np.array([4, 5, 9], dtype=np.float32)
+        halo_col = np.array([239, 68, 68], dtype=np.float32)
+    else:  # mix_signature
+        c_in = np.array([16, 24, 42], dtype=np.float32)
+        c_out = np.array([5, 8, 16], dtype=np.float32)
+        halo_col = np.array([56, 189, 248], dtype=np.float32)
 
-    # Halo lumineux diffus derrière l'animation centrale
-    dist_halo = np.sqrt(((x - cx) / 260.0) ** 2 + ((y - (H * 0.40)) / 260.0) ** 2)
-    halo_mask = np.exp(-dist_halo ** 2 * 1.4)[..., None]
-    fond = np.clip(fond + np.array(halo_col, dtype=np.float32) * 0.24 * halo_mask, 0, 255)
+    fond = c_in * (1.0 - dist) + c_out * dist
+    dist_halo = np.sqrt(((x - cx) / 290.0) ** 2 + ((y - cy) / 250.0) ** 2)
+    halo_mask = np.exp(-dist_halo ** 2 * 1.5)[..., None]
+    fond = np.clip(fond + halo_col * 0.16 * halo_mask, 0, 255)
 
-    return Image.fromarray(fond.astype(np.uint8), mode="RGB")
+    # Grain cinéma subtil pour éviter l'effet plastique
+    rng = np.random.default_rng(7)
+    grain = rng.normal(0, 3.0, (H, W, 1))
+    fond = np.clip(fond + grain, 0, 255).astype(np.uint8)
+    return Image.fromarray(fond, mode="RGB")
 
-# --- MOTEUR DE DESSINS ANIMÉS VECTORIELS PAR SCÈNE ---
-def dessiner_illustration_animee(
-    draw: ImageDraw.ImageDraw,
-    type_anim: str,
-    prog: float,
-    t_abs: float,
-    W: int,
-    H: int,
-    palette: tuple
-):
-    """Dessine une illustration vectorielle animée (courbes, puces IA, globe, engrenages, pièces, fusée, bouclier)."""
-    _, _, accent1, accent2, _ = palette
-    cx, cy = W // 2, 515
+# --- PRIMITIVES GRAPHIQUES NARRATIVES (BLOCS 3D, PERSONNAGES MINIMALISTES, FLUX, RADAR) ---
+def dessiner_bloc_isometrique(draw, cx, cy, w, h, profondeur, col_top, col_left, col_right, label="", font_lbl=None, txt_col=(255, 255, 255)):
+    """Dessine un bloc 3D isométrique style Prisma / L'Informatique Finance."""
+    dx = w // 2
+    dy = int(w * 0.28)
+    # Face supérieure
+    top_pts = [(cx, cy - h - dy), (cx + dx, cy - h), (cx, cy - h + dy), (cx - dx, cy - h)]
+    # Face gauche
+    left_pts = [(cx - dx, cy - h), (cx, cy - h + dy), (cx, cy + dy), (cx - dx, cy)]
+    # Face droite
+    right_pts = [(cx, cy - h + dy), (cx + dx, cy - h), (cx + dx, cy), (cx, cy + dy)]
 
-    # Halo lumineux respirant derrière l'illustration
-    pulse = 1.0 + 0.06 * math.sin(t_abs * 4.0)
-    r_halo = int(205 * pulse)
-    draw.ellipse([cx - r_halo, cy - r_halo, cx + r_halo, cy + r_halo], outline=accent1, width=3)
-    draw.ellipse([cx - 155, cy - 155, cx + 155, cy + 155], fill=(14, 22, 42), outline=accent2, width=4)
+    draw.polygon(left_pts, fill=col_left, outline=(255, 255, 255))
+    draw.polygon(right_pts, fill=col_right, outline=(255, 255, 255))
+    draw.polygon(top_pts, fill=col_top, outline=(255, 255, 255))
 
-    anim = (type_anim or "").lower()
+    if label and font_lbl:
+        draw.text((cx, cy + dy + 24), label[:16], font=font_lbl, fill=txt_col, anchor="mm")
 
-    if "bourse_hausse" in anim:
-        draw.line([(cx - 140, cy + 95), (cx + 145, cy + 95)], fill=(148, 163, 184), width=5)
-        draw.line([(cx - 140, cy + 95), (cx - 140, cy - 105)], fill=(148, 163, 184), width=5)
-        bougies = [(-105, 55, 25), (-60, 35, -5), (-15, 10, -35), (30, -15, -65), (75, -45, -95)]
-        for i, (bx, y_bas, y_haut) in enumerate(bougies):
-            av = min(1.0, max(0.0, (prog * 1.4) - i * 0.14))
-            y_cur = int(y_bas + (y_haut - y_bas) * av)
-            draw.line([(cx + bx, cy + y_bas + 12), (cx + bx, cy + y_cur - 12)], fill=(16, 185, 129), width=4)
-            draw.rectangle([cx + bx - 11, cy + y_cur, cx + bx + 11, cy + y_bas], fill=(16, 185, 129))
-        pts_full = [(cx - 120, cy + 75), (cx - 60, cy + 30), (cx - 5, cy + 42), (cx + 55, cy - 30), (cx + 125, cy - 95)]
-        nb_pts = max(2, int(len(pts_full) * min(1.0, prog * 1.3 + 0.2)))
-        draw.line(pts_full[:nb_pts], fill=(250, 204, 21), width=8)
-        px, py = pts_full[nb_pts - 1]
-        draw.ellipse([px - 12, py - 12, px + 12, py + 12], fill=(255, 255, 255), outline=(250, 204, 21), width=4)
-
-    elif "bourse_baisse" in anim:
-        draw.line([(cx - 140, cy + 95), (cx + 145, cy + 95)], fill=(148, 163, 184), width=5)
-        draw.line([(cx - 140, cy + 95), (cx - 140, cy - 105)], fill=(148, 163, 184), width=5)
-        pts_full = [(cx - 120, cy - 85), (cx - 55, cy - 45), (cx - 5, cy - 60), (cx + 55, cy + 25), (cx + 125, cy + 82)]
-        nb_pts = max(2, int(len(pts_full) * min(1.0, prog * 1.3 + 0.2)))
-        draw.line(pts_full[:nb_pts], fill=(244, 63, 94), width=9)
-        px, py = pts_full[nb_pts - 1]
-        draw.ellipse([px - 13, py - 13, px + 13, py + 13], fill=(255, 255, 255), outline=(244, 63, 94), width=4)
-        if int(t_abs * 4) % 2 == 0:
-            draw.polygon([(cx + 95, cy - 115), (cx + 135, cy - 45), (cx + 55, cy - 45)], fill=(244, 63, 94))
-            draw.text((cx + 95, cy - 72), "!", fill=(255, 255, 255), anchor="mm")
-
-    elif "ia_puce" in anim:
-        draw.rounded_rectangle([cx - 65, cy - 65, cx + 65, cy + 65], radius=18, fill=(30, 41, 59), outline=(56, 189, 248), width=6)
-        draw.rounded_rectangle([cx - 35, cy - 35, cx + 35, cy + 35], radius=10, fill=(56, 189, 248))
-        for offset in [-40, 0, 40]:
-            draw.line([(cx - 125, cy + offset), (cx - 65, cy + offset)], fill=(99, 102, 241), width=5)
-            draw.line([(cx + 65, cy + offset), (cx + 125, cy + offset)], fill=(99, 102, 241), width=5)
-            draw.line([(cx + offset, cy - 125), (cx + offset, cy - 65)], fill=(99, 102, 241), width=5)
-            draw.line([(cx + offset, cy + 65), (cx + offset, cy + 125)], fill=(99, 102, 241), width=5)
-            pos = int(((t_abs * 90 + abs(offset)) % 60))
-            draw.ellipse([cx - 125 + pos - 6, cy + offset - 6, cx - 125 + pos + 6, cy + offset + 6], fill=(250, 204, 21))
-            draw.ellipse([cx + 125 - pos - 6, cy + offset - 6, cx + 125 - pos + 6, cy + offset + 6], fill=(250, 204, 21))
-
-    elif "monde_flux" in anim:
-        R = 105
-        draw.ellipse([cx - R, cy - R, cx + R, cy + R], fill=(15, 45, 85), outline=(56, 189, 248), width=6)
-        for lat in [-55, 0, 55]:
-            w_lat = int(math.sqrt(max(0, R * R - lat * lat)))
-            draw.line([(cx - w_lat, cy + lat), (cx + w_lat, cy + lat)], fill=(56, 189, 248), width=3)
-        phase_lon = math.sin(t_abs * 2.2)
-        rx1 = max(12, int(R * abs(phase_lon)))
-        draw.ellipse([cx - rx1, cy - R, cx + rx1, cy + R], outline=(16, 185, 129), width=4)
-        ang = t_abs * 2.5
-        sx = int(cx + 145 * math.cos(ang))
-        sy = int(cy + 65 * math.sin(ang))
-        draw.ellipse([sx - 12, sy - 12, sx + 12, sy + 12], fill=(250, 204, 21), outline=(255, 255, 255), width=3)
-
-    elif "banque_argent" in anim:
-        piles = [(-95, 4), (-30, 6), (35, 5), (100, 8)]
-        for px, nb_p in piles:
-            nb_visibles = max(1, int(nb_p * min(1.0, prog * 1.4 + 0.15)))
-            for k in range(nb_visibles):
-                py = cy + 90 - k * 20
-                draw.ellipse([cx + px - 26, py - 10, cx + px + 26, py + 10], fill=(245, 158, 11), outline=(254, 240, 138), width=3)
-        bob = int(8 * math.sin(t_abs * 4.5))
-        draw.ellipse([cx - 42, cy - 115 + bob, cx + 42, cy - 31 + bob], fill=(250, 204, 21), outline=(255, 255, 255), width=4)
-        draw.ellipse([cx - 28, cy - 101 + bob, cx + 28, cy - 45 + bob], outline=(180, 83, 9), width=3)
-
-    elif "energie_usine" in anim:
-        def dessiner_engrenage(gx, gy, r_ext, r_int, dents, angle_offset, col):
-            pts = []
-            for d in range(dents * 2):
-                a = angle_offset + d * (math.pi / dents)
-                r = r_ext if d % 2 == 0 else r_int
-                pts.append((gx + r * math.cos(a), gy + r * math.sin(a)))
-            draw.polygon(pts, fill=col, outline=(255, 255, 255))
-            draw.ellipse([gx - 22, gy - 22, gx + 22, gy + 22], fill=(15, 23, 42))
-
-        dessiner_engrenage(cx - 48, cy - 15, 72, 54, 10, t_abs * 1.8, (56, 189, 248))
-        dessiner_engrenage(cx + 58, cy + 45, 56, 42, 8, -t_abs * 2.25 + 0.3, (16, 185, 129))
-        bob = int(6 * math.sin(t_abs * 5))
-        draw.polygon([(cx + 45, cy - 115 + bob), (cx + 15, cy - 60 + bob), (cx + 42, cy - 60 + bob), (cx + 22, cy - 10 + bob), (cx + 75, cy - 72 + bob), (cx + 48, cy - 72 + bob)], fill=(250, 204, 21))
-
-    elif "bouclier_loi" in anim:
-        onde = int((t_abs * 75) % 70)
-        poly_base = [(cx, cy - 105), (cx + 92, cy - 62), (cx + 76, cy + 52), (cx, cy + 112), (cx - 76, cy + 52), (cx - 92, cy - 62)]
-        draw.polygon(poly_base, fill=(30, 58, 138), outline=(56, 189, 248), width=6)
-        draw.line([(cx - 35, cy + 5), (cx - 8, cy + 34), (cx + 44, cy - 28)], fill=(16, 185, 129), width=12)
-        draw.ellipse([cx - 115 - onde, cy - 115 - onde, cx + 115 + onde, cy + 115 + onde], outline=(56, 189, 248), width=2)
-
+def dessiner_personnage_minimaliste(draw, x, y, echelle, col_corps, col_halo, t_abs, posture="neutre", label="", font_lbl=None):
+    """Personnage minimaliste lumineux sur ligne d'horizon (style Humainement.smart / Mathoholic)."""
+    s = echelle
+    bob = int(4 * s * math.sin(t_abs * 4.0))
+    # Halo au sol
+    draw.ellipse([x - int(34 * s), y - int(8 * s), x + int(34 * s), y + int(8 * s)], outline=col_halo, width=2)
+    # Jambes
+    draw.line([(x, y - int(42 * s) + bob), (x - int(14 * s), y)], fill=col_corps, width=max(3, int(5 * s)))
+    draw.line([(x, y - int(42 * s) + bob), (x + int(14 * s), y)], fill=col_corps, width=max(3, int(5 * s)))
+    # Torse
+    draw.line([(x, y - int(86 * s) + bob), (x, y - int(42 * s) + bob)], fill=col_corps, width=max(4, int(6 * s)))
+    # Bras selon posture
+    if posture == "pointe_droite":
+        draw.line([(x, y - int(76 * s) + bob), (x + int(34 * s), y - int(82 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+        draw.line([(x, y - int(76 * s) + bob), (x - int(18 * s), y - int(52 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+    elif posture == "pointe_gauche":
+        draw.line([(x, y - int(76 * s) + bob), (x - int(34 * s), y - int(82 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+        draw.line([(x, y - int(76 * s) + bob), (x + int(18 * s), y - int(52 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+    elif posture == "victoire":
+        draw.line([(x, y - int(76 * s) + bob), (x - int(26 * s), y - int(105 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+        draw.line([(x, y - int(76 * s) + bob), (x + int(26 * s), y - int(105 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
     else:
-        lift = int(-35 * prog + 6 * math.sin(t_abs * 8))
-        ry = cy + lift
-        for sx, sy in [(-115, -70), (110, -85), (-95, 65), (115, 50), (0, -125)]:
-            r_st = 4 + int(3 * math.sin(t_abs * 6 + sx))
-            draw.ellipse([cx + sx - r_st, cy + sy - r_st, cx + sx + r_st, cy + sy + r_st], fill=(255, 255, 255))
-        flamme_h = 45 + int(22 * math.sin(t_abs * 25))
-        draw.polygon([(cx - 22, ry + 55), (cx + 22, ry + 55), (cx, ry + 55 + flamme_h)], fill=(249, 115, 22))
-        draw.polygon([(cx - 12, ry + 55), (cx + 12, ry + 55), (cx, ry + 55 + int(flamme_h * 0.6))], fill=(250, 204, 21))
-        draw.polygon([(cx, ry - 95), (cx + 36, ry + 15), (cx + 24, ry + 55), (cx - 24, ry + 55), (cx - 36, ry + 15)], fill=(248, 250, 252), outline=(56, 189, 248), width=4)
-        draw.polygon([(cx - 32, ry + 20), (cx - 58, ry + 62), (cx - 24, ry + 52)], fill=(244, 63, 94))
-        draw.polygon([(cx + 32, ry + 20), (cx + 58, ry + 62), (cx + 24, ry + 52)], fill=(244, 63, 94))
-        draw.ellipse([cx - 16, ry - 32, cx + 16, ry], fill=(14, 165, 233), outline=(30, 41, 59), width=4)
+        draw.line([(x, y - int(76 * s) + bob), (x - int(20 * s), y - int(50 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+        draw.line([(x, y - int(76 * s) + bob), (x + int(20 * s), y - int(50 * s) + bob)], fill=col_corps, width=max(3, int(5 * s)))
+    # Tête lumineuse
+    r_tete = int(16 * s)
+    draw.ellipse(
+        [x - r_tete, y - int(86 * s) - r_tete * 2 + bob, x + r_tete, y - int(86 * s) + bob],
+        fill=col_corps,
+        outline=col_halo,
+        width=3
+    )
+    if label and font_lbl:
+        draw.text((x, y + int(26 * s)), label[:15], font=font_lbl, fill=col_corps, anchor="mm")
 
-def rendre_frame_animee(
+def dessiner_mascotte_prof(draw, x, y, t_abs):
+    """Mascotte éditoriale stylisée avec lunettes et baguette (style Octo Savoir / Singe Explique)."""
+    bob = int(5 * math.sin(t_abs * 4.5))
+    # Corps arrondi bleu-violet
+    draw.ellipse([x - 48, y - 80 + bob, x + 48, y + 10 + bob], fill=(99, 102, 241), outline=(15, 23, 42), width=4)
+    # Tentacules / pieds stylisés
+    for dx in [-32, -12, 12, 32]:
+        draw.ellipse([x + dx - 11, y - 5 + bob, x + dx + 11, y + 18 + bob], fill=(79, 70, 229), outline=(15, 23, 42), width=3)
+    # Yeux + lunettes rondes
+    draw.ellipse([x - 28, y - 55 + bob, x - 4, y - 31 + bob], fill=(255, 255, 255), outline=(15, 23, 42), width=3)
+    draw.ellipse([x + 4, y - 55 + bob, x + 28, y - 31 + bob], fill=(255, 255, 255), outline=(15, 23, 42), width=3)
+    draw.line([(x - 4, y - 43 + bob), (x + 4, y - 43 + bob)], fill=(15, 23, 42), width=3)
+    draw.ellipse([x - 19, y - 47 + bob, x - 11, y - 39 + bob], fill=(15, 23, 42))
+    draw.ellipse([x + 13, y - 47 + bob, x + 21, y - 39 + bob], fill=(15, 23, 42))
+    # Baguette qui pointe vers le tableau
+    ang = -0.5 + 0.12 * math.sin(t_abs * 5.0)
+    bx2 = int(x + 45 + 65 * math.cos(ang))
+    by2 = int(y - 45 + 65 * math.sin(ang) + bob)
+    draw.line([(x + 42, y - 42 + bob), (bx2, by2)], fill=(217, 119, 6), width=5)
+    draw.ellipse([bx2 - 6, by2 - 6, bx2 + 6, by2 + 6], fill=(239, 68, 68))
+
+def dessiner_grille_3d_sol(draw, W, y_horizon, y_bas, col_grille):
+    """Grille de perspective au sol (style Prisma / L'Informatique Finance)."""
+    for i in range(6):
+        ratio = (i / 5.0) ** 1.5
+        yg = int(y_horizon + (y_bas - y_horizon) * ratio)
+        draw.line([(40, yg), (W - 40, yg)], fill=col_grille, width=2)
+    cx = W // 2
+    for offset in [-320, -210, -105, 0, 105, 210, 320]:
+        draw.line([(cx + int(offset * 0.45), y_horizon), (cx + int(offset * 1.35), y_bas)], fill=col_grille, width=2)
+
+# --- RENDU D'UNE FRAME SELON LA DA CHOISIE ---
+def rendre_frame_da(
     fond_precalcule: Image.Image,
+    style_da: str,
     scene: dict,
     index_scene: int,
     total_scenes: int,
@@ -667,114 +666,205 @@ def rendre_frame_animee(
     mots_chunk: list[str],
     index_mot_actif: int,
     rubrique_nom: str,
-    titre_bandeau: str,
-    palette: tuple,
+    chapitre_haut: str,
     fonts: tuple
 ) -> np.ndarray:
     W, H = 720, 1280
-    f_badge, f_titre_haut, f_choc, f_legende, f_sub = fonts
+    f_hud, f_badge, f_chap, f_geant, f_label, f_sub = fonts
 
-    # Copie rapide du fond studio dégradé précalculé
-    img = fond_precalcule.copy().convert("RGBA")
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(overlay)
+    img = fond_precalcule.copy()
+    draw = ImageDraw.Draw(img)
 
-    # 1. Particules lumineuses bokeh flottantes en arrière-plan (donne de la profondeur)
-    particules = [
-        (110, 290, 6, 0.7), (610, 340, 8, 1.1), (150, 680, 5, 0.9),
-        (590, 650, 7, 1.3), (85, 830, 6, 0.8), (640, 810, 5, 1.2),
-        (210, 380, 4, 1.4), (520, 740, 6, 0.6)
-    ]
-    for px0, py0, rad, vit in particules:
-        px = int((px0 + 22 * math.sin(t_abs * vit + py0 * 0.01)) % W)
-        py = int((py0 - (t_abs * 28 * vit)) % (H - 180) + 140)
-        draw.ellipse([px - rad, py - rad, px + rad, py + rad], fill=(255, 255, 255, 42))
+    est_clair = (style_da == "whiteboard")
+    c_texte_main = (15, 23, 42) if est_clair else (248, 250, 252)
+    c_texte_dim = (100, 116, 139) if est_clair else (148, 163, 184)
 
-    # 2. En-tête éditorial moderne (Segments Stories en haut + Carte titre du sujet)
-    marge_x = 34
-    gap = 8
-    seg_w = (W - 2 * marge_x - (total_scenes - 1) * gap) // max(1, total_scenes)
-    for s_i in range(total_scenes):
-        sx0 = marge_x + s_i * (seg_w + gap)
-        draw.rounded_rectangle([sx0, 26, sx0 + seg_w, 33], radius=4, fill=(255, 255, 255, 55))
-        if s_i < index_scene:
-            draw.rounded_rectangle([sx0, 26, sx0 + seg_w, 33], radius=4, fill=(250, 204, 21, 255))
-        elif s_i == index_scene:
-            w_prog = max(6, int(seg_w * min(1.0, max(0.0, prog_scene))))
-            draw.rounded_rectangle([sx0, 26, sx0 + w_prog, 33], radius=4, fill=(250, 204, 21, 255))
+    if style_da == "prisma_3d":
+        c_accent = (245, 158, 11)   # Or Prisma
+        c_accent2 = (56, 189, 248)  # Bleu électrique Info Finance
+    elif style_da == "neon_story":
+        c_accent = (239, 68, 68)    # Rouge incandescent CosmoVibes
+        c_accent2 = (250, 204, 21)  # Or lumineux Humainement.smart
+    elif style_da == "whiteboard":
+        c_accent = (220, 38, 38)    # Rouge marqueur
+        c_accent2 = (37, 99, 235)   # Bleu marqueur
+    else:  # mix_signature
+        c_accent = (250, 204, 21)   # Or éditorial
+        c_accent2 = (56, 189, 248)  # Cyan lumineux
 
-    # Carte d'en-tête vitrée (glassmorphism) contenant la rubrique + le titre du sujet
-    draw.rounded_rectangle(
-        [marge_x, 50, W - marge_x, 225],
-        radius=22,
-        fill=(15, 23, 42, 200),
-        outline=(255, 255, 255, 45),
-        width=2
-    )
-    # Barre d'accent verticale à gauche de la carte titre
-    draw.rounded_rectangle([marge_x + 14, 68, marge_x + 21, 207], radius=4, fill=palette[2] + (255,))
+    # ==========================================================================
+    # 1. EN-TÊTE ÉDITORIAL ÉPURÉ (FAÇON PRISMA_FX — ZERO GROSSE BOÎTE LOURDE)
+    # ==========================================================================
+    marge = 36
+    # Fine ligne de progression globale en tout haut
+    prog_tot = (index_scene + prog_scene) / max(1, total_scenes)
+    draw.rectangle([0, 0, W, 6], fill=(203, 213, 225) if est_clair else (30, 41, 59))
+    draw.rectangle([0, 0, int(W * prog_tot), 6], fill=c_accent)
 
-    rub_clean = re.sub(r"[^\w\s&•-]", "", rubrique_nom).strip().upper()[:22]
-    draw.text((marge_x + 36, 80), f"BRIEFING MATINAL  •  {rub_clean}", font=f_badge, fill=(148, 163, 184, 255), anchor="lm")
+    rub_clean = re.sub(r"[^\w\s&•-]", "", rubrique_nom).strip().upper()[:18]
+    draw.text((marge, 36), f"BRIEFING MATINAL  •  {rub_clean}", font=f_hud, fill=c_texte_dim, anchor="lm")
 
-    # Titre du sujet sur 2 lignes maximum dans l'en-tête
-    mots_titre = titre_bandeau.upper().split()
-    lignes_t = []
-    ligne_cur = ""
-    for mt in mots_titre:
-        test_l = f"{ligne_cur} {mt}".strip()
-        if draw.textbbox((0, 0), test_l, font=f_titre_haut)[2] <= (W - 2 * marge_x - 56):
-            ligne_cur = test_l
+    # Badge de statut encadré en haut à droite (ex. [ CHIFFRE OFFICIEL ])
+    statut = nettoyer_espacement(scene.get("statut_hud", "ANALYSE")).strip().upper()[:16]
+    bbox_st = draw.textbbox((0, 0), statut, font=f_badge)
+    sw = (bbox_st[2] - bbox_st[0]) + 26
+    draw.rectangle([W - marge - sw, 20, W - marge, 52], outline=c_accent, width=2)
+    draw.text((W - marge - sw // 2, 36), statut, font=f_badge, fill=c_accent, anchor="mm")
+
+    # Titre du chapitre avec fine barre verticale
+    draw.rectangle([marge, 68, marge + 5, 104], fill=c_accent)
+    draw.text((marge + 18, 86), f"—  {chapitre_haut.upper()[:34]}", font=f_chap, fill=c_texte_main, anchor="lm")
+
+    # ==========================================================================
+    # 2. SCÈNE CENTRALE NARRATIVE (Y = 140 à 820)
+    # ==========================================================================
+    cy = 490
+    cx = W // 2
+    type_sc = (scene.get("type_scene") or "flux_acteurs").lower()
+    act_g = nettoyer_espacement(scene.get("acteur_gauche", "MARCHÉS")).strip().upper()[:15]
+    act_d = nettoyer_espacement(scene.get("acteur_droite", "ENTREPRISES")).strip().upper()[:15]
+    val_c = nettoyer_espacement(scene.get("valeur_centrale", "")).strip().upper()[:14]
+    leg_sc = nettoyer_espacement(scene.get("legende_scene", "")).strip().upper()[:32]
+
+    # Décor de scène selon la DA
+    if style_da == "whiteboard":
+        # Grand tableau blanc encadré de noir au centre (Octo Savoir)
+        draw.rounded_rectangle([38, 135, W - 38, 770], radius=16, fill=(255, 255, 255), outline=(15, 23, 42), width=5)
+        dessiner_mascotte_prof(draw, 118, 825, t_abs)
+    elif style_da in ("prisma_3d", "mix_signature"):
+        dessiner_grille_3d_sol(draw, W, 540, 745, (38, 44, 58) if style_da == "prisma_3d" else (30, 48, 78))
+    elif style_da == "neon_story":
+        # Ligne d'horizon pointillée + étoiles subtiles (Humainement.smart)
+        for sx, sy in [(95, 210), (620, 240), (140, 350), (580, 330), (360, 195), (230, 260), (490, 250)]:
+            r_s = 2 + int(2 * math.sin(t_abs * 5 + sx))
+            draw.ellipse([sx - r_s, sy - r_s, sx + r_s, sy + r_s], fill=(255, 255, 255))
+        for hx in range(60, W - 60, 26):
+            draw.line([(hx, 610), (hx + 12, 610)], fill=(100, 116, 139), width=3)
+
+    # Rendu du mécanisme narratif de la scène
+    if "flux" in type_sc:
+        # Deux acteurs / blocs reliés par un flux lumineux animé
+        if style_da in ("prisma_3d", "whiteboard"):
+            h_g = int(75 + 25 * math.sin(t_abs * 2))
+            h_d = int(65 + 45 * min(1.0, prog_scene * 1.3))
+            dessiner_bloc_isometrique(
+                draw, 185, 585, 130, h_g, 30,
+                (55, 65, 81) if not est_clair else (203, 213, 225),
+                (31, 41, 55) if not est_clair else (148, 163, 184),
+                (17, 24, 39) if not est_clair else (100, 116, 139),
+                label=act_g, font_lbl=f_label, txt_col=c_texte_main
+            )
+            dessiner_bloc_isometrique(
+                draw, 535, 585, 130, h_d, 30,
+                c_accent,
+                tuple(max(0, c - 45) for c in c_accent),
+                tuple(max(0, c - 85) for c in c_accent),
+                label=act_d, font_lbl=f_label, txt_col=c_texte_main
+            )
         else:
-            if ligne_cur:
-                lignes_t.append(ligne_cur)
-            ligne_cur = mt
-    if ligne_cur:
-        lignes_t.append(ligne_cur)
-    lignes_t = lignes_t[:2]
+            dessiner_personnage_minimaliste(draw, 185, 610, 1.15, c_texte_main, c_accent2, t_abs, "pointe_droite", act_g, f_label)
+            dessiner_personnage_minimaliste(draw, 535, 610, 1.15, c_texte_main, c_accent, t_abs, "victoire", act_d, f_label)
 
-    y_titre = 126 if len(lignes_t) > 1 else 145
-    for lt in lignes_t:
-        draw.text((marge_x + 36, y_titre), lt, font=f_titre_haut, fill=(255, 255, 255, 255), anchor="lm")
-        y_titre += 42
+        # Arc parabolique de flux + particules qui voyagent de gauche à droite
+        pts_arc = []
+        for step in range(21):
+            u = step / 20.0
+            ax = int(215 + u * 290)
+            ay = int(420 - 115 * math.sin(u * math.pi))
+            pts_arc.append((ax, ay))
+        draw.line(pts_arc, fill=c_accent2, width=4)
+        for p_i in range(3):
+            u_p = ((t_abs * 0.95 + p_i * 0.33) % 1.0)
+            px = int(215 + u_p * 290)
+            py = int(420 - 115 * math.sin(u_p * math.pi))
+            draw.ellipse([px - 10, py - 10, px + 10, py + 10], fill=c_accent, outline=(255, 255, 255), width=2)
 
-    # 3. Dessin animé vectoriel central (sur calque opaque pour netteté maximale)
-    img_base = Image.alpha_composite(img, overlay).convert("RGB")
-    draw_main = ImageDraw.Draw(img_base)
+        if val_c:
+            draw.text((cx, 255), val_c, font=f_geant, fill=c_accent, anchor="mm")
 
-    dessiner_illustration_animee(
-        draw=draw_main,
-        type_anim=scene.get("type_animation", "fusee_action"),
-        prog=prog_scene,
-        t_abs=t_abs,
-        W=W,
-        H=H,
-        palette=palette
-    )
+    elif "hausse" in type_sc:
+        # Courbe ascendante lumineuse + chiffre géant (Prisma / CosmoVibes)
+        pts_full = [(120, 620), (245, 550), (360, 575), (485, 420), (605, 290)]
+        nb_pts = max(2, int(len(pts_full) * min(1.0, prog_scene * 1.35 + 0.15)))
+        draw.line(pts_full[:nb_pts], fill=c_accent, width=9)
+        px, py = pts_full[nb_pts - 1]
+        draw.ellipse([px - 14, py - 14, px + 14, py + 14], fill=(255, 255, 255), outline=c_accent, width=4)
+        if val_c:
+            draw.text((255, 315), val_c, font=f_geant, fill=c_accent, anchor="mm")
+        if act_d:
+            draw.text((255, 385), act_d, font=f_label, fill=c_texte_main, anchor="mm")
 
-    # 4. Pilule légende + badge choc sous l'animation
-    legende = nettoyer_espacement(scene.get("legende_dessin", "")).strip().upper()[:24]
-    badge_choc = scene.get("chiffre_ou_choc", "").strip().upper()[:14]
-    if legende or badge_choc:
-        texte_pilule = f"{badge_choc}  •  {legende}".strip(" •") if (badge_choc and legende) else (badge_choc or legende)
-        bbox_p = draw_main.textbbox((0, 0), texte_pilule, font=f_legende)
-        pw = min(W - 60, (bbox_p[2] - bbox_p[0]) + 52)
-        px0 = (W - pw) // 2
-        draw_main.rounded_rectangle([px0, 745, px0 + pw, 795], radius=25, fill=(20, 32, 58), outline=palette[2], width=3)
-        draw_main.text((W // 2, 770), texte_pilule, font=f_legende, fill=(250, 204, 21), anchor="mm")
+    elif "baisse" in type_sc:
+        # Courbe descendante rouge + ondes d'alerte
+        pts_full = [(120, 310), (245, 380), (360, 355), (485, 510), (605, 625)]
+        nb_pts = max(2, int(len(pts_full) * min(1.0, prog_scene * 1.35 + 0.15)))
+        col_alerte = (239, 68, 68)
+        draw.line(pts_full[:nb_pts], fill=col_alerte, width=9)
+        px, py = pts_full[nb_pts - 1]
+        draw.ellipse([px - 14, py - 14, px + 14, py + 14], fill=(255, 255, 255), outline=col_alerte, width=4)
+        if val_c:
+            draw.text((465, 315), val_c, font=f_geant, fill=col_alerte, anchor="mm")
+        if act_g:
+            draw.text((465, 385), act_g, font=f_label, fill=c_texte_main, anchor="mm")
 
-    # 5. SOUS-TITRES GÉANTS KARAOKÉ (66px, surlignage dynamique du mot actif, retour sur 2 lignes si large)
+    elif "comparaison" in type_sc:
+        # Duel de 2 colonnes 3D isométriques (ex. ARGENT vs MACHINES façon Prisma_fx)
+        h1 = int(210 * min(1.0, prog_scene * 1.4 + 0.2))
+        h2 = int(125 * min(1.0, prog_scene * 1.4 + 0.2))
+        dessiner_bloc_isometrique(
+            draw, 235, 610, 145, h1, 35,
+            c_accent,
+            tuple(max(0, c - 45) for c in c_accent),
+            tuple(max(0, c - 85) for c in c_accent),
+            label=act_g, font_lbl=f_label, txt_col=c_texte_main
+        )
+        dessiner_bloc_isometrique(
+            draw, 485, 610, 145, h2, 35,
+            (100, 116, 139), (71, 85, 105), (51, 65, 85),
+            label=act_d, font_lbl=f_label, txt_col=c_texte_main
+        )
+        if val_c:
+            draw.text((cx, 235), val_c, font=f_geant, fill=c_accent, anchor="mm")
+
+    elif "monde" in type_sc:
+        # Globe tramé lumineux + ondes radar circulaires (style CosmoVibes)
+        R = 135
+        for onde_i in range(3):
+            r_onde = R + int(((t_abs * 55 + onde_i * 45) % 130))
+            draw.ellipse([cx - r_onde, cy - 25 - r_onde, cx + r_onde, cy - 25 + r_onde], outline=c_accent, width=2)
+        draw.ellipse([cx - R, cy - 25 - R, cx + R, cy - 25 + R], outline=c_texte_main, width=4)
+        for lat in range(-105, 110, 26):
+            w_l = int(math.sqrt(max(0, R * R - lat * lat)))
+            draw.line([(cx - w_l, cy - 25 + lat), (cx + w_l, cy - 25 + lat)], fill=c_accent2, width=2)
+        if val_c:
+            draw.text((cx, 235), val_c, font=f_geant, fill=c_accent, anchor="mm")
+
+    else:  # bouclier_decision
+        # Bouclier géométrique lumineux + personnage ou bloc protégé
+        poly_b = [(cx, 300), (cx + 120, 355), (cx + 98, 505), (cx, 585), (cx - 98, 505), (cx - 120, 355)]
+        draw.polygon(poly_b, outline=c_accent, width=6)
+        draw.line([(cx - 42, 445), (cx - 8, 482), (cx + 54, 402)], fill=c_accent2, width=12)
+        if val_c:
+            draw.text((cx, 230), val_c, font=f_geant, fill=c_accent, anchor="mm")
+
+    # Légende technique encadrée sous la scène (style Prisma_fx / Octo Savoir)
+    if leg_sc:
+        y_leg = 715 if style_da == "whiteboard" else 765
+        draw.text((cx, y_leg), f"[  {leg_sc}  ]", font=f_label, fill=c_texte_dim, anchor="mm")
+
+    # ==========================================================================
+    # 3. TYPOPGRAPHIE & SOUS-TITRES GRAND FORMAT (FINI LES CARTOUCHES JAUNES)
+    # ==========================================================================
     if mots_chunk:
         max_w_sub = W - 64
-        espacement = 18
+        espacement = 20
 
-        # Construction des lignes pour garantir que le gros texte ne déborde jamais
         lignes_sub = []
         ligne_mots = []
         largeur_ligne = 0
         for idx_m, mot in enumerate(mots_chunk):
             mot_up = mot.upper()
-            bbox_m = draw_main.textbbox((0, 0), mot_up, font=f_sub)
+            bbox_m = draw.textbbox((0, 0), mot_up, font=f_sub)
             mw = bbox_m[2] - bbox_m[0]
             ajout = mw + (espacement if ligne_mots else 0)
             if ligne_mots and (largeur_ligne + ajout > max_w_sub):
@@ -787,35 +877,86 @@ def rendre_frame_animee(
         if ligne_mots:
             lignes_sub.append((ligne_mots, largeur_ligne))
 
-        y_sub_start = 925 if len(lignes_sub) == 1 else 895
+        y_sub_start = 955 if len(lignes_sub) == 1 else 920
         for l_idx, (items_ligne, tot_w) in enumerate(lignes_sub):
-            y_cur = y_sub_start + l_idx * 84
+            y_cur = y_sub_start + l_idx * 82
             x_cur = (W - tot_w) // 2
             for idx_m, mot_up, mw in items_ligne:
-                if idx_m == index_mot_actif:
-                    # Cartouche jaune vif derrière le mot actif + texte noir très lisible
-                    draw_main.rounded_rectangle(
-                        [x_cur - 10, y_cur - 38, x_cur + mw + 10, y_cur + 38],
-                        radius=14,
-                        fill=(250, 204, 21)
-                    )
-                    draw_main.text((x_cur, y_cur), mot_up, font=f_sub, fill=(10, 15, 28), anchor="lm")
+                est_actif = (idx_m == index_mot_actif)
+                col_mot = c_accent if est_actif else c_texte_main
+
+                if est_clair:
+                    draw.text((x_cur, y_cur), mot_up, font=f_sub, fill=col_mot, anchor="lm")
                 else:
-                    draw_main.text(
+                    draw.text(
                         (x_cur, y_cur),
                         mot_up,
                         font=f_sub,
-                        fill=(255, 255, 255),
-                        stroke_width=7,
+                        fill=col_mot,
+                        stroke_width=5,
                         stroke_fill=(0, 0, 0),
                         anchor="lm"
                     )
+                # Soulignement lumineux dynamique sous le mot actif (style Noctivum)
+                if est_actif:
+                    draw.rectangle([x_cur, y_cur + 38, x_cur + mw, y_cur + 44], fill=c_accent)
                 x_cur += mw + espacement
 
-    return np.array(img_base)
+    return np.array(img)
 
-def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", style_visuel: str = "") -> dict:
-    """Assemble une vidéo explicative en dessins animés 2D avec fond studio dégradé, en-tête éditorial et sous-titres géants."""
+def charger_polices_studio():
+    font_bold_paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "C:/Windows/Fonts/impact.ttf",
+        "C:/Windows/Fonts/arialbd.ttf"
+    ]
+    for fp in font_bold_paths:
+        if os.path.exists(fp):
+            return (
+                ImageFont.truetype(fp, 20),  # f_hud
+                ImageFont.truetype(fp, 19),  # f_badge
+                ImageFont.truetype(fp, 26),  # f_chap
+                ImageFont.truetype(fp, 64),  # f_geant
+                ImageFont.truetype(fp, 23),  # f_label
+                ImageFont.truetype(fp, 64),  # f_sub
+            )
+    d = ImageFont.load_default()
+    return (d, d, d, d, d, d)
+
+def generer_apercu_image_da(briefing: dict, style_da: str) -> bytes:
+    """Génère en 1 seconde un aperçu visuel haute définition de la DA choisie."""
+    fonts_pack = charger_polices_studio()
+    fond = construire_fond_da(720, 1280, style_da)
+    resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
+    mots_exemple = (resume.split()[:3]) or ["L'ANALYSE", "DU", "MARCHÉ"]
+    scene_demo = {
+        "statut_hud": "CHIFFRE CLÉ",
+        "type_scene": "flux_acteurs",
+        "acteur_gauche": "BANQUES",
+        "acteur_droite": "ENTREPRISES",
+        "valeur_centrale": "+14,5 %",
+        "legende_scene": "TRANSFERT DE LIQUIDITÉ EN COURS"
+    }
+    frame = rendre_frame_da(
+        fond_precalcule=fond,
+        style_da=style_da,
+        scene=scene_demo,
+        index_scene=2,
+        total_scenes=8,
+        prog_scene=0.65,
+        t_abs=4.2,
+        mots_chunk=mots_exemple,
+        index_mot_actif=1,
+        rubrique_nom=briefing.get("theme_nom", "ÉCONOMIE"),
+        chapitre_haut=briefing.get("titre_du_jour", "LA DYNAMIQUE DU JOUR"),
+        fonts=fonts_pack
+    )
+    buf = BytesIO()
+    Image.fromarray(frame).save(buf, format="PNG")
+    return buf.getvalue()
+
+def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", style_da: str = "prisma_3d") -> dict:
+    """Assemble la vidéo MP4 complète selon la Direction Artistique sélectionnée."""
     from moviepy.editor import VideoClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 
     script_data = generer_script_video_ia(briefing)
@@ -824,37 +965,12 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
         raise ValueError("Le scénario vidéo généré ne contient aucune scène.")
 
     rubrique_nom = briefing.get("theme_nom", "Actualité")
-    titre_bandeau = nettoyer_espacement(
-        script_data.get("titre_bandeau_haut") or briefing.get("titre_du_jour", "L'essentiel de l'actualité")
+    chapitre_haut = nettoyer_espacement(
+        script_data.get("chapitre_haut") or briefing.get("titre_du_jour", "L'essentiel du jour")
     )
 
-    font_bold_paths = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "C:/Windows/Fonts/impact.ttf",
-        "C:/Windows/Fonts/arialbd.ttf"
-    ]
-    f_badge = f_titre_haut = f_choc = f_legende = f_sub = None
-    for fp in font_bold_paths:
-        if os.path.exists(fp):
-            f_badge = ImageFont.truetype(fp, 21)
-            f_titre_haut = ImageFont.truetype(fp, 32)
-            f_choc = ImageFont.truetype(fp, 24)
-            f_legende = ImageFont.truetype(fp, 24)
-            f_sub = ImageFont.truetype(fp, 66)
-            break
-    if f_badge is None:
-        f_badge = f_titre_haut = f_choc = f_legende = f_sub = ImageFont.load_default()
-    fonts_pack = (f_badge, f_titre_haut, f_choc, f_legende, f_sub)
-
-    palettes = [
-        ((18, 32, 62), (6, 10, 22), (56, 189, 248), (16, 185, 129), (250, 204, 21)),
-        ((26, 24, 64), (7, 9, 20), (129, 140, 248), (56, 189, 248), (250, 204, 21)),
-        ((14, 38, 48), (6, 11, 18), (16, 185, 129), (250, 204, 21), (56, 189, 248)),
-        ((38, 18, 42), (8, 8, 18), (244, 63, 94), (129, 140, 248), (250, 204, 21)),
-    ]
-    fonds_precalcules = [
-        construire_fond_studio_degrade(720, 1280, p[0], p[1], p[2]) for p in palettes
-    ]
+    fonts_pack = charger_polices_studio()
+    fond_studio = construire_fond_da(720, 1280, style_da)
 
     with tempfile.TemporaryDirectory() as tmpdir:
         clips_video = []
@@ -875,7 +991,6 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
 
             donnees_scenes.append({
                 "scene": sc,
-                "idx": idx,
                 "mots": narration.split(),
                 "duree": duree,
                 "audio": audio_clip
@@ -892,10 +1007,8 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
             sc_obj = d_sc["scene"]
             mots = d_sc["mots"]
             t_debut_global = temps_cumule
-            pal_sc = palettes[pos_idx % len(palettes)]
-            fond_sc = fonds_precalcules[pos_idx % len(fonds_precalcules)]
 
-            def creer_make_frame(sc_data, s_i, mots_list, dur, t_start, pal_item, fond_item):
+            def creer_make_frame(sc_data, s_i, mots_list, dur, t_start):
                 def make_frame(t):
                     ratio_t = min(1.0, max(0.0, t / dur))
                     t_absolu = t_start + t
@@ -905,8 +1018,9 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
                     chunk = mots_list[groupe_idx * 3 : (groupe_idx + 1) * 3]
                     mot_actif = idx_mot_global % 3
 
-                    return rendre_frame_animee(
-                        fond_precalcule=fond_item,
+                    return rendre_frame_da(
+                        fond_precalcule=fond_studio,
+                        style_da=style_da,
                         scene=sc_data,
                         index_scene=s_i,
                         total_scenes=total_sc,
@@ -915,14 +1029,13 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
                         mots_chunk=chunk,
                         index_mot_actif=mot_actif,
                         rubrique_nom=rubrique_nom,
-                        titre_bandeau=titre_bandeau,
-                        palette=pal_item,
+                        chapitre_haut=chapitre_haut,
                         fonts=fonts_pack
                     )
                 return make_frame
 
             clip_s = VideoClip(
-                creer_make_frame(sc_obj, pos_idx, mots, duree_s, t_debut_global, pal_sc, fond_sc),
+                creer_make_frame(sc_obj, pos_idx, mots, duree_s, t_debut_global),
                 duration=duree_s
             ).set_audio(d_sc["audio"])
             clips_video.append(clip_s)
@@ -940,7 +1053,7 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
         except Exception:
             pass
 
-        chemin_mp4 = os.path.join(tmpdir, "briefing_anime.mp4")
+        chemin_mp4 = os.path.join(tmpdir, "briefing_da.mp4")
         video_finale.write_videofile(
             chemin_mp4,
             fps=20,
@@ -1297,36 +1410,61 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
 
-        # --- OUTIL INTERACTIF 2 : STUDIO DESSINS ANIMÉS EXPLICATIFS ---
-        with st.expander("🎬 Studio Vidéo Dessins Animés (Motion Design 2D)"):
-            st.caption("8 scènes de dessins animés avec fond studio dégradé, bandeau titre éditorial, sous-titres karaoké grand format et musique.")
-            c_v1, c_v2 = st.columns([2, 1.3])
-            with c_v1:
+        # --- OUTIL INTERACTIF 2 : LABORATOIRE DE DIRECTION ARTISTIQUE VIDÉO ---
+        with st.expander("🎬 Laboratoire Vidéo — Tester nos Directions Artistiques"):
+            st.caption("Compare les 4 directions artistiques inspirées de tes références (en-tête Prisma, blocs 3D, personnages néon, tableau blanc) et choisis notre DA signature.")
+            c_da1, c_da2 = st.columns([2.2, 1.3])
+            with c_da1:
+                style_da_choisi = st.selectbox(
+                    "Direction Artistique à tester",
+                    options=list(STYLES_DA_VIDEO.keys()),
+                    format_func=lambda k: STYLES_DA_VIDEO[k],
+                    key=f"da_{cle_unique}"
+                )
+            with c_da2:
                 voix_choisie = st.selectbox(
-                    "Voix off française",
+                    "Voix off",
                     options=["fr-FR-HenriNeural", "fr-FR-DeniseNeural", "fr-FR-RemyMultilingualNeural"],
                     format_func=lambda v: {
-                        "fr-FR-HenriNeural": "Henri (Homme, dynamique)",
-                        "fr-FR-DeniseNeural": "Denise (Femme, journalistique)",
-                        "fr-FR-RemyMultilingualNeural": "Rémy (Homme, posé)"
+                        "fr-FR-HenriNeural": "Henri (Dynamique)",
+                        "fr-FR-DeniseNeural": "Denise (Journaliste)",
+                        "fr-FR-RemyMultilingualNeural": "Rémy (Posé)"
                     }[v],
                     key=f"voix_{cle_unique}"
                 )
-            with c_v2:
-                st.write("")
+
+            col_b_prev, col_b_vid = st.columns(2)
+            with col_b_prev:
+                tester_apercu = st.button(
+                    "Aperçu instantané (1s)",
+                    key=f"btn_prev_{cle_unique}",
+                    use_container_width=True
+                )
+            with col_b_vid:
                 lancer_video = st.button(
-                    "Générer la vidéo animée",
+                    "Générer la vidéo complète (.mp4)",
                     key=f"btn_vid_{cle_unique}",
                     type="primary",
                     use_container_width=True
                 )
 
+            if tester_apercu:
+                st.session_state[f"prev_img_{cle_unique}"] = generer_apercu_image_da(b, style_da_choisi)
+
+            if f"prev_img_{cle_unique}" in st.session_state:
+                col_img_p, col_txt_p = st.columns([1, 2])
+                with col_img_p:
+                    st.image(st.session_state[f"prev_img_{cle_unique}"], caption=STYLES_DA_VIDEO[style_da_choisi])
+                with col_txt_p:
+                    st.info("Voici le rendu visuel de cette DA (en-tête, palette, scène narrative et typographie). Clique sur **Générer la vidéo complète (.mp4)** pour lancer l'animation sur les 8 scènes de l'article.")
+
             if lancer_video:
-                with st.spinner("Création des dessins animés et montage MP4 en cours (~20s)..."):
+                with st.spinner(f"Rendu de la vidéo ({STYLES_DA_VIDEO[style_da_choisi]}) en cours (~20s)..."):
                     try:
                         resultat_vid = assembler_video_mp4_complete(
                             b,
-                            voix=voix_choisie
+                            voix=voix_choisie,
+                            style_da=style_da_choisi
                         )
                         st.session_state[f"vid_ready_{cle_unique}"] = resultat_vid
                     except Exception as err_vid:
@@ -1341,7 +1479,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     st.download_button(
                         label=f"Télécharger la vidéo (.mp4 • {vid_pack['duree']}s)",
                         data=vid_pack["mp4_bytes"],
-                        file_name=f"animation_{b.get('theme_id', 'actu')}_{date_affiche.split(' ')[0].replace('/', '-')}.mp4",
+                        file_name=f"briefing_{style_da_choisi}_{date_affiche.split(' ')[0].replace('/', '-')}.mp4",
                         mime="video/mp4",
                         key=f"dl_mp4_{cle_unique}",
                         use_container_width=True
@@ -1355,9 +1493,9 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                         key=f"desc_vid_{cle_unique}"
                     )
                     script_complet_txt = "\n\n".join(
-                        [f"[Scène {i+1} • {s.get('legende_dessin', '')}]\n{s.get('narration', '')}" for i, s in enumerate(sc_info.get("scenes", []))]
+                        [f"[Scène {i+1} • {s.get('statut_hud', '')} : {s.get('legende_scene', '')}]\n{s.get('narration', '')}" for i, s in enumerate(sc_info.get("scenes", []))]
                     )
-                    st.markdown("**Storyboard des 8 animations :**")
+                    st.markdown("**Storyboard des 8 scènes :**")
                     st.text(script_complet_txt)
 
         # --- SOURCES & EXPORT ---
