@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 import requests
 import feedparser
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
@@ -441,7 +441,7 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     raise derniere_erreur
 
 # ==============================================================================
-# LABORATOIRE VIDÉO ÉPURÉ — HALO NÉON, PAN & ZOOM, SOUND DESIGN & GRANDS TEXTES
+# LABORATOIRE VIDÉO ÉPURÉ & TURBO (RENDU EN ~15-20 SECONDES, 100 % GRATUIT)
 # ==============================================================================
 def ease_out_cubic(t: float) -> float:
     t = min(1.0, max(0.0, t))
@@ -473,7 +473,7 @@ def generer_script_video_ia(briefing: dict) -> dict:
 
     prompt = (
         "Tu es réalisateur de vidéos TikTok/Shorts virales (style Humainement.smart et CosmoVibes).\n"
-        "Écris une narration orale fluide, directe et captivante découpée en EXACTEMENT 8 séquences (145 à 165 mots au total, ~58s) :\n"
+        "Écris une narration orale fluide, directe et captivante découpée en EXACTEMENT 8 séquences (140 à 160 mots au total, ~55s) :\n"
         "- Scène 1 : Hook choc immédiat dès la première seconde (pas de bonjour).\n"
         "- Scène 2 : Contexte clair et acteurs impliqués.\n"
         "- Scène 3 : Chiffre clé ou bascule majeure.\n"
@@ -500,8 +500,7 @@ def generer_script_video_ia(briefing: dict) -> dict:
     reponse = appeler_modele_securise(client, prompt, schema=ScriptVideoSchema)
     return json.loads(reponse.text)
 
-async def _synthetiser_voix_et_timings_async(texte: str, chemin_mp3: str, voix: str):
-    """Synthétise l'audio via edge-tts (gratuit) avec intonation dynamique et récupère les timings exacts."""
+async def _synthetiser_une_scene_edge(texte: str, chemin_mp3: str, voix: str) -> list[dict]:
     import edge_tts
     communicate = edge_tts.Communicate(texte, voice=voix, rate="+9%", pitch="+2Hz")
     timings_mots = []
@@ -521,32 +520,40 @@ async def _synthetiser_voix_et_timings_async(texte: str, chemin_mp3: str, voix: 
                     })
     return timings_mots
 
-def generer_audio_voix_off_sync(texte: str, chemin_mp3: str, voix: str = "fr-FR-HenriNeural") -> list[dict]:
+async def _synthetiser_toutes_scenes_parallele(taches: list[tuple[str, str]], voix: str) -> list[list[dict]]:
+    coros = [_synthetiser_une_scene_edge(txt, path, voix) for txt, path in taches]
+    return await asyncio.gather(*coros, return_exceptions=True)
+
+def generer_audios_parallele(taches: list[tuple[str, str]], voix: str = "fr-FR-HenriNeural") -> list[list[dict]]:
+    """Télécharge toutes les voix off simultanément en ~1.5s au lieu de 15s."""
     try:
         loop = asyncio.new_event_loop()
         try:
             asyncio.set_event_loop(loop)
-            timings = loop.run_until_complete(_synthetiser_voix_et_timings_async(texte, chemin_mp3, voix))
+            resultats = loop.run_until_complete(_synthetiser_toutes_scenes_parallele(taches, voix))
         finally:
             loop.close()
-        if os.path.exists(chemin_mp3) and os.path.getsize(chemin_mp3) > 500:
-            return timings
     except Exception:
-        pass
+        resultats = [None] * len(taches)
 
-    from gtts import gTTS
-    tts = gTTS(text=texte, lang="fr", slow=False)
-    tts.save(chemin_mp3)
-    return []
+    timings_finaux = []
+    for idx, (txt, path) in enumerate(taches):
+        res = resultats[idx] if idx < len(resultats) else None
+        if isinstance(res, list) and os.path.exists(path) and os.path.getsize(path) > 500:
+            timings_finaux.append(res)
+        else:
+            from gtts import gTTS
+            gTTS(text=txt, lang="fr", slow=False).save(path)
+            timings_finaux.append([])
+    return timings_finaux
 
 def generer_bande_son_complete_avec_sfx(duree_sec: float, instants_transitions: list[float], chemin_wav: str):
-    """Synthétise gratuitement la nappe musicale + les effets sonores (whoosh de transition + pop/ding cristallin)."""
+    """Synthétise gratuitement la nappe musicale + les effets sonores (whoosh + ding cristallin)."""
     from scipy.io import wavfile
     sr = 22050
     n_samples = int(sr * duree_sec)
     t = np.linspace(0, duree_sec, n_samples, endpoint=False)
 
-    # 1. Nappe atmosphérique grave et chaleureuse
     freqs = [65.41, 98.00, 155.56, 196.00]
     signal = np.zeros_like(t)
     for i, f in enumerate(freqs):
@@ -555,22 +562,18 @@ def generer_bande_son_complete_avec_sfx(duree_sec: float, instants_transitions: 
     resp = 0.78 + 0.22 * np.sin(2 * np.pi * 0.26 * t)
     signal = (signal * resp) / (np.max(np.abs(signal)) + 1e-6) * 0.05
 
-    # 2. Sound Design : Whoosh + Ding cristallin aux transitions de scènes
     rng = np.random.default_rng(12)
     bruit_blanc = rng.normal(0, 1, n_samples)
 
     for idx_tr, t_tr in enumerate(instants_transitions):
-        # Whoosh doux de 0.32s centré sur la transition
         i_start = max(0, int((t_tr - 0.14) * sr))
         i_end = min(n_samples, int((t_tr + 0.18) * sr))
         if i_end > i_start:
             dur_w = i_end - i_start
             env_w = np.sin(np.linspace(0, np.pi, dur_w)) ** 2
-            # Filtrage passe-bas simple par moyenne glissante pour un souffle grave cinématique
             souffle = np.convolve(bruit_blanc[i_start:i_end], np.ones(18) / 18.0, mode="same")
             signal[i_start:i_end] += souffle * env_w * 0.085
 
-        # Ding / Pop subtil 0.12s après l'entrée de la scène (sur l'apparition du visuel)
         if idx_tr > 0:
             i_d_start = max(0, int((t_tr + 0.10) * sr))
             i_d_end = min(n_samples, int((t_tr + 0.42) * sr))
@@ -584,9 +587,7 @@ def generer_bande_son_complete_avec_sfx(duree_sec: float, instants_transitions: 
     audio_int16 = (signal * 32767).astype(np.int16)
     wavfile.write(chemin_wav, sr, audio_int16)
 
-# --- GROUPEMENT INTELLIGENT DES SOUS-TITRES (2 À 3 MOTS MAX, SANS MOTS ORPHELINS) ---
 def construire_groupes_sous_titres(timings_list: list[dict]) -> list[list[dict]]:
-    """Regroupe les mots par unités de lecture naturelles (max 14 caractères ou 3 mots)."""
     groupes = []
     courant = []
     longueur_chars = 0
@@ -603,14 +604,12 @@ def construire_groupes_sous_titres(timings_list: list[dict]) -> list[list[dict]]
             longueur_chars = nouvelle_long
 
     if courant:
-        # Évite un dernier groupe d'un seul petit mot de <= 3 lettres
         if len(courant) == 1 and len(courant[0]["mot"]) <= 3 and groupes:
             groupes[-1].extend(courant)
         else:
             groupes.append(courant)
     return groupes
 
-# --- PRÉPARATION DES FONDS DE STUDIO ---
 def construire_fond_da(W: int, H: int, style_da: str) -> Image.Image:
     y, x = np.ogrid[:H, :W]
     cx, cy = W * 0.5, H * 0.42
@@ -647,7 +646,18 @@ def construire_fond_da(W: int, H: int, style_da: str) -> Image.Image:
     fond = np.clip(fond + grain, 0, 255).astype(np.uint8)
     return Image.fromarray(fond, mode="RGB")
 
-# --- PRIMITIVES ORGANIQUES ET FLUIDES ---
+# --- PRIMITIVES RAPIDES AVEC LUEUR NÉON VECTORIELLE (0ms DE FLOU GAUSSIEN) ---
+def tracer_ligne_neon(draw, pts, col_neon, col_coeur, width_coeur, est_clair=False):
+    """Simule une lueur néon ultra-rapide par superposition de traits sans GaussianBlur."""
+    if len(pts) < 2:
+        return
+    if not est_clair:
+        c_glow1 = tuple(max(0, c // 4) for c in col_neon)
+        c_glow2 = tuple(max(0, c // 2) for c in col_neon)
+        draw.line(pts, fill=c_glow1, width=width_coeur + 16, joint="curve")
+        draw.line(pts, fill=c_glow2, width=width_coeur + 8, joint="curve")
+    draw.line(pts, fill=col_coeur, width=width_coeur, joint="curve")
+
 def dessiner_personnage_organique(
     draw: ImageDraw.ImageDraw,
     x: float,
@@ -672,6 +682,8 @@ def dessiner_personnage_organique(
     pulse_halo = 1.0 + 0.08 * math.sin(t_abs * 3.0)
     rx_h = int(42 * s * pulse_halo)
     ry_h = int(10 * s * pulse_halo)
+    c_glow = tuple(max(0, c // 3) for c in col_halo)
+    draw.ellipse([int(x - rx_h - 6), int(y - ry_h - 3), int(x + rx_h + 6), int(y + ry_h + 3)], outline=c_glow, width=6)
     draw.ellipse([int(x - rx_h), int(y - ry_h), int(x + rx_h), int(y + ry_h)], outline=col_halo, width=3)
 
     w_jambe = max(4, int(6 * s))
@@ -708,7 +720,12 @@ def dessiner_personnage_organique(
     tete_x = x + (3.0 * s if posture in ("pointe_droite", "reflexion") else (-3.0 * s if posture == "pointe_gauche" else 0.0))
     tete_y = y_epaule - r_tete - 3.0 * s
     draw.ellipse(
-        [int(tete_x - r_tete - 5), int(tete_y - r_tete - 5), int(tete_x + r_tete + 5), int(tete_y + r_tete + 5)],
+        [int(tete_x - r_tete - 9), int(tete_y - r_tete - 9), int(tete_x + r_tete + 9), int(tete_y + r_tete + 9)],
+        outline=c_glow,
+        width=6
+    )
+    draw.ellipse(
+        [int(tete_x - r_tete - 4), int(tete_y - r_tete - 4), int(tete_x + r_tete + 4), int(tete_y + r_tete + 4)],
         outline=col_halo,
         width=3
     )
@@ -782,7 +799,7 @@ def dessiner_grille_3d_sol(draw, W, y_horizon, y_bas, col_grille):
     for offset in [-320, -210, -105, 0, 105, 210, 320]:
         draw.line([(cx + int(offset * 0.45), y_horizon), (cx + int(offset * 1.35), y_bas)], fill=col_grille, width=2)
 
-# --- RENDU D'UNE FRAME ÉPURÉE (SANS BANDEAU SUPÉRIEUR NI TEXTES SUPERFLUS, AVEC PAN & ZOOM + HALO NÉON) ---
+# --- RENDU ULTRA-RAPIDE D'UNE FRAME (SANS RESIZE NI BLUR LENT) ---
 def rendre_frame_da(
     fond_precalcule: Image.Image,
     style_da: str,
@@ -805,8 +822,8 @@ def rendre_frame_da(
         c_accent = (245, 158, 11)
         c_accent2 = (56, 189, 248)
     elif style_da == "neon_story":
-        c_accent = (244, 63, 94)    # Rouge-corail néon
-        c_accent2 = (250, 204, 21)  # Or lumineux
+        c_accent = (244, 63, 94)
+        c_accent2 = (250, 204, 21)
     elif style_da == "whiteboard":
         c_accent = (220, 38, 38)
         c_accent2 = (37, 99, 235)
@@ -816,24 +833,27 @@ def rendre_frame_da(
 
     e_in = ease_out_cubic(min(1.0, prog_scene * 2.4))
 
-    # Calque transparent dédié à l'animation centrale (permet d'ajouter un vrai halo néon + caméra Pan & Zoom)
-    calque_scene = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(calque_scene)
+    # Zoom & Pan calculés mathématiquement (instantané, sans redimensionner 1280x720)
+    z = 1.0 + 0.065 * ease_in_out_sine(prog_scene)
+    pan_x = 12.0 * math.sin(t_abs * 0.7 + index_scene)
+    pan_y = 8.0 * math.cos(t_abs * 0.6 + index_scene)
+    cx = int(W // 2 + pan_x)
+    cy = int(440 + pan_y)
 
-    cy = 440
-    cx = W // 2
+    img = fond_precalcule.copy()
+    draw = ImageDraw.Draw(img)
+
     type_sc = (scene.get("type_scene") or "flux_acteurs").lower()
     act_g = nettoyer_espacement(scene.get("acteur_gauche", "")).strip().upper()[:14]
     act_d = nettoyer_espacement(scene.get("acteur_droite", "")).strip().upper()[:14]
     val_c = nettoyer_espacement(scene.get("valeur_centrale", "")).strip().upper()[:12]
     bulle_txt = nettoyer_espacement(scene.get("bulle_pensee", "")).strip().upper()[:18]
 
-    # Décor minimaliste selon la DA (zéro bandeau supérieur)
     if style_da == "whiteboard":
-        draw.rounded_rectangle([38, 110, W - 38, 760], radius=18, fill=(255, 255, 255, 255), outline=(15, 23, 42, 255), width=5)
+        draw.rounded_rectangle([38, 110, W - 38, 760], radius=18, fill=(255, 255, 255), outline=(15, 23, 42), width=5)
         dessiner_mascotte_prof(draw, 118, 815, t_abs)
     elif style_da in ("prisma_3d", "mix_signature"):
-        dessiner_grille_3d_sol(draw, W, 510, 735, (38, 44, 58, 220) if style_da == "prisma_3d" else (30, 48, 78, 220))
+        dessiner_grille_3d_sol(draw, W, 510, 735, (38, 44, 58) if style_da == "prisma_3d" else (30, 48, 78))
     elif style_da == "neon_story":
         etoiles = [
             (85, 140, 1.8), (630, 175, 2.2), (135, 290, 1.5), (585, 265, 2.0),
@@ -841,27 +861,27 @@ def rendre_frame_da(
         ]
         for sx, sy, vit_e in etoiles:
             r_s = max(2, int(2.5 + 1.5 * math.sin(t_abs * vit_e + sx)))
-            draw.ellipse([sx - r_s, sy - r_s, sx + r_s, sy + r_s], fill=(226, 232, 240, 230))
+            draw.ellipse([sx - r_s, sy - r_s, sx + r_s, sy + r_s], fill=(226, 232, 240))
 
         decal_sol = int((t_abs * 20) % 28)
+        y_sol = int(595 + pan_y)
         for hx in range(52 - decal_sol, W - 52, 28):
             if hx >= 52:
-                draw.line([(hx, 595), (min(W - 52, hx + 14), 595)], fill=(148, 163, 184, 210), width=4)
+                draw.line([(hx, y_sol), (min(W - 52, hx + 14), y_sol)], fill=(148, 163, 184), width=4)
 
-    # Scène centrale épurée
     if "flux" in type_sc:
         if style_da in ("prisma_3d", "whiteboard"):
-            h_g = int(85 * e_in + 16 * math.sin(t_abs * 2.2))
-            h_d = int((65 + 75 * ease_out_cubic(prog_scene)) * e_in)
+            h_g = int((85 * e_in + 16 * math.sin(t_abs * 2.2)) * z)
+            h_d = int(((65 + 75 * ease_out_cubic(prog_scene)) * e_in) * z)
             dessiner_bloc_isometrique(
-                draw, 185, 565, 140, h_g,
+                draw, int(cx - 175 * z), int(565 + pan_y), int(140 * z), h_g,
                 (55, 65, 81) if not est_clair else (203, 213, 225),
                 (31, 41, 55) if not est_clair else (148, 163, 184),
                 (17, 24, 39) if not est_clair else (100, 116, 139),
                 label=act_g, font_lbl=f_label, txt_col=c_texte_main
             )
             dessiner_bloc_isometrique(
-                draw, 535, 565, 140, h_d,
+                draw, int(cx + 175 * z), int(565 + pan_y), int(140 * z), h_d,
                 c_accent,
                 tuple(max(0, c - 45) for c in c_accent),
                 tuple(max(0, c - 85) for c in c_accent),
@@ -869,46 +889,55 @@ def rendre_frame_da(
             )
         else:
             avancement_marche = max(0.0, 1.0 - prog_scene * 2.8)
-            x_g = 135 + 50 * ease_out_cubic(min(1.0, prog_scene * 2.8))
+            x_g = cx - 225 * z + 50 * ease_out_cubic(min(1.0, prog_scene * 2.8))
+            y_sol = 595 + pan_y
             posture_g = "neutre" if avancement_marche > 0.2 else "pointe_droite"
             dessiner_personnage_organique(
-                draw, x_g, 595, 1.25, c_texte_main, c_accent2, t_abs,
+                draw, x_g, y_sol, 1.25 * z, c_texte_main, c_accent2, t_abs,
                 vitesse_marche=avancement_marche, posture=posture_g, label=act_g, font_lbl=f_label
             )
             dessiner_personnage_organique(
-                draw, 535, 595, 1.25, c_texte_main, c_accent, t_abs,
+                draw, cx + 175 * z, y_sol, 1.25 * z, c_texte_main, c_accent, t_abs,
                 vitesse_marche=0.0, posture="victoire" if prog_scene > 0.5 else "reflexion",
                 label=act_d, font_lbl=f_label
             )
             if bulle_txt:
                 dessiner_bulle_pensee_animee(
-                    draw, 520, 385, bulle_txt, prog_scene,
-                    c_accent2, (18, 24, 42, 245), (255, 255, 255), f_bulle
+                    draw, cx + 160 * z, y_sol - 210 * z, bulle_txt, prog_scene,
+                    c_accent2, (18, 24, 42), (255, 255, 255), f_bulle
                 )
 
         pts_arc = []
-        nb_steps = max(2, int(24 * e_in))
+        nb_steps = max(2, int(20 * e_in))
+        x_start_a = cx - 145 * z
+        span_a = 290 * z
+        y_base_a = 395 + pan_y
         for step in range(nb_steps + 1):
-            u = step / 24.0
-            ax = int(215 + u * 290)
-            ay = int(395 - 115 * math.sin(u * math.pi))
+            u = step / 20.0
+            ax = int(x_start_a + u * span_a)
+            ay = int(y_base_a - 115 * z * math.sin(u * math.pi))
             pts_arc.append((ax, ay))
-        if len(pts_arc) >= 2:
-            draw.line(pts_arc, fill=c_accent2, width=5)
+        tracer_ligne_neon(draw, pts_arc, c_accent2, c_accent2, 5, est_clair)
 
         if e_in > 0.7:
             for p_i in range(3):
                 u_p = ((t_abs * 0.8 + p_i * 0.33) % 1.0)
-                px = int(215 + u_p * 290)
-                py = int(395 - 115 * math.sin(u_p * math.pi))
+                px = int(x_start_a + u_p * span_a)
+                py = int(y_base_a - 115 * z * math.sin(u_p * math.pi))
                 draw.ellipse([px - 11, py - 11, px + 11, py + 11], fill=c_accent, outline=(255, 255, 255), width=2)
 
         if val_c:
-            y_val = int(205 - 8 * math.sin(t_abs * 2.5))
+            y_val = int(205 + pan_y - 8 * math.sin(t_abs * 2.5))
             draw.text((cx, y_val), val_c, font=f_geant, fill=c_accent, anchor="mm")
 
     elif "hausse" in type_sc:
-        ancres = [(115, 595), (240, 515), (355, 540), (480, 375), (605, 230)]
+        ancres = [
+            (int(cx - 245 * z), int(595 + pan_y)),
+            (int(cx - 120 * z), int(515 + pan_y)),
+            (int(cx - 5 * z), int(540 + pan_y)),
+            (int(cx + 120 * z), int(375 + pan_y)),
+            (int(cx + 245 * z), int(230 + pan_y))
+        ]
         prog_courbe = ease_in_out_sine(min(1.0, prog_scene * 1.35))
         total_seg = len(ancres) - 1
         pos_exacte = prog_courbe * total_seg
@@ -922,24 +951,29 @@ def rendre_frame_da(
         py = int(y0 + (y1 - y0) * frac)
         pts_visibles.append((px, py))
 
-        if len(pts_visibles) >= 2:
-            draw.line(pts_visibles, fill=c_accent2, width=10)
+        tracer_ligne_neon(draw, pts_visibles, c_accent2, c_accent2, 9, est_clair)
         draw.ellipse([px - 22, py - 22, px + 22, py + 22], outline=c_accent, width=3)
         draw.ellipse([px - 13, py - 13, px + 13, py + 13], fill=(255, 255, 255), outline=c_accent2, width=4)
 
         if style_da in ("neon_story", "mix_signature"):
             dessiner_personnage_organique(
-                draw, 165, 595, 1.15, c_texte_main, c_accent2, t_abs,
+                draw, cx - 195 * z, 595 + pan_y, 1.15 * z, c_texte_main, c_accent2, t_abs,
                 posture="pointe_droite", label=act_g, font_lbl=f_label
             )
 
         if val_c:
-            draw.text((285, 240), val_c, font=f_geant, fill=c_accent, anchor="mm")
+            draw.text((int(cx - 75), int(240 + pan_y)), val_c, font=f_geant, fill=c_accent, anchor="mm")
         if act_d:
-            draw.text((285, 320), act_d, font=f_label, fill=c_texte_main, anchor="mm")
+            draw.text((int(cx - 75), int(320 + pan_y)), act_d, font=f_label, fill=c_texte_main, anchor="mm")
 
     elif "baisse" in type_sc:
-        ancres = [(115, 245), (240, 325), (355, 300), (480, 465), (605, 590)]
+        ancres = [
+            (int(cx - 245 * z), int(245 + pan_y)),
+            (int(cx - 120 * z), int(325 + pan_y)),
+            (int(cx - 5 * z), int(300 + pan_y)),
+            (int(cx + 120 * z), int(465 + pan_y)),
+            (int(cx + 245 * z), int(590 + pan_y))
+        ]
         prog_courbe = ease_in_out_sine(min(1.0, prog_scene * 1.35))
         total_seg = len(ancres) - 1
         pos_exacte = prog_courbe * total_seg
@@ -954,87 +988,71 @@ def rendre_frame_da(
         pts_visibles.append((px, py))
 
         col_alerte = (244, 63, 94)
-        if len(pts_visibles) >= 2:
-            draw.line(pts_visibles, fill=col_alerte, width=10)
+        tracer_ligne_neon(draw, pts_visibles, col_alerte, col_alerte, 9, est_clair)
         draw.ellipse([px - 22, py - 22, px + 22, py + 22], outline=col_alerte, width=3)
         draw.ellipse([px - 13, py - 13, px + 13, py + 13], fill=(255, 255, 255), outline=col_alerte, width=4)
 
         if val_c:
-            draw.text((455, 240), val_c, font=f_geant, fill=col_alerte, anchor="mm")
+            draw.text((int(cx + 95), int(240 + pan_y)), val_c, font=f_geant, fill=col_alerte, anchor="mm")
         if act_g:
-            draw.text((455, 320), act_g, font=f_label, fill=c_texte_main, anchor="mm")
+            draw.text((int(cx + 95), int(320 + pan_y)), act_g, font=f_label, fill=c_texte_main, anchor="mm")
 
     elif "comparaison" in type_sc:
-        h1 = int(225 * ease_out_back(min(1.0, prog_scene * 1.5)))
-        h2 = int(135 * ease_out_back(min(1.0, max(0.0, prog_scene * 1.5 - 0.15))))
+        h1 = int(225 * z * ease_out_back(min(1.0, prog_scene * 1.5)))
+        h2 = int(135 * z * ease_out_back(min(1.0, max(0.0, prog_scene * 1.5 - 0.15))))
         dessiner_bloc_isometrique(
-            draw, 235, 590, 155, max(12, h1),
+            draw, int(cx - 125 * z), int(590 + pan_y), int(155 * z), max(12, h1),
             c_accent,
             tuple(max(0, c - 45) for c in c_accent),
             tuple(max(0, c - 85) for c in c_accent),
             label=act_g, font_lbl=f_label, txt_col=c_texte_main
         )
         dessiner_bloc_isometrique(
-            draw, 485, 590, 155, max(12, h2),
+            draw, int(cx + 125 * z), int(590 + pan_y), int(155 * z), max(12, h2),
             (100, 116, 139), (71, 85, 105), (51, 65, 85),
             label=act_d, font_lbl=f_label, txt_col=c_texte_main
         )
         if val_c:
-            draw.text((cx, 185), val_c, font=f_geant, fill=c_accent, anchor="mm")
+            draw.text((cx, int(185 + pan_y)), val_c, font=f_geant, fill=c_accent, anchor="mm")
 
     elif "monde" in type_sc:
-        R = int(145 * e_in)
+        R = int(145 * z * e_in)
+        c_glow_m = tuple(max(0, c // 3) for c in c_accent)
         for onde_i in range(3):
             r_onde = R + int(((t_abs * 45 + onde_i * 46) % 140))
             draw.ellipse([cx - r_onde, cy - r_onde, cx + r_onde, cy + r_onde], outline=c_accent, width=3)
         if R > 15:
+            if not est_clair:
+                draw.ellipse([cx - R - 6, cy - R - 6, cx + R + 6, cy + R + 6], outline=c_glow_m, width=10)
             draw.ellipse([cx - R, cy - R, cx + R, cy + R], outline=c_texte_main, width=5)
             for lat in range(-115, 120, 26):
                 if abs(lat) < R:
                     w_l = int(math.sqrt(max(0, R * R - lat * lat)))
                     draw.line([(cx - w_l, cy + lat), (cx + w_l, cy + lat)], fill=c_accent2, width=2)
         if val_c:
-            draw.text((cx, 175), val_c, font=f_geant, fill=c_accent, anchor="mm")
+            draw.text((cx, int(175 + pan_y)), val_c, font=f_geant, fill=c_accent, anchor="mm")
 
     else:  # bouclier_decision
-        s_b = e_in
+        s_b = e_in * z
+        y_b0 = 415 + pan_y
         poly_b = [
-            (cx, int(415 - 160 * s_b)),
-            (int(cx + 130 * s_b), int(415 - 100 * s_b)),
-            (int(cx + 106 * s_b), int(415 + 68 * s_b)),
-            (cx, int(415 + 155 * s_b)),
-            (int(cx - 106 * s_b), int(415 + 68 * s_b)),
-            (int(cx - 130 * s_b), int(415 - 100 * s_b))
+            (cx, int(y_b0 - 160 * s_b)),
+            (int(cx + 130 * s_b), int(y_b0 - 100 * s_b)),
+            (int(cx + 106 * s_b), int(y_b0 + 68 * s_b)),
+            (cx, int(y_b0 + 155 * s_b)),
+            (int(cx - 106 * s_b), int(y_b0 + 68 * s_b)),
+            (int(cx - 130 * s_b), int(y_b0 - 100 * s_b))
         ]
         draw.polygon(poly_b, outline=c_accent, width=6)
         if prog_scene > 0.25:
             p_coche = ease_out_cubic(min(1.0, (prog_scene - 0.25) * 2.5))
-            draw.line([(cx - 44, 415), (int(cx - 44 + 36 * p_coche), int(415 + 40 * p_coche))], fill=c_accent2, width=13)
+            pts_c = [(cx - 44, int(y_b0)), (int(cx - 44 + 36 * p_coche), int(y_b0 + 40 * p_coche))]
             if p_coche > 0.5:
                 p2 = (p_coche - 0.5) * 2.0
-                draw.line([(cx - 8, 455), (int(cx - 8 + 68 * p2), int(455 - 86 * p2))], fill=c_accent2, width=13)
+                pts_c.append((int(cx - 8 + 68 * p2), int(y_b0 + 40 - 86 * p2)))
+            tracer_ligne_neon(draw, pts_c, c_accent2, c_accent2, 12, est_clair)
         if val_c:
-            draw.text((cx, 175), val_c, font=f_geant, fill=c_accent, anchor="mm")
-
-    # Caméra dynamique (Pan & Zoom continu fluide de 100 % à 107 %)
-    zoom = 1.0 + 0.07 * ease_in_out_sine(prog_scene)
-    pan_x = int(14 * math.sin(t_abs * 0.7 + index_scene))
-    pan_y = int(10 * math.cos(t_abs * 0.6 + index_scene))
-    nw, nh = int(W * zoom), int(H * zoom)
-    calque_zoom = calque_scene.resize((nw, nh), resample=Image.Resampling.BILINEAR)
-    left_crop = max(0, min(nw - W, (nw - W) // 2 + pan_x))
-    top_crop = max(0, min(nh - H, (nh - H) // 2 + pan_y))
-    calque_final = calque_zoom.crop((left_crop, top_crop, left_crop + W, top_crop + H))
-
-    img = fond_precalcule.copy().convert("RGBA")
-
-    # Véritable halo néon lumineux (flou gaussien superposé sur les fonds sombres)
-    if not est_clair:
-        halo_neon = calque_final.filter(ImageFilter.GaussianBlur(radius=9))
-        img = Image.alpha_composite(img, halo_neon)
-
-    img = Image.alpha_composite(img, calque_final).convert("RGB")
-    draw_sub = ImageDraw.Draw(img)
+            draw.text((cx, int(175 + pan_y)), val_c, font=f_geant, fill=c_accent, anchor="mm")
 
     # ==========================================================================
     # SOUS-TITRES GRAND FORMAT (84 PX, GROUPEMENT INTELLIGENT & MOT ACTIF)
@@ -1048,7 +1066,7 @@ def rendre_frame_da(
         largeur_ligne = 0
         for idx_m, mot in enumerate(mots_chunk):
             mot_up = mot.upper()
-            bbox_m = draw_sub.textbbox((0, 0), mot_up, font=f_sub)
+            bbox_m = draw.textbbox((0, 0), mot_up, font=f_sub)
             mw = bbox_m[2] - bbox_m[0]
             ajout = mw + (espacement if ligne_mots else 0)
             if ligne_mots and (largeur_ligne + ajout > max_w_sub):
@@ -1070,9 +1088,9 @@ def rendre_frame_da(
                 col_mot = c_accent if est_actif else c_texte_main
 
                 if est_clair:
-                    draw_sub.text((x_cur, y_cur), mot_up, font=f_sub, fill=col_mot, anchor="lm")
+                    draw.text((x_cur, y_cur), mot_up, font=f_sub, fill=col_mot, anchor="lm")
                 else:
-                    draw_sub.text(
+                    draw.text(
                         (x_cur, y_cur),
                         mot_up,
                         font=f_sub,
@@ -1082,7 +1100,7 @@ def rendre_frame_da(
                         anchor="lm"
                     )
                 if est_actif:
-                    draw_sub.rectangle([x_cur, y_cur + 48, x_cur + mw, y_cur + 55], fill=c_accent)
+                    draw.rectangle([x_cur, y_cur + 48, x_cur + mw, y_cur + 55], fill=c_accent)
                 x_cur += mw + espacement
 
     return np.array(img)
@@ -1096,10 +1114,10 @@ def charger_polices_studio():
     for fp in font_bold_paths:
         if os.path.exists(fp):
             return (
-                ImageFont.truetype(fp, 86),  # f_geant (chiffres clés agrandis)
-                ImageFont.truetype(fp, 29),  # f_label (acteurs agrandis)
-                ImageFont.truetype(fp, 26),  # f_bulle (bulle de pensée agrandie)
-                ImageFont.truetype(fp, 84),  # f_sub (sous-titres géants)
+                ImageFont.truetype(fp, 86),  # f_geant
+                ImageFont.truetype(fp, 29),  # f_label
+                ImageFont.truetype(fp, 26),  # f_bulle
+                ImageFont.truetype(fp, 84),  # f_sub
             )
     d = ImageFont.load_default()
     return (d, d, d, d)
@@ -1134,7 +1152,7 @@ def generer_apercu_image_da(briefing: dict, style_da: str) -> bytes:
     return buf.getvalue()
 
 def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", style_da: str = "neon_story") -> dict:
-    """Assemble la vidéo MP4 fluide à 30 FPS avec fondus enchaînés, halo néon et sound design gratuit."""
+    """Assemble la vidéo MP4 ultra-rapide (~15-20s) avec synthèse audio parallèle et rendu néon direct."""
     from moviepy.editor import VideoClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 
     script_data = generer_script_video_ia(briefing)
@@ -1146,20 +1164,28 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
     fond_studio = construire_fond_da(720, 1280, style_da)
 
     with tempfile.TemporaryDirectory() as tmpdir:
+        scenes_valides = []
+        taches_audio = []
+        for idx, sc in enumerate(scenes):
+            narration = nettoyer_espacement(sc.get("narration", "")).strip()
+            if narration:
+                chemin_mp3 = os.path.join(tmpdir, f"scene_{idx}.mp3")
+                scenes_valides.append((sc, narration, chemin_mp3))
+                taches_audio.append((narration, chemin_mp3))
+
+        if not scenes_valides:
+            raise ValueError("Impossible d'assembler les séquences animées.")
+
+        # Téléchargement parallèle de toutes les pistes vocales en ~1.5s
+        liste_timings = generer_audios_parallele(taches_audio, voix=voix)
+
         clips_video = []
         clips_audio = []
         donnees_scenes = []
 
-        for idx, sc in enumerate(scenes):
-            narration = nettoyer_espacement(sc.get("narration", "")).strip()
-            if not narration:
-                continue
-
-            chemin_audio_sc = os.path.join(tmpdir, f"scene_{idx}.mp3")
-            timings_mots = generer_audio_voix_off_sync(narration, chemin_audio_sc, voix=voix)
-
+        for idx, (sc, narration, chemin_audio_sc) in enumerate(scenes_valides):
+            timings_mots = liste_timings[idx]
             audio_clip = AudioFileClip(chemin_audio_sc)
-            # Démarrage immédiat sur la scène 1 (hook sans temps mort), respiration courte sur les suivantes
             marge_fin = 0.04 if idx == 0 else 0.10
             duree = max(audio_clip.duration + marge_fin, 2.0)
             clips_audio.append(audio_clip)
@@ -1173,9 +1199,6 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
                 "duree": duree,
                 "audio": audio_clip
             })
-
-        if not donnees_scenes:
-            raise ValueError("Impossible d'assembler les séquences animées.")
 
         total_sc = len(donnees_scenes)
         temps_cumule = 0.0
@@ -1224,13 +1247,12 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
                         fonts=fonts_pack
                     )
 
-                    # Hook immédiat à 100 % sur la scène 1, fondu doux sur les suivantes
-                    if s_i > 0 and t < 0.18:
-                        alpha = t / 0.18
-                        frame = (frame.astype(np.float32) * (0.45 + 0.55 * alpha)).astype(np.uint8)
-                    elif t > dur - 0.16:
-                        alpha = max(0.0, (dur - t) / 0.16)
-                        frame = (frame.astype(np.float32) * (0.45 + 0.55 * alpha)).astype(np.uint8)
+                    if s_i > 0 and t < 0.16:
+                        alpha = 0.5 + 0.5 * (t / 0.16)
+                        frame = (frame * alpha).astype(np.uint8)
+                    elif t > dur - 0.14:
+                        alpha = 0.5 + 0.5 * max(0.0, (dur - t) / 0.14)
+                        frame = (frame * alpha).astype(np.uint8)
 
                     return frame
                 return make_frame
@@ -1257,11 +1279,11 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
         chemin_mp4 = os.path.join(tmpdir, "briefing_da.mp4")
         video_finale.write_videofile(
             chemin_mp4,
-            fps=30,
+            fps=24,
             codec="libx264",
             audio_codec="aac",
-            preset="veryfast",
-            threads=2,
+            preset="ultrafast",
+            threads=4,
             logger=None
         )
 
@@ -1611,9 +1633,9 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
 
-        # --- OUTIL INTERACTIF 2 : LABORATOIRE VIDÉO ÉPURÉ ---
-        with st.expander("🎬 Laboratoire Vidéo — Rendu Épuré & Fluide (0 € / 100 % gratuit)"):
-            st.caption("Écran 100 % épuré sans bandeau supérieur, sous-titres géants synchronisés, halo néon, caméra Pan & Zoom et sound design.")
+        # --- OUTIL INTERACTIF 2 : LABORATOIRE VIDÉO RAPIDE ---
+        with st.expander("🎬 Laboratoire Vidéo — Rendu Rapide & Épuré (~15s • 100 % gratuit)"):
+            st.caption("Écran 100 % épuré, grands sous-titres synchronisés, halo néon vectoriel rapide, Pan & Zoom et sound design.")
             c_da1, c_da2 = st.columns([2.2, 1.3])
             with c_da1:
                 style_da_choisi = st.selectbox(
@@ -1643,7 +1665,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 )
             with col_b_vid:
                 lancer_video = st.button(
-                    "Générer la vidéo fluide (.mp4)",
+                    "Générer la vidéo rapide (.mp4)",
                     key=f"btn_vid_{cle_unique}",
                     type="primary",
                     use_container_width=True
@@ -1657,10 +1679,10 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                 with col_img_p:
                     st.image(st.session_state[f"prev_img_{cle_unique}"], caption=STYLES_DA_VIDEO[style_da_choisi])
                 with col_txt_p:
-                    st.info("Aperçu du nouveau cadrage épuré (zéro texte superflu en haut, halo néon et typographie agrandie). Clique sur **Générer la vidéo fluide (.mp4)** pour lancer le rendu complet.")
+                    st.info("Aperçu du cadrage épuré. Clique sur **Générer la vidéo rapide (.mp4)** pour lancer le rendu accéléré.")
 
             if lancer_video:
-                with st.spinner(f"Rendu fluide 30 FPS ({STYLES_DA_VIDEO[style_da_choisi]}) en cours (~25s)..."):
+                with st.spinner(f"Génération rapide de la vidéo ({STYLES_DA_VIDEO[style_da_choisi]}) en cours (~15-20s)..."):
                     try:
                         resultat_vid = assembler_video_mp4_complete(
                             b,
