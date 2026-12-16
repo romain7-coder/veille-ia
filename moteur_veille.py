@@ -79,6 +79,7 @@ THEMES_CONFIG = [
     }
 ]
 
+
 class BriefingSchema(BaseModel):
     titre_du_jour: str
     humeur_marche: str
@@ -86,11 +87,13 @@ class BriefingSchema(BaseModel):
     analyse_approfondie: str
     a_surveiller: str
 
+
 def normaliser_texte(texte: str) -> str:
     if not texte:
         return ""
     nfkd = unicodedata.normalize("NFKD", str(texte).lower())
     return "".join([c for c in nfkd if not unicodedata.combining(c)])
+
 
 def est_titre_valide(titre: str) -> bool:
     """Filtre les dépêches trop courtes, vides ou purement promotionnelles."""
@@ -100,6 +103,7 @@ def est_titre_valide(titre: str) -> bool:
     mots_bannis = ["horoscope", "météo du jour", "programme tv", "people", "faits divers"]
     t_norm = normaliser_texte(titre_base)
     return not any(m in t_norm for m in mots_bannis)
+
 
 def recuperer_articles_propres(requete: str, requete_secours: str = "", max_articles: int = 12) -> list[dict]:
     """Récupère les articles Google News, déduplique par titre normalisé et filtre le bruit."""
@@ -142,7 +146,9 @@ def recuperer_articles_propres(requete: str, requete_secours: str = "", max_arti
 
     return articles_retenus
 
+
 def lister_modeles_flash_actifs(client) -> list[str]:
+    """Détecte automatiquement les modèles Gemini Flash actifs compatibles avec generateContent."""
     modeles_valides = []
     try:
         for m in client.models.list():
@@ -159,7 +165,8 @@ def lister_modeles_flash_actifs(client) -> list[str]:
     except Exception:
         pass
     modeles_valides.sort(reverse=True)
-    return list(dict.fromkeys(modeles_valides + ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]))
+    return list(dict.fromkeys(modeles_valides + ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]))
+
 
 def generer_dossier_rubrique(client, modeles: list[str], theme: dict, date_paris: str) -> dict:
     articles = recuperer_articles_propres(
@@ -221,6 +228,7 @@ def generer_dossier_rubrique(client, modeles: list[str], theme: dict, date_paris
 
     raise RuntimeError(f"Échec génération pour {theme['theme_nom']} : {derniere_erreur}")
 
+
 def executer_veille_matinale():
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
@@ -263,6 +271,7 @@ def executer_veille_matinale():
         json.dump(nouvel_historique, f, ensure_ascii=False, indent=2)
 
     print(f"Terminé : {len(briefings_du_jour)} rubriques enregistrées dans briefings.json et historique.json.")
+
 
 if __name__ == "__main__":
     executer_veille_matinale()
