@@ -1,3 +1,4 @@
+﻿from video_engine import produire_video_express_hd
 import streamlit as st
 import json
 import os
@@ -1631,11 +1632,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if lancer_video:
                 with st.spinner("Génération rapide de la vidéo (~8 secondes)..."):
                     try:
-                        resultat_vid = assembler_video_mp4_complete(
-                            b,
-                            voix=voix_choisie,
-                            style_da=style_da_choisi
-                        )
+                        resultat_vid = produire_video_express_hd(b, cle_theme=identifier_cle_theme(b), voix=voix_choisie)
                         st.session_state[f"vid_ready_{cle_unique}"] = resultat_vid
                     except Exception as err_vid:
                         afficher_erreur_explicite("Production vidéo animée", err_vid, dans_expander=True)
