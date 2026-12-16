@@ -2,12 +2,12 @@ import streamlit as st
 import json
 import os
 import re
+import math
 import time
 import socket
 import base64
 import asyncio
 import tempfile
-import textwrap
 import unicodedata
 import urllib.parse
 from io import BytesIO
@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 import requests
 import feedparser
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
@@ -232,8 +232,8 @@ class BriefingProSchema(BaseModel):
 class SceneVideoSchema(BaseModel):
     narration: str
     chiffre_ou_choc: str
-    recherche_photo_en: str
-    prompt_image_hd: str
+    type_animation: str
+    legende_dessin: str
 
 class ScriptVideoSchema(BaseModel):
     titre_couverture: str
@@ -432,10 +432,10 @@ def appeler_modele_securise(client, prompt: str, schema=BriefingSchema):
     raise derniere_erreur
 
 # ==============================================================================
-# STUDIO VIDÉO VIRAL PRO (RYTHME RAPIDE 8 SCÈNES + PHOTOS HD + KARAOKÉ + MUSIQUE)
+# STUDIO DESSINS ANIMÉS EXPLICATIFS (MOTION DESIGN 2D SYNCHRONISÉ SUR LE TEXTE)
 # ==============================================================================
 def generer_script_video_ia(briefing: dict) -> dict:
-    """Découpe l'actualité en 8 plans dynamiques façon HugoDécrypte / Média viral."""
+    """Découpe l'actualité en 8 scènes animées illustrant chaque idée du texte."""
     client = obtenir_client_gemini()
     resume = briefing.get("humeur_marche") or briefing.get("synthese_executive", "")
     faits = briefing.get("points_cles") or briefing.get("signaux_operationnels", [])
@@ -449,21 +449,29 @@ def generer_script_video_ia(briefing: dict) -> dict:
     )
 
     prompt = (
-        "Tu es monteur et réalisateur de vidéos virales sur TikTok, YouTube Shorts et Reels (style HugoDécrypte / média économique dynamique).\n"
-        "Découpe cette actualité en EXACTEMENT 8 séquences ultra-rythmées (total 155 à 175 mots, soit ~62 à 68 secondes à l'oral) :\n"
-        "- Scène 1 : Hook choc immédiat (1 phrase courte qui crée la curiosité).\n"
-        "- Scène 2 : Contexte immédiat en 1 phrase percutante.\n"
-        "- Scène 3 : Chiffre ou fait n°1.\n"
-        "- Scène 4 : Explication concrète du fait n°1.\n"
-        "- Scène 5 : Fait n°2 ou retournement / enjeu caché.\n"
-        "- Scène 6 : Impact direct sur les entreprises, les prix ou les citoyens.\n"
-        "- Scène 7 : Ce qu'il faut surveiller dans les prochains jours.\n"
-        "- Scène 8 : Appel à l'action rapide vers le Briefing Matinal de 7h00 (lien en bio).\n\n"
-        "Pour chaque scène, remplis :\n"
-        "- 'narration' : 1 à 2 phrases très courtes, directes, orales, sans parenthèses ni astérisques.\n"
-        "- 'chiffre_ou_choc' : un badge court de 1 à 3 mots (ex. '+14 %', 'ALERTE', 'CE QUI CHANGE', '7H00') ou vide si inutile.\n"
-        "- 'recherche_photo_en' : 2 mots-clés précis en anglais pour illustrer le plan en photo réelle (ex. 'stock market trading', 'artificial intelligence chip', 'european parliament', 'oil refinery night', 'smartphone finance').\n"
-        "- 'prompt_image_hd' : prompt détaillé en anglais pour une image cinématographique réaliste verticale 9:16, éclairage dramatique, sans texte.\n\n"
+        "Tu es réalisateur de vidéos explicatives en dessins animés (style Kurzgesagt / motion design économique).\n"
+        "Découpe cette actualité en EXACTEMENT 8 séquences dynamiques (total 155 à 175 mots, ~62s à l'oral) :\n"
+        "- Scène 1 : Hook choc qui pose la question ou le fait surprenant.\n"
+        "- Scène 2 : Contexte immédiat.\n"
+        "- Scène 3 : Chiffre clé ou hausse/baisse majeure.\n"
+        "- Scène 4 : Explication du mécanisme.\n"
+        "- Scène 5 : Deuxième enjeu ou acteur impliqué.\n"
+        "- Scène 6 : Impact concret sur le quotidien ou les entreprises.\n"
+        "- Scène 7 : Ce qui va se passer ensuite.\n"
+        "- Scène 8 : Conclusion + appel à l'action vers le Briefing Matinal gratuit à 7h00.\n\n"
+        "Pour chaque scène, choisis OBLIGATOIREMENT le champ 'type_animation' parmi cette liste exacte selon ce que raconte la phrase :\n"
+        "- 'bourse_hausse' : courbe qui monte, bougies vertes, flèche ascendante (pour croissance, records, gains)\n"
+        "- 'bourse_baisse' : courbe qui chute, alerte rouge, flèche descendante (pour chute, crise, perte, inflation)\n"
+        "- 'ia_puce' : processeur central avec impulsions lumineuses sur circuits (pour IA, tech, logiciel, cyber)\n"
+        "- 'monde_flux' : globe terrestre animé avec satellites et arcs entre pays (pour géopolitique, export, Europe, monde)\n"
+        "- 'banque_argent' : pièces d'or empilées, coffre/banque et balance financière (pour taux, BCE, Fed, budget, impôts, crypto)\n"
+        "- 'energie_usine' : éoliennes rotatives + engrenages industriels synchronisés (pour énergie, pétrole, industrie, immobilier)\n"
+        "- 'bouclier_loi' : bouclier énergétique et balance de justice animée (pour loi, régulation, sécurité, santé)\n"
+        "- 'fusee_action' : fusée qui décolle avec flammes et étoiles (pour lancement, opportunité, conclusion, briefing 7h00)\n\n"
+        "Remplis aussi :\n"
+        "- 'narration' : 1 à 2 phrases courtes, naturelles, orales, sans astérisques ni parenthèses.\n"
+        "- 'chiffre_ou_choc' : mot-clé court ou chiffre (ex. '+14 %', 'ALERTE', 'CE QUI CHANGE', '7H00').\n"
+        "- 'legende_dessin' : court libellé de 2 à 3 mots affiché sous le dessin animé (ex. 'CROISSANCE RECORD', 'IMPULSION IA', 'TENSIONS MONDIALES').\n\n"
         f"Dossier source :\n{contexte}"
     )
     reponse = appeler_modele_securise(client, prompt, schema=ScriptVideoSchema)
@@ -471,8 +479,7 @@ def generer_script_video_ia(briefing: dict) -> dict:
 
 async def _synthetiser_voix_edge_async(texte: str, chemin_mp3: str, voix: str):
     import edge_tts
-    # Débit +15% pour un rythme dynamique type TikTok/Shorts
-    communicate = edge_tts.Communicate(texte, voice=voix, rate="+15%")
+    communicate = edge_tts.Communicate(texte, voice=voix, rate="+14%")
     await communicate.save(chemin_mp3)
 
 def generer_audio_voix_off(texte: str, chemin_mp3: str, voix: str = "fr-FR-HenriNeural"):
@@ -493,130 +500,237 @@ def generer_audio_voix_off(texte: str, chemin_mp3: str, voix: str = "fr-FR-Henri
     tts.save(chemin_mp3)
 
 def generer_musique_fond_subtile(duree_sec: float, chemin_wav: str):
-    """Génère une nappe musicale ambient/corporate douce et libre de droits en arrière-plan."""
+    """Nappe musicale motion-design douce et libre de droits."""
     from scipy.io import wavfile
     sr = 22050
     t = np.linspace(0, duree_sec, int(sr * duree_sec), endpoint=False)
-    # Accords ambient doux (Do mineur 9 / La bémol / Mi bémol / Si bémol)
     freqs = [130.81, 155.56, 196.00, 233.08]
     signal = np.zeros_like(t)
     for i, f in enumerate(freqs):
-        lfo = 0.5 + 0.5 * np.sin(2 * np.pi * (0.15 + 0.05 * i) * t)
+        lfo = 0.5 + 0.5 * np.sin(2 * np.pi * (0.18 + 0.05 * i) * t)
         signal += lfo * np.sin(2 * np.pi * f * t)
-    # Pulsation rythmique légère (heartbeat subtil à 110 BPM)
-    beat = 0.6 + 0.4 * np.maximum(0, np.sin(2 * np.pi * (110 / 60.0) * t)) ** 6
+    beat = 0.65 + 0.35 * np.maximum(0, np.sin(2 * np.pi * (112 / 60.0) * t)) ** 6
     signal = signal * beat
     signal = signal / (np.max(np.abs(signal)) + 1e-6)
-    # Volume discret (6% du max pour ne jamais couvrir la voix)
     audio_int16 = (signal * 0.055 * 32767).astype(np.int16)
     wavfile.write(chemin_wav, sr, audio_int16)
 
-def charger_photo_fond_hd(client, scene: dict, index_scene: int, mode_visuel: str) -> Image.Image:
-    """
-    Récupère une vraie image pleine page 720x1280 (ratio 9:16) :
-    1) Imagen 3 si choisi et actif,
-    2) Sinon photo éditoriale HD en ligne (Wikimedia / Unsplash / LoremFlickr) correspondant au sujet,
-    3) Sinon dégradé cinématographique texturé.
-    """
-    W, H = 720, 1280
-    img = None
+# --- MOTEUR DE DESSINS ANIMÉS VECTORIELS PAR SCÈNE ---
+def dessiner_illustration_animee(
+    draw: ImageDraw.ImageDraw,
+    type_anim: str,
+    prog: float,
+    t_abs: float,
+    W: int,
+    H: int,
+    palette: tuple
+):
+    """Dessine une illustration vectorielle animée (courbes, puces IA, globe, engrenages, pièces, fusée, bouclier)."""
+    _, accent1, accent2, accent3 = palette
+    cx, cy = W // 2, 465
 
-    if "Imagen" in mode_visuel and client is not None:
-        try:
-            res_img = client.models.generate_images(
-                model="imagen-3.0-generate-002",
-                prompt=scene.get("prompt_image_hd", "Cinematic financial newsroom background, dramatic lighting, 9:16"),
-                config=types.GenerateImagesConfig(
-                    number_of_images=1,
-                    aspect_ratio="9:16",
-                    output_mime_type="image/png"
-                )
-            )
-            if res_img and getattr(res_img, "generated_images", None):
-                img_bytes = res_img.generated_images[0].image.image_bytes
-                img = Image.open(BytesIO(img_bytes)).convert("RGB")
-        except Exception:
-            img = None
+    # Halo lumineux respirant derrière l'illustration
+    pulse = 1.0 + 0.06 * math.sin(t_abs * 4.0)
+    r_halo = int(195 * pulse)
+    draw.ellipse([cx - r_halo, cy - r_halo, cx + r_halo, cy + r_halo], outline=accent1, width=3)
+    draw.ellipse([cx - 145, cy - 145, cx + 145, cy + 145], fill=(18, 28, 52), outline=accent2, width=4)
 
-    if img is None:
-        mots = re.sub(r"[^a-zA-Z0-9\s]", "", scene.get("recherche_photo_en", "business finance")).strip()
-        tags = ",".join(mots.split()[:2]) or "finance,technology"
-        url_photo = f"https://loremflickr.com/720/1280/{urllib.parse.quote(tags)}?lock={100 + index_scene * 17}"
-        try:
-            r = requests.get(url_photo, timeout=5, headers={"User-Agent": "Mozilla/5.0"})
-            if r.status_code == 200 and len(r.content) > 8000:
-                img = Image.open(BytesIO(r.content)).convert("RGB")
-        except Exception:
-            img = None
+    anim = (type_anim or "").lower()
 
-    if img is None:
-        # Fond cinématographique dégradé riche
-        arr = np.zeros((H, W, 3), dtype=np.uint8)
-        y_grid = np.linspace(0, 1, H)[:, None]
-        x_grid = np.linspace(0, 1, W)[None, :]
-        arr[:, :, 0] = (12 + 25 * y_grid + 15 * x_grid).astype(np.uint8)
-        arr[:, :, 1] = (20 + 35 * (1 - y_grid)).astype(np.uint8)
-        arr[:, :, 2] = (45 + 55 * (1 - y_grid * 0.6)).astype(np.uint8)
-        img = Image.fromarray(arr)
+    if "bourse_hausse" in anim:
+        # Axes du graphique
+        draw.line([(cx - 140, cy + 95), (cx + 145, cy + 95)], fill=(148, 163, 184), width=5)
+        draw.line([(cx - 140, cy + 95), (cx - 140, cy - 105)], fill=(148, 163, 184), width=5)
+        # Bougies japonaises qui poussent progressivement
+        bougies = [(-105, 55, 25), (-60, 35, -5), (-15, 10, -35), (30, -15, -65), (75, -45, -95)]
+        for i, (bx, y_bas, y_haut) in enumerate(bougies):
+            av = min(1.0, max(0.0, (prog * 1.4) - i * 0.14))
+            y_cur = int(y_bas + (y_haut - y_bas) * av)
+            draw.line([(cx + bx, cy + y_bas + 12), (cx + bx, cy + y_cur - 12)], fill=(16, 185, 129), width=4)
+            draw.rectangle([cx + bx - 11, cy + y_cur, cx + bx + 11, cy + y_bas], fill=(16, 185, 129))
+        # Courbe lumineuse animée par-dessus
+        pts_full = [(cx - 120, cy + 75), (cx - 60, cy + 30), (cx - 5, cy + 42), (cx + 55, cy - 30), (cx + 125, cy - 95)]
+        nb_pts = max(2, int(len(pts_full) * min(1.0, prog * 1.3 + 0.2)))
+        draw.line(pts_full[:nb_pts], fill=(250, 204, 21), width=8)
+        px, py = pts_full[nb_pts - 1]
+        draw.ellipse([px - 12, py - 12, px + 12, py + 12], fill=(255, 255, 255), outline=(250, 204, 21), width=4)
 
-    # Recadrage plein écran (cover 720x1280) + léger assombrissement pour faire ressortir les sous-titres
-    ratio_cible = W / H
-    ratio_src = img.width / img.height
-    if ratio_src > ratio_cible:
-        new_w = int(img.height * ratio_cible)
-        left = (img.width - new_w) // 2
-        img = img.crop((left, 0, left + new_w, img.height))
+    elif "bourse_baisse" in anim:
+        draw.line([(cx - 140, cy + 95), (cx + 145, cy + 95)], fill=(148, 163, 184), width=5)
+        draw.line([(cx - 140, cy + 95), (cx - 140, cy - 105)], fill=(148, 163, 184), width=5)
+        pts_full = [(cx - 120, cy - 85), (cx - 55, cy - 45), (cx - 5, cy - 60), (cx + 55, cy + 25), (cx + 125, cy + 82)]
+        nb_pts = max(2, int(len(pts_full) * min(1.0, prog * 1.3 + 0.2)))
+        draw.line(pts_full[:nb_pts], fill=(244, 63, 94), width=9)
+        px, py = pts_full[nb_pts - 1]
+        draw.ellipse([px - 13, py - 13, px + 13, py + 13], fill=(255, 255, 255), outline=(244, 63, 94), width=4)
+        # Triangle d'alerte clignotant en haut à droite
+        if int(t_abs * 4) % 2 == 0:
+            draw.polygon([(cx + 95, cy - 115), (cx + 135, cy - 45), (cx + 55, cy - 45)], fill=(244, 63, 94))
+            draw.text((cx + 95, cy - 72), "!", fill=(255, 255, 255), anchor="mm")
+
+    elif "ia_puce" in anim:
+        # Puce centrale + broches + impulsions lumineuses
+        draw.rounded_rectangle([cx - 65, cy - 65, cx + 65, cy + 65], radius=18, fill=(30, 41, 59), outline=(56, 189, 248), width=6)
+        draw.rounded_rectangle([cx - 35, cy - 35, cx + 35, cy + 35], radius=10, fill=(56, 189, 248))
+        for offset in [-40, 0, 40]:
+            # Broches horizontales et verticales
+            draw.line([(cx - 125, cy + offset), (cx - 65, cy + offset)], fill=(99, 102, 241), width=5)
+            draw.line([(cx + 65, cy + offset), (cx + 125, cy + offset)], fill=(99, 102, 241), width=5)
+            draw.line([(cx + offset, cy - 125), (cx + offset, cy - 65)], fill=(99, 102, 241), width=5)
+            draw.line([(cx + offset, cy + 65), (cx + offset, cy + 125)], fill=(99, 102, 241), width=5)
+            # Impulsions qui voyagent le long des fils
+            pos = int(((t_abs * 90 + abs(offset)) % 60))
+            draw.ellipse([cx - 125 + pos - 6, cy + offset - 6, cx - 125 + pos + 6, cy + offset + 6], fill=(250, 204, 21))
+            draw.ellipse([cx + 125 - pos - 6, cy + offset - 6, cx + 125 - pos + 6, cy + offset + 6], fill=(250, 204, 21))
+
+    elif "monde_flux" in anim:
+        # Globe terrestre avec méridiens en rotation simulée + satellite en orbite
+        R = 105
+        draw.ellipse([cx - R, cy - R, cx + R, cy + R], fill=(15, 45, 85), outline=(56, 189, 248), width=6)
+        for lat in [-55, 0, 55]:
+            w_lat = int(math.sqrt(max(0, R * R - lat * lat)))
+            draw.line([(cx - w_lat, cy + lat), (cx + w_lat, cy + lat)], fill=(56, 189, 248), width=3)
+        phase_lon = math.sin(t_abs * 2.2)
+        rx1 = max(12, int(R * abs(phase_lon)))
+        draw.ellipse([cx - rx1, cy - R, cx + rx1, cy + R], outline=(16, 185, 129), width=4)
+        # Satellite en orbite autour du globe
+        ang = t_abs * 2.5
+        sx = int(cx + 145 * math.cos(ang))
+        sy = int(cy + 65 * math.sin(ang))
+        draw.ellipse([sx - 12, sy - 12, sx + 12, sy + 12], fill=(250, 204, 21), outline=(255, 255, 255), width=3)
+
+    elif "banque_argent" in anim:
+        # Piles de pièces qui montent + symbole Euro animé
+        piles = [(-95, 4), (-30, 6), (35, 5), (100, 8)]
+        for px, nb_p in piles:
+            nb_visibles = max(1, int(nb_p * min(1.0, prog * 1.4 + 0.15)))
+            for k in range(nb_visibles):
+                py = cy + 90 - k * 20
+                draw.ellipse([cx + px - 26, py - 10, cx + px + 26, py + 10], fill=(245, 158, 11), outline=(254, 240, 138), width=3)
+        # Grande pièce brillante flottante en haut
+        bob = int(8 * math.sin(t_abs * 4.5))
+        draw.ellipse([cx - 42, cy - 115 + bob, cx + 42, cy - 31 + bob], fill=(250, 204, 21), outline=(255, 255, 255), width=4)
+        draw.ellipse([cx - 28, cy - 101 + bob, cx + 28, cy - 45 + bob], outline=(180, 83, 9), width=3)
+
+    elif "energie_usine" in anim:
+        # Deux engrenages synchronisés qui tournent réellement
+        def dessiner_engrenage(gx, gy, r_ext, r_int, dents, angle_offset, col):
+            pts = []
+            for d in range(dents * 2):
+                a = angle_offset + d * (math.pi / dents)
+                r = r_ext if d % 2 == 0 else r_int
+                pts.append((gx + r * math.cos(a), gy + r * math.sin(a)))
+            draw.polygon(pts, fill=col, outline=(255, 255, 255))
+            draw.ellipse([gx - 22, gy - 22, gx + 22, gy + 22], fill=(15, 23, 42))
+
+        dessiner_engrenage(cx - 48, cy - 15, 72, 54, 10, t_abs * 1.8, (56, 189, 248))
+        dessiner_engrenage(cx + 58, cy + 45, 56, 42, 8, -t_abs * 2.25 + 0.3, (16, 185, 129))
+        # Éclair énergétique au-dessus
+        bob = int(6 * math.sin(t_abs * 5))
+        draw.polygon([(cx + 45, cy - 115 + bob), (cx + 15, cy - 60 + bob), (cx + 42, cy - 60 + bob), (cx + 22, cy - 10 + bob), (cx + 75, cy - 72 + bob), (cx + 48, cy - 72 + bob)], fill=(250, 204, 21))
+
+    elif "bouclier_loi" in anim:
+        # Bouclier central + onde de protection qui s'étend
+        onde = int((t_abs * 75) % 70)
+        poly_base = [(cx, cy - 105), (cx + 92, cy - 62), (cx + 76, cy + 52), (cx, cy + 112), (cx - 76, cy + 52), (cx - 92, cy - 62)]
+        draw.polygon(poly_base, fill=(30, 58, 138), outline=(56, 189, 248), width=6)
+        # Coche verte validée au centre
+        draw.line([(cx - 35, cy + 5), (cx - 8, cy + 34), (cx + 44, cy - 28)], fill=(16, 185, 129), width=12)
+        draw.ellipse([cx - 115 - onde, cy - 115 - onde, cx + 115 + onde, cy + 115 + onde], outline=(56, 189, 248), width=2)
+
     else:
-        new_h = int(img.width / ratio_cible)
-        top = (img.height - new_h) // 2
-        img = img.crop((0, top, img.width, top + new_h))
+        # Fusée qui décolle avec flammes animées et étoiles filantes
+        lift = int(-35 * prog + 6 * math.sin(t_abs * 8))
+        ry = cy + lift
+        # Étoiles animées
+        for sx, sy in [(-115, -70), (110, -85), (-95, 65), (115, 50), (0, -125)]:
+            r_st = 4 + int(3 * math.sin(t_abs * 6 + sx))
+            draw.ellipse([cx + sx - r_st, cy + sy - r_st, cx + sx + r_st, cy + sy + r_st], fill=(255, 255, 255))
+        # Flamme propulseur pulsante
+        flamme_h = 45 + int(22 * math.sin(t_abs * 25))
+        draw.polygon([(cx - 22, ry + 55), (cx + 22, ry + 55), (cx, ry + 55 + flamme_h)], fill=(249, 115, 22))
+        draw.polygon([(cx - 12, ry + 55), (cx + 12, ry + 55), (cx, ry + 55 + int(flamme_h * 0.6))], fill=(250, 204, 21))
+        # Corps de la fusée
+        draw.polygon([(cx, ry - 95), (cx + 36, ry + 15), (cx + 24, ry + 55), (cx - 24, ry + 55), (cx - 36, ry + 15)], fill=(248, 250, 252), outline=(56, 189, 248), width=4)
+        # Ailerons rouges
+        draw.polygon([(cx - 32, ry + 20), (cx - 58, ry + 62), (cx - 24, ry + 52)], fill=(244, 63, 94))
+        draw.polygon([(cx + 32, ry + 20), (cx + 58, ry + 62), (cx + 24, ry + 52)], fill=(244, 63, 94))
+        # Hublot
+        draw.ellipse([cx - 16, ry - 32, cx + 16, ry], fill=(14, 165, 233), outline=(30, 41, 59), width=4)
 
-    img = img.resize((W, H), Image.Resampling.LANCZOS)
-    img = ImageEnhance.Brightness(img).enhance(0.68)
-    img = ImageEnhance.Contrast(img).enhance(1.15)
-    return img
-
-def preparer_frame_avec_sous_titres_dynamiques(
-    img_zoomed: Image.Image,
+def rendre_frame_animee(
+    scene: dict,
+    index_scene: int,
+    prog_scene: float,
+    t_abs: float,
+    prog_globale: float,
     mots_chunk: list[str],
     index_mot_actif: int,
     rubrique_nom: str,
-    badge_choc: str,
-    progression_globale: float,
     fonts: tuple
 ) -> np.ndarray:
-    """Dessine l'habillage média viral (barre rouge/verte en haut, badge choc, sous-titres gros contour noir + mot jaune)."""
     W, H = 720, 1280
-    f_badge, f_choc, f_sub = fonts
-    frame = img_zoomed.convert("RGBA")
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(overlay)
+    f_badge, f_choc, f_legende, f_sub = fonts
 
-    # Dégradé sombre haut et bas pour un contraste cinéma
-    draw.rectangle([0, 0, W, 200], fill=(0, 0, 0, 135))
-    draw.rectangle([0, 740, W, H], fill=(0, 0, 0, 155))
+    palettes = [
+        ((10, 15, 30), (56, 189, 248), (16, 185, 129), (250, 204, 21)),
+        ((13, 18, 36), (99, 102, 241), (56, 189, 248), (250, 204, 21)),
+        ((11, 22, 32), (16, 185, 129), (250, 204, 21), (56, 189, 248)),
+        ((18, 15, 34), (244, 63, 94), (99, 102, 241), (250, 204, 21)),
+    ]
+    pal = palettes[index_scene % len(palettes)]
+    bg_col = pal[0]
 
-    # Barre de progression continue tout en haut (style TikTok/Reels)
-    draw.rectangle([0, 0, W, 10], fill=(255, 255, 255, 60))
-    draw.rectangle([0, 0, int(W * min(1.0, max(0.0, progression_globale))), 10], fill=(250, 204, 21, 255))
+    img = Image.new("RGB", (W, H), bg_col)
+    draw = ImageDraw.Draw(img)
 
-    # Pastille média en haut à gauche
-    rub_clean = re.sub(r"[^\w\s&•-]", "", rubrique_nom).strip().upper()[:20]
-    draw.rounded_rectangle([36, 48, 36 + len(rub_clean) * 14 + 44, 96], radius=12, fill=(220, 38, 38, 235))
-    draw.text((58, 72), rub_clean, font=f_badge, fill=(255, 255, 255, 255), anchor="lm")
+    # Grille motion-design qui défile doucement en arrière-plan
+    grid_col = tuple(min(255, c + 14) for c in bg_col)
+    offset_grid = int((t_abs * 25) % 90)
+    for gx in range(offset_grid, W, 90):
+        draw.line([(gx, 0), (gx, H)], fill=grid_col, width=2)
+    for gy in range(offset_grid, H, 90):
+        draw.line([(0, gy), (W, gy)], fill=grid_col, width=2)
 
-    # Badge chiffre / alerte au-dessus des sous-titres si présent
-    if badge_choc and badge_choc.strip():
-        b_txt = badge_choc.strip().upper()[:18]
-        bw = max(180, len(b_txt) * 20 + 48)
-        bx0 = (W - bw) // 2
-        draw.rounded_rectangle([bx0, 760, bx0 + bw, 818], radius=14, fill=(16, 185, 129, 240))
-        draw.text((W // 2, 789), b_txt, font=f_choc, fill=(10, 15, 25, 255), anchor="mm")
+    # Barre de progression en haut
+    draw.rectangle([0, 0, W, 10], fill=(30, 41, 59))
+    draw.rectangle([0, 0, int(W * min(1.0, max(0.0, prog_globale))), 10], fill=(250, 204, 21))
 
-    # Sous-titres dynamiques façon karaoké (3-4 mots en gros au centre-bas avec contour noir épais)
+    # Pastille rubrique en haut
+    rub_clean = re.sub(r"[^\w\s&•-]", "", rubrique_nom).strip().upper()[:22]
+    draw.rounded_rectangle([36, 44, 36 + len(rub_clean) * 14 + 44, 92], radius=12, fill=(37, 99, 235))
+    draw.text((58, 68), rub_clean, font=f_badge, fill=(255, 255, 255), anchor="lm")
+
+    # Badge chiffre / choc en haut à droite
+    badge_choc = scene.get("chiffre_ou_choc", "").strip()
+    if badge_choc:
+        b_txt = badge_choc.upper()[:16]
+        bw = max(135, len(b_txt) * 17 + 34)
+        draw.rounded_rectangle([W - 36 - bw, 44, W - 36, 92], radius=12, fill=(16, 185, 129))
+        draw.text((W - 36 - bw // 2, 68), b_txt, font=f_choc, fill=(10, 15, 25), anchor="mm")
+
+    # Dessin animé vectoriel central illustrant la scène
+    dessiner_illustration_animee(
+        draw=draw,
+        type_anim=scene.get("type_animation", "fusee_action"),
+        prog=prog_scene,
+        t_abs=t_abs,
+        W=W,
+        H=H,
+        palette=pal
+    )
+
+    # Cartouche légende explicative juste sous le dessin animé
+    legende = nettoyer_espacement(scene.get("legende_dessin", "")).strip().upper()[:26]
+    if legende:
+        lw = max(240, len(legende) * 17 + 50)
+        lx0 = (W - lw) // 2
+        draw.rounded_rectangle([lx0, 695, lx0 + lw, 745], radius=22, fill=(24, 36, 64), outline=pal[1], width=3)
+        draw.text((W // 2, 720), legende, font=f_legende, fill=(226, 232, 240), anchor="mm")
+
+    # Sous-titres karaoké mot-à-mot (3 mots en gros avec mot actif en jaune)
     if mots_chunk:
-        y_center = 905
-        # Mesure de largeur totale de la ligne pour centrer proprement chaque mot
+        y_center = 875
         espacement = 14
         largeurs = []
         for m in mots_chunk:
@@ -627,24 +741,22 @@ def preparer_frame_avec_sous_titres_dynamiques(
 
         for idx_m, mot in enumerate(mots_chunk):
             mot_up = mot.upper()
-            couleur_texte = (250, 204, 21, 255) if idx_m == index_mot_actif else (255, 255, 255, 255)
-            # Contour noir épais (stroke) + ombre portée
+            couleur_texte = (250, 204, 21) if idx_m == index_mot_actif else (255, 255, 255)
             draw.text(
                 (x_cur, y_center),
                 mot_up,
                 font=f_sub,
                 fill=couleur_texte,
                 stroke_width=5,
-                stroke_fill=(0, 0, 0, 255),
+                stroke_fill=(0, 0, 0),
                 anchor="lm"
             )
             x_cur += largeurs[idx_m] + espacement
 
-    out = Image.alpha_composite(frame, overlay).convert("RGB")
-    return np.array(out)
+    return np.array(img)
 
-def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", style_visuel: str = "Photos HD") -> dict:
-    """Assemble une vidéo virale 9:16 avec zoom caméra fluide, sous-titres karaoké mot-à-mot et musique de fond."""
+def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", style_visuel: str = "") -> dict:
+    """Assemble une vidéo explicative en dessins animés 2D synchronisés avec sous-titres karaoké et musique."""
     from moviepy.editor import VideoClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 
     script_data = generer_script_video_ia(briefing)
@@ -652,33 +764,30 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
     if not scenes:
         raise ValueError("Le scénario vidéo généré ne contient aucune scène.")
 
-    client = obtenir_client_gemini()
     rubrique_nom = briefing.get("theme_nom", "Actualité")
 
-    # Chargement des polices gras impactantes
     font_bold_paths = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "C:/Windows/Fonts/impact.ttf",
         "C:/Windows/Fonts/arialbd.ttf"
     ]
-    f_badge = f_choc = f_sub = None
+    f_badge = f_choc = f_legende = f_sub = None
     for fp in font_bold_paths:
         if os.path.exists(fp):
             f_badge = ImageFont.truetype(fp, 22)
-            f_choc = ImageFont.truetype(fp, 30)
+            f_choc = ImageFont.truetype(fp, 22)
+            f_legende = ImageFont.truetype(fp, 23)
             f_sub = ImageFont.truetype(fp, 48)
             break
     if f_badge is None:
-        f_badge = f_choc = f_sub = ImageFont.load_default()
-    fonts_pack = (f_badge, f_choc, f_sub)
+        f_badge = f_choc = f_legende = f_sub = ImageFont.load_default()
+    fonts_pack = (f_badge, f_choc, f_legende, f_sub)
 
     with tempfile.TemporaryDirectory() as tmpdir:
         clips_video = []
         clips_audio = []
-        durees_scenes = []
+        donnees_scenes = []
 
-        # Préparation de l'audio et des photos HD de chaque scène
-        donnees_scenes_pretes = []
         for idx, sc in enumerate(scenes):
             narration = nettoyer_espacement(sc.get("narration", "")).strip()
             if not narration:
@@ -690,66 +799,54 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
             audio_clip = AudioFileClip(chemin_audio_sc)
             duree = max(audio_clip.duration + 0.1, 2.0)
             clips_audio.append(audio_clip)
-            durees_scenes.append(duree)
 
-            img_hd = charger_photo_fond_hd(client, sc, idx, style_visuel)
-            mots = narration.split()
-            donnees_scenes_pretes.append({
-                "img": img_hd,
-                "mots": mots,
+            donnees_scenes.append({
+                "scene": sc,
+                "idx": idx,
+                "mots": narration.split(),
                 "duree": duree,
-                "audio": audio_clip,
-                "badge": sc.get("chiffre_ou_choc", ""),
-                "zoom_in": (idx % 2 == 0)  # Alterne zoom avant et zoom arrière pour dynamiser les coupes
+                "audio": audio_clip
             })
 
-        if not donnees_scenes_pretes:
-            raise ValueError("Impossible de préparer les séquences vidéo.")
+        if not donnees_scenes:
+            raise ValueError("Impossible d'assembler les séquences animées.")
 
-        duree_totale_estimee = sum(durees_scenes)
+        duree_totale_estimee = sum(d["duree"] for d in donnees_scenes)
         temps_cumule = 0.0
 
-        for idx_s, d_sc in enumerate(donnees_scenes_pretes):
+        for d_sc in donnees_scenes:
             duree_s = d_sc["duree"]
-            img_base = d_sc["img"]
+            sc_obj = d_sc["scene"]
+            idx_s = d_sc["idx"]
             mots = d_sc["mots"]
-            nb_mots = max(1, len(mots))
             t_debut_global = temps_cumule
-            badge_sc = d_sc["badge"]
-            zoom_in = d_sc["zoom_in"]
-            W, H = 720, 1280
 
-            def creer_make_frame(img_src, mots_list, dur, t_start, b_txt, z_in):
+            def creer_make_frame(sc_data, s_i, mots_list, dur, t_start):
                 def make_frame(t):
                     ratio_t = min(1.0, max(0.0, t / dur))
-                    # Zoom caméra fluide (Ken Burns 1.00 -> 1.12 ou 1.12 -> 1.00)
-                    scale = (1.0 + 0.12 * ratio_t) if z_in else (1.12 - 0.12 * ratio_t)
-                    new_w, new_h = int(W * scale), int(H * scale)
-                    img_scaled = img_src.resize((new_w, new_h), Image.Resampling.BILINEAR)
-                    left = (new_w - W) // 2
-                    top = (new_h - H) // 2
-                    img_crop = img_scaled.crop((left, top, left + W, top + H))
+                    t_absolu = t_start + t
+                    prog_globale = t_absolu / max(0.1, duree_totale_estimee)
 
-                    # Découpage karaoké par groupes de 3 mots synchronisé sur le temps
                     idx_mot_global = min(len(mots_list) - 1, int(ratio_t * len(mots_list)))
                     groupe_idx = idx_mot_global // 3
                     chunk = mots_list[groupe_idx * 3 : (groupe_idx + 1) * 3]
-                    mot_actif_dans_chunk = idx_mot_global % 3
+                    mot_actif = idx_mot_global % 3
 
-                    prog_globale = (t_start + t) / max(0.1, duree_totale_estimee)
-                    return preparer_frame_avec_sous_titres_dynamiques(
-                        img_zoomed=img_crop,
+                    return rendre_frame_animee(
+                        scene=sc_data,
+                        index_scene=s_i,
+                        prog_scene=ratio_t,
+                        t_abs=t_absolu,
+                        prog_globale=prog_globale,
                         mots_chunk=chunk,
-                        index_mot_actif=mot_actif_dans_chunk,
+                        index_mot_actif=mot_actif,
                         rubrique_nom=rubrique_nom,
-                        badge_choc=b_txt,
-                        progression_globale=prog_globale,
                         fonts=fonts_pack
                     )
                 return make_frame
 
             clip_s = VideoClip(
-                creer_make_frame(img_base, mots, duree_s, t_debut_global, badge_sc, zoom_in),
+                creer_make_frame(sc_obj, idx_s, mots, duree_s, t_debut_global),
                 duration=duree_s
             ).set_audio(d_sc["audio"])
             clips_video.append(clip_s)
@@ -757,7 +854,6 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
 
         video_finale = concatenate_videoclips(clips_video, method="compose")
 
-        # Ajout d'une musique de fond douce mixée sous la voix off
         chemin_musique = os.path.join(tmpdir, "bg_music.wav")
         musique_clip = None
         try:
@@ -768,10 +864,10 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
         except Exception:
             pass
 
-        chemin_mp4 = os.path.join(tmpdir, "briefing_viral.mp4")
+        chemin_mp4 = os.path.join(tmpdir, "briefing_anime.mp4")
         video_finale.write_videofile(
             chemin_mp4,
-            fps=24,
+            fps=20,
             codec="libx264",
             audio_codec="aac",
             preset="ultrafast",
@@ -1125,10 +1221,10 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
 
-        # --- OUTIL INTERACTIF 2 : STUDIO VIDÉO VIRAL PRO ---
-        with st.expander("🎬 Studio Vidéo TikTok / Shorts (Montage Pro dynamique)"):
-            st.caption("8 plans rythmés, photos HD avec mouvement caméra, sous-titres karaoké mot-à-mot, voix off dynamique et musique de fond.")
-            c_v1, c_v2, c_v3 = st.columns([1.4, 1.3, 1.3])
+        # --- OUTIL INTERACTIF 2 : STUDIO DESSINS ANIMÉS EXPLICATIFS ---
+        with st.expander("🎬 Studio Vidéo Dessins Animés (Motion Design 2D)"):
+            st.caption("8 scènes de dessins animés synchronisées sur le texte (courbes boursières, puces IA, globe, engrenages, fusée), sous-titres karaoké et musique.")
+            c_v1, c_v2 = st.columns([2, 1.3])
             with c_v1:
                 voix_choisie = st.selectbox(
                     "Voix off française",
@@ -1141,31 +1237,24 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     key=f"voix_{cle_unique}"
                 )
             with c_v2:
-                style_visuel = st.selectbox(
-                    "Source visuelle",
-                    options=["Photos HD en plein écran (Rapide)", "Illustrations IA Imagen 3 + Photos HD"],
-                    key=f"style_vis_{cle_unique}"
-                )
-            with c_v3:
                 st.write("")
                 lancer_video = st.button(
-                    "Générer la vidéo MP4",
+                    "Générer la vidéo animée",
                     key=f"btn_vid_{cle_unique}",
                     type="primary",
                     use_container_width=True
                 )
 
             if lancer_video:
-                with st.spinner("Montage pro en cours (~20-30s) : découpage 8 plans, photos HD, sous-titres karaoké et mixage audio..."):
+                with st.spinner("Création des dessins animés et montage MP4 en cours (~20s)..."):
                     try:
                         resultat_vid = assembler_video_mp4_complete(
                             b,
-                            voix=voix_choisie,
-                            style_visuel=style_visuel
+                            voix=voix_choisie
                         )
                         st.session_state[f"vid_ready_{cle_unique}"] = resultat_vid
                     except Exception as err_vid:
-                        afficher_erreur_explicite("Production vidéo automatique", err_vid, dans_expander=True)
+                        afficher_erreur_explicite("Production vidéo animée", err_vid, dans_expander=True)
 
             if f"vid_ready_{cle_unique}" in st.session_state:
                 vid_pack = st.session_state[f"vid_ready_{cle_unique}"]
@@ -1176,7 +1265,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     st.download_button(
                         label=f"Télécharger la vidéo (.mp4 • {vid_pack['duree']}s)",
                         data=vid_pack["mp4_bytes"],
-                        file_name=f"short_pro_{b.get('theme_id', 'actu')}_{date_affiche.split(' ')[0].replace('/', '-')}.mp4",
+                        file_name=f"animation_{b.get('theme_id', 'actu')}_{date_affiche.split(' ')[0].replace('/', '-')}.mp4",
                         mime="video/mp4",
                         key=f"dl_mp4_{cle_unique}",
                         use_container_width=True
@@ -1190,9 +1279,9 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                         key=f"desc_vid_{cle_unique}"
                     )
                     script_complet_txt = "\n\n".join(
-                        [f"[Plan {i+1} • {s.get('chiffre_ou_choc', '')}]\n{s.get('narration', '')}" for i, s in enumerate(sc_info.get("scenes", []))]
+                        [f"[Scène {i+1} • {s.get('legende_dessin', '')}]\n{s.get('narration', '')}" for i, s in enumerate(sc_info.get("scenes", []))]
                     )
-                    st.markdown("**Script découpé en 8 plans :**")
+                    st.markdown("**Storyboard des 8 animations :**")
                     st.text(script_complet_txt)
 
         # --- SOURCES & EXPORT ---
