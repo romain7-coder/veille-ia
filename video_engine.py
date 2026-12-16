@@ -34,6 +34,40 @@ DIRECTIONS_VISUELLES = {
     "industrie": "high-tech automated robotics assembly line with warm orange sparks, dramatic industrial 3D render, vertical 9:16, no text"
 }
 
+def _appeler_gemini_auto(client, prompt: str, schema):
+    detectes = []
+    try:
+        for m in client.models.list():
+            nom = getattr(m, "name", "").replace("models/", "")
+            methodes = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
+            if "gemini" in nom.lower() and "flash" in nom.lower() and "image" not in nom.lower() and "audio" not in nom.lower():
+                if not methodes or "generateContent" in methodes:
+                    detectes.append(nom)
+    except Exception:
+        pass
+
+    detectes.sort(reverse=True)
+    candidats = list(dict.fromkeys(detectes + ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
+    derniere_err = None
+
+    for mod in candidats:
+        try:
+            resp = client.models.generate_content(
+                model=mod,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=schema,
+                    temperature=0.4
+                )
+            )
+            if resp.text:
+                return resp.text
+        except Exception as e:
+            derniere_err = e
+            continue
+    raise derniere_err
+
 def _generer_scenario_4_scenes(briefing: dict, cle_theme: str) -> dict:
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     style_visuel = DIRECTIONS_VISUELLES.get(cle_theme, DIRECTIONS_VISUELLES["economie"])
@@ -58,16 +92,8 @@ def _generer_scenario_4_scenes(briefing: dict, cle_theme: str) -> dict:
         f"Analyse : {briefing.get('analyse_approfondie', '')}"
     )
 
-    resp = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=PlanVideoComplet,
-            temperature=0.4
-        )
-    )
-    return json.loads(resp.text)
+    texte_json = _appeler_gemini_auto(client, prompt, PlanVideoComplet)
+    return json.loads(texte_json)
 
 def _telecharger_illustration_ia(args: tuple) -> str:
     idx, prompt_en, chemin_jpg = args
