@@ -242,45 +242,26 @@ class ScriptVideoSchema(BaseModel):
     hashtags: str
     scenes: list[SceneVideoSchema]
 
-def afficher_erreur_explicite(etape: str, erreur: Exception):
-    """Affiche un diagnostic clair en français + les détails techniques dans un panneau replié."""
+def afficher_erreur_explicite(etape: str, erreur: Exception, dans_expander: bool = False):
+    """Affiche un diagnostic clair en français + le détail technique (compatible même dans un expander)."""
     msg = str(erreur)
     msg_up = msg.upper()
 
     if "API_KEY" in msg_up or "401" in msg_up or "403" in msg_up or "PERMISSION_DENIED" in msg_up:
-        explication = (
-            f"**Problème d'authentification API ({etape}) :** La clé `GEMINI_API_KEY` est manquante, expirée ou refusée par Google AI. "
-            f"Vérifiez votre configuration dans *Settings → Secrets* sur Streamlit Cloud."
-        )
+        explication = f"**Problème d'authentification API ({etape}) :** La clé `GEMINI_API_KEY` est manquante ou refusée."
     elif "429" in msg_up or "RESOURCE_EXHAUSTED" in msg_up or "QUOTA" in msg_up:
-        explication = (
-            f"**Limite de requêtes atteinte ({etape}) :** Le quota gratuit par minute de l'API Gemini est temporairement saturé. "
-            f"Patientez 30 secondes puis relancez votre demande."
-        )
+        explication = f"**Limite de requêtes atteinte ({etape}) :** Quota API temporairement saturé. Patientez 30 secondes."
     elif "404" in msg_up or "NOT_FOUND" in msg_up:
-        explication = (
-            f"**Modèle IA introuvable ({etape}) :** Le modèle configuré n'est pas reconnu ou n'est plus actif sur cette version de l'API."
-        )
-    elif "503" in msg_up or "UNAVAILABLE" in msg_up or "OVERLOADED" in msg_up:
-        explication = (
-            f"**Serveur IA surchargé ({etape}) :** Les serveurs Google Gemini subissent un pic de trafic momentané. Réessayez dans quelques instants."
-        )
-    elif "TIMEOUT" in msg_up or "TIMED OUT" in msg_up or "CONNECTION" in msg_up or "NAME RESOLUTION" in msg_up:
-        explication = (
-            f"**Délai réseau dépassé ({etape}) :** La connexion vers les sources d'actualités (Google News) ou l'API a pris trop de temps."
-        )
-    elif "JSON" in msg_up or "EXPECTING VALUE" in msg_up:
-        explication = (
-            f"**Erreur de format de données ({etape}) :** Les données reçues sont incomplètes ou mal structurées."
-        )
+        explication = f"**Modèle IA introuvable ({etape}) :** Le modèle configuré n'est plus actif."
+    elif "NO MODULE NAMED" in msg_up:
+        explication = f"**Dépendance manquante ({etape}) :** Streamlit Cloud installe encore `requirements.txt`, patientez 1 minute et rechargez."
     else:
-        explication = (
-            f"**Erreur inattendue lors de l'étape « {etape} » :** Une anomalie technique a interrompu l'opération."
-        )
+        explication = f"**Erreur lors de l'étape « {etape} » :** `{type(erreur).__name__}: {msg}`"
 
     st.error(explication)
-    with st.expander("Voir le détail technique de l'erreur"):
-        st.code(f"{type(erreur).__name__}: {msg}", language="text")
+    if not dans_expander:
+        with st.expander("Voir le détail technique de l'erreur"):
+            st.code(f"{type(erreur).__name__}: {msg}", language="text")
 
 def nettoyer_espacement(texte: str) -> str:
     if not texte:
@@ -478,9 +459,9 @@ def generer_script_video_ia(briefing: dict) -> dict:
         "- Scène 4 : Conséquence concrète pour les gens, les entreprises ou le portefeuille.\n"
         "- Scène 5 : Conclusion + appel à l'action naturel invitant à rejoindre le Briefing Matinal gratuit à 7h00 (lien en bio).\n\n"
         "Contraintes strictes :\n"
-        "- 'narration' : texte français fluide, oral, naturel, sans astérisques ni crochets (il sera lu tel quel par la voix off IA).\n"
-        "- 'titre_ecran' : 4 à 6 mots maximum en majuscules résumant la scène pour l'affichage graphique.\n"
-        "- 'mot_cle_visuel' : 1 mot-clé en anglais désignant l'icône/forme géométrique centrale (ex. chart, rocket, shield, globe, coin, building, bolt, brain).\n"
+        "- 'narration' : texte français fluide, oral, naturel, sans astérisques ni crochets.\n"
+        "- 'titre_ecran' : 4 à 6 mots maximum en majuscules résumant la scène.\n"
+        "- 'mot_cle_visuel' : 1 mot-clé en anglais (ex. chart, rocket, shield, globe, coin, building).\n"
         "- 'prompt_image_minimaliste' : prompt en anglais pour illustration minimaliste vectorielle sombre 9:16 sans texte.\n\n"
         f"Dossier source :\n{contexte}"
     )
@@ -493,13 +474,22 @@ async def _synthetiser_voix_edge_async(texte: str, chemin_mp3: str, voix: str):
     await communicate.save(chemin_mp3)
 
 def generer_audio_voix_off(texte: str, chemin_mp3: str, voix: str = "fr-FR-HenriNeural"):
-    """Génère le fichier MP3 de voix off française via Edge-TTS."""
-    loop = asyncio.new_event_loop()
+    """Génère le MP3 de voix off française via Edge-TTS avec repli automatique sur gTTS."""
     try:
-        asyncio.set_event_loop(loop)
-        loop.run_until_complete(_synthetiser_voix_edge_async(texte, chemin_mp3, voix))
-    finally:
-        loop.close()
+        loop = asyncio.new_event_loop()
+        try:
+            asyncio.set_event_loop(loop)
+            loop.run_until_complete(_synthetiser_voix_edge_async(texte, chemin_mp3, voix))
+        finally:
+            loop.close()
+        if os.path.exists(chemin_mp3) and os.path.getsize(chemin_mp3) > 500:
+            return
+    except Exception:
+        pass
+
+    from gtts import gTTS
+    tts = gTTS(text=texte, lang="fr", slow=False)
+    tts.save(chemin_mp3)
 
 def creer_visuel_minimaliste_9_16(
     client,
@@ -507,14 +497,10 @@ def creer_visuel_minimaliste_9_16(
     index_scene: int,
     total_scenes: int,
     rubrique_nom: str,
-    utiliser_ia_image: bool = True
+    utiliser_ia_image: bool = False
 ) -> Image.Image:
-    """
-    Génère un visuel vertical 1080x1920 minimaliste :
-    1) Tente Imagen 3 via l'API Google si activé,
-    2) Sinon génère un visuel éditorial minimaliste vectoriel haute définition (fond sombre + géométrie néon douce + typographie).
-    """
-    W, H = 1080, 1920
+    """Génère un visuel vertical HD 720x1280 (ratio 9:16) minimaliste à fort contraste."""
+    W, H = 720, 1280
     img_base = None
 
     if utiliser_ia_image and client is not None:
@@ -535,57 +521,50 @@ def creer_visuel_minimaliste_9_16(
             img_base = None
 
     if img_base is None:
-        # Génération graphique minimaliste éditoriale (fond bleu nuit #0B1120 + formes géométriques épurées)
         palettes = [
-            ((11, 17, 32), (56, 189, 248), (16, 185, 129)),   # Bleu nuit / Cyan / Émeraude
-            ((15, 23, 42), (99, 102, 241), (56, 189, 248)),   # Ardoise / Indigo / Cyan
-            ((10, 20, 28), (16, 185, 129), (245, 158, 11)),   # Pétrole / Émeraude / Or
-            ((17, 17, 34), (244, 63, 94), (99, 102, 241)),    # Sombre / Corail / Indigo
-            ((11, 17, 32), (245, 158, 11), (56, 189, 248)),   # Nuit / Or / Cyan
+            ((11, 17, 32), (56, 189, 248), (16, 185, 129)),
+            ((15, 23, 42), (99, 102, 241), (56, 189, 248)),
+            ((10, 20, 28), (16, 185, 129), (245, 158, 11)),
+            ((17, 17, 34), (244, 63, 94), (99, 102, 241)),
+            ((11, 17, 32), (245, 158, 11), (56, 189, 248)),
         ]
         bg_col, accent1, accent2 = palettes[index_scene % len(palettes)]
         img_base = Image.new("RGB", (W, H), bg_col)
         draw = ImageDraw.Draw(img_base)
 
-        # Grille minimaliste très discrète
         grid_col = tuple(min(255, c + 14) for c in bg_col)
-        for gx in range(90, W, 180):
+        for gx in range(60, W, 120):
             draw.line([(gx, 0), (gx, H)], fill=grid_col, width=2)
-        for gy in range(160, H, 180):
+        for gy in range(100, H, 120):
             draw.line([(0, gy), (W, gy)], fill=grid_col, width=2)
 
-        # Illustration géométrique centrale minimaliste (zone haute/centrale y=480..980)
-        cx, cy = W // 2, 740
-        draw.ellipse([cx - 250, cy - 250, cx + 250, cy + 250], outline=accent1, width=6)
-        draw.ellipse([cx - 185, cy - 185, cx + 185, cy + 185], outline=accent2, width=3)
+        cx, cy = W // 2, 490
+        draw.ellipse([cx - 165, cy - 165, cx + 165, cy + 165], outline=accent1, width=5)
+        draw.ellipse([cx - 120, cy - 120, cx + 120, cy + 120], outline=accent2, width=3)
 
         mot_vis = scene.get("mot_cle_visuel", "").lower()
         if any(k in mot_vis for k in ["chart", "graph", "market", "finance", "bourse"]):
-            pts = [(cx - 130, cy + 70), (cx - 45, cy - 10), (cx + 25, cy + 35), (cx + 130, cy - 95)]
-            draw.line(pts, fill=accent2, width=14)
+            pts = [(cx - 85, cy + 45), (cx - 30, cy - 8), (cx + 18, cy + 22), (cx + 85, cy - 65)]
+            draw.line(pts, fill=accent2, width=10)
             for px, py in pts:
-                draw.ellipse([px - 14, py - 14, px + 14, py + 14], fill=(255, 255, 255))
+                draw.ellipse([px - 10, py - 10, px + 10, py + 10], fill=(255, 255, 255))
         elif any(k in mot_vis for k in ["shield", "law", "security", "lock"]):
-            poly = [(cx, cy - 130), (cx + 115, cy - 75), (cx + 95, cy + 65), (cx, cy + 145), (cx - 95, cy + 65), (cx - 115, cy - 75)]
-            draw.polygon(poly, outline=accent2, width=10)
+            poly = [(cx, cy - 85), (cx + 75, cy - 48), (cx + 62, cy + 42), (cx, cy + 95), (cx - 62, cy + 42), (cx - 75, cy - 48)]
+            draw.polygon(poly, outline=accent2, width=8)
         elif any(k in mot_vis for k in ["rocket", "growth", "tech", "ai", "brain"]):
-            draw.polygon([(cx, cy - 145), (cx + 95, cy + 65), (cx, cy + 25), (cx - 95, cy + 65)], outline=accent2, width=10)
-            draw.ellipse([cx - 28, cy - 35, cx + 28, cy + 21], fill=accent1)
+            draw.polygon([(cx, cy - 95), (cx + 62, cy + 42), (cx, cy + 16), (cx - 62, cy + 42)], outline=accent2, width=8)
+            draw.ellipse([cx - 18, cy - 22, cx + 18, cy + 14], fill=accent1)
         else:
-            # Symbole d'ondes / globe minimaliste
-            draw.ellipse([cx - 115, cy - 115, cx + 115, cy + 115], outline=(255, 255, 255), width=8)
-            draw.ellipse([cx - 55, cy - 115, cx + 55, cy + 115], outline=accent1, width=5)
-            draw.line([(cx - 115, cy), (cx + 115, cy)], fill=accent2, width=5)
+            draw.ellipse([cx - 75, cy - 75, cx + 75, cy + 75], outline=(255, 255, 255), width=6)
+            draw.ellipse([cx - 36, cy - 75, cx + 36, cy + 75], outline=accent1, width=4)
+            draw.line([(cx - 75, cy), (cx + 75, cy)], fill=accent2, width=4)
 
-    # Incrustation de l'habillage éditorial & des sous-titres dynamiques
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     odraw = ImageDraw.Draw(overlay)
 
-    # Bandeau sombre dégradé en haut et en bas pour garantir une lisibilité parfaite
-    odraw.rectangle([0, 0, W, 340], fill=(8, 12, 24, 195))
-    odraw.rectangle([0, 1060, W, H], fill=(8, 12, 24, 215))
+    odraw.rectangle([0, 0, W, 230], fill=(8, 12, 24, 195))
+    odraw.rectangle([0, 710, W, H], fill=(8, 12, 24, 215))
 
-    # Chargement des polices (DejaVuSans disponible sur Linux/Streamlit Cloud et Windows)
     font_paths = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "C:/Windows/Fonts/arialbd.ttf",
@@ -598,55 +577,48 @@ def creer_visuel_minimaliste_9_16(
     f_badge = f_titre = f_sous_titre = None
     for fp in font_paths:
         if os.path.exists(fp):
-            f_badge = ImageFont.truetype(fp, 34)
-            f_titre = ImageFont.truetype(fp, 54)
+            f_badge = ImageFont.truetype(fp, 24)
+            f_titre = ImageFont.truetype(fp, 36)
             break
     for frp in font_reg_paths:
         if os.path.exists(frp):
-            f_sous_titre = ImageFont.truetype(frp, 42)
+            f_sous_titre = ImageFont.truetype(frp, 28)
             break
     if f_badge is None:
         f_badge = ImageFont.load_default()
         f_titre = ImageFont.load_default()
         f_sous_titre = ImageFont.load_default()
 
-    # Badge supérieur : Briefing Matinal + Rubrique
     rub_clean = re.sub(r"[^\w\s&•-]", "", rubrique_nom).strip().upper()
-    header_txt = f"BRIEFING MATINAL  •  {rub_clean[:24]}"
-    odraw.rounded_rectangle([80, 120, W - 80, 195], radius=36, fill=(37, 99, 235, 220))
-    odraw.text((W // 2, 158), header_txt, font=f_badge, fill=(255, 255, 255, 255), anchor="mm")
+    header_txt = f"BRIEFING MATINAL  •  {rub_clean[:22]}"
+    odraw.rounded_rectangle([50, 75, W - 50, 130], radius=24, fill=(37, 99, 235, 225))
+    odraw.text((W // 2, 102), header_txt, font=f_badge, fill=(255, 255, 255, 255), anchor="mm")
 
-    # Barre de progression des scènes
-    seg_w = (W - 160 - (total_scenes - 1) * 14) // total_scenes
+    seg_w = (W - 100 - (total_scenes - 1) * 10) // total_scenes
     for s_i in range(total_scenes):
-        x0 = 80 + s_i * (seg_w + 14)
+        x0 = 50 + s_i * (seg_w + 10)
         col_bar = (16, 185, 129, 255) if s_i <= index_scene else (255, 255, 255, 70)
-        odraw.rounded_rectangle([x0, 225, x0 + seg_w, 237], radius=6, fill=col_bar)
+        odraw.rounded_rectangle([x0, 152, x0 + seg_w, 161], radius=4, fill=col_bar)
 
-    # Titre fort de la scène (jaune vif / blanc)
     titre_sc = nettoyer_espacement(scene.get("titre_ecran", "")).upper()
     lignes_titre = textwrap.wrap(titre_sc, width=24)[:2]
-    y_t = 1145
+    y_t = 768
     for lt in lignes_titre:
         odraw.text((W // 2, y_t), lt, font=f_titre, fill=(250, 204, 21, 255), anchor="mm")
-        y_t += 68
+        y_t += 46
 
-    # Sous-titre narratif lisible (4 lignes max)
     narration_sc = nettoyer_espacement(scene.get("narration", ""))
     lignes_nar = textwrap.wrap(narration_sc, width=36)[:5]
-    y_n = y_t + 38
+    y_n = y_t + 26
     for ln in lignes_nar:
         odraw.text((W // 2, y_n), ln, font=f_sous_titre, fill=(241, 245, 249, 255), anchor="mm")
-        y_n += 56
+        y_n += 38
 
     final_rgba = Image.alpha_composite(img_base.convert("RGBA"), overlay)
     return final_rgba.convert("RGB")
 
-def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", utiliser_ia_image: bool = True) -> dict:
-    """
-    Pipeline complet 100% automatisé :
-    Script 65s -> Voix off MP3 -> Visuels 9:16 -> Montage MP4 final.
-    """
+def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural", utiliser_ia_image: bool = False) -> dict:
+    """Pipeline complet : Script 65s -> Voix off MP3 -> Visuels 9:16 -> Montage MP4 final."""
     from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
 
     script_data = generer_script_video_ia(briefing)
@@ -683,14 +655,7 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
             )
             arr_img = np.array(img_pil)
 
-            # Léger mouvement Ken Burns (zoom progressif de 1.0 à 1.06) pour dynamiser la scène
-            clip_img = (
-                ImageClip(arr_img)
-                .set_duration(duree)
-                .resize(lambda t: 1.0 + 0.05 * (t / duree))
-                .set_position("center")
-                .set_audio(audio_clip)
-            )
+            clip_img = ImageClip(arr_img).set_duration(duree).set_audio(audio_clip)
             clips_video.append(clip_img)
 
         if not clips_video:
@@ -701,7 +666,7 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
 
         video_finale.write_videofile(
             chemin_mp4,
-            fps=24,
+            fps=15,
             codec="libx264",
             audio_codec="aac",
             preset="ultrafast",
@@ -714,7 +679,6 @@ def assembler_video_mp4_complete(briefing: dict, voix: str = "fr-FR-HenriNeural"
 
         duree_totale = round(video_finale.duration, 1)
 
-        # Libération propre des ressources mémoire
         video_finale.close()
         for c in clips_video:
             c.close()
@@ -1049,7 +1013,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                             reponse_angle = generer_decryptage_angle(b, question_finale.strip())
                             st.session_state[f"res_angle_{cle_unique}"] = reponse_angle
                         except Exception as err:
-                            afficher_erreur_explicite("Décryptage ciblé", err)
+                            afficher_erreur_explicite("Décryptage ciblé", err, dans_expander=True)
 
             if f"res_angle_{cle_unique}" in st.session_state:
                 st.markdown(st.session_state[f"res_angle_{cle_unique}"])
@@ -1095,7 +1059,7 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                         )
                         st.session_state[f"vid_ready_{cle_unique}"] = resultat_vid
                     except Exception as err_vid:
-                        afficher_erreur_explicite("Production vidéo automatique", err_vid)
+                        afficher_erreur_explicite("Production vidéo automatique", err_vid, dans_expander=True)
 
             if f"vid_ready_{cle_unique}" in st.session_state:
                 vid_pack = st.session_state[f"vid_ready_{cle_unique}"]
@@ -1122,8 +1086,8 @@ def afficher_carte_briefing(b: dict, suffixe_cle: str = ""):
                     script_complet_txt = "\n\n".join(
                         [f"[Scène {i+1} • {s.get('titre_ecran', '')}]\n{s.get('narration', '')}" for i, s in enumerate(sc_info.get("scenes", []))]
                     )
-                    with st.expander("Voir le script complet des 5 scènes"):
-                        st.text(script_complet_txt)
+                    st.markdown("**Script complet des 5 scènes :**")
+                    st.text(script_complet_txt)
 
         # --- SOURCES & EXPORT ---
         col_src, col_dl = st.columns([3, 1])

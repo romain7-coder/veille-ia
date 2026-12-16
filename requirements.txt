@@ -1,6 +1,11 @@
 streamlit
 google-genai
-feedparser
-python-dotenv
-resend
+pydantic
 requests
+feedparser
+tzdata
+edge-tts
+gTTS
+moviepy==1.0.3
+Pillow
+numpy
