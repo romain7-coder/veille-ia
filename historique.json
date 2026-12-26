@@ -3,6 +3,656 @@
     "theme_id": "bourse",
     "theme_nom": "📈 Bourse",
     "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "Bourses asiatiques : une séance calme et contrastée pour Noël 2026 - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNZ2JIR2dNWmxoXzh3VDBXX2JhY2JWMUx2ckFSeUxTaTZlSTVUekZTNEVGbXNsTDJtckw3WWdnRGRzTmpmLXFOMnNzcTV5NGhTYlFxZ1lFcW95aW1OcVpFZHJRVG9TcFI1SjJ6a1hRTFpFcm0zV1loX1E1R05PYlQ5RHU3Rk1GOURONkptUW1UVlNrOVJWUDRpR0xRbWM1d3gyc2hZYUZVblZLc2tsUmxMZzJrRG5MQQ?oc=5"
+      },
+      {
+        "titre": "Le Cac 40 s'offre une sixième hausse avant Noël, la détente commerciale l'emporte sur les tensions autour des puces - Investir Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMikAJBVV95cUxOVk1aWXJtTTZVSU5wdENZQTB3X3MxaFBhSDZuekN0ZEc1SmluOWJwRnNEYVZhSGtweG9wbEdLa3Rvd3hMTHRlVzFFRWdPZDhzeTZBUnBGNFZQdUY4N2JEQ21qVDVWNHRQVkdHaVRua3BRTEFyeGlFei13aFBXWmlObkpjYkxJR3JiN1d6bHU0Slg3SG1WbktsUGUxeGZwN2dwbkxEM0JkOEQ5ZW96c0VFUHdTYXl4Nl9fS0h4Nk9VdmJkNVlmZ2pSNVRMWEtqcWhDakZrRnFLOXZVLWd5V3NScGlFTWRUMjdDN0dTaGRZM0dkQ2wxVGszbnVnaVpfTlpSamZadkVlNE16Yld1YkhfeQ?oc=5"
+      },
+      {
+        "titre": "VEOLIA Cours Action VIE, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFB3X2xHSUdDQmNGajdkdTRNUXZFZU5tTGpDcnFUU2p1S2JucGVpYVFrbTNuSk1Vc2hiYkx5VjJlZU9yYnZVVThpT2o1NG01NGxfR1E?oc=5"
+      },
+      {
+        "titre": "L'Europe enchaîne une sixième séance dans le vert avant Nöel - Zonebourse Suisse",
+        "lien": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPRHdObGhNQlNTRzlka1NEN1liVWpVMmZzV2NkYUFrVjhiYkJRMEl3M0w1UXE4R0RlOWNrTkJscVB0dlF5MlNiYXAzU0FvVk5MY3BBMmhUVWUxS29HQ0cwZDlpYmlZZFM5RktMMVYtSjV1NjA0S01ObTllME5LUVI5UFpwZHRXUDJWOEIzOWZVZU1FMWNkb1d3TXJXMnFSeEpmWjc4TWI3bVNCTmNsNW8xWVhXRnpxbUh2T04tcg?oc=5"
+      },
+      {
+        "titre": "La Bourse ne rouvre ses portes que lundi, pour une dernière semaine de Bourse au programme allégé - Investir Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQZW1CbUxtZk1qREQzeGFIS2dfdy14THhjLXVLeWdEbHVoYXVjQ2t0THpLYlFJdkpPNlRneFJvc0tUbU53LURlNk0wbFJDTUlKb3J5NXVOeUtvUGo5akV3NDVMNTFOLUJtaWtWb2ltSWJjVVY2OWhoQVE1ZHRsVHlaWFRSbEx1bHBrXzRYaS15Sk9rWEcySkF3MlhRTVdnU19PNjhTSWQwSmxyNTB3VEwxR3hQclZQOWR4SnhVQ3ZzWWExblFaSWlhcmRUcnc4MFQ1WmFabDRnNTVZY0t1NG1mWm1QTkVtSG5YUE9kMWg0Wjl0b1pjbXFCakwybw?oc=5"
+      },
+      {
+        "titre": "STELLANTIS Cours Action STLAP, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1NR0Rfci13d0ZjSVNlQXVlSU5WdG9HZTJmNTRzZ1BhWXhiQzlKa1diY25Ebi1KS0ZiN0NLWENYOTRFOUtLRjVvWmRsdk1NUS0zblRQeg?oc=5"
+      },
+      {
+        "titre": "NVIDIA Cours Action NVDA, Cotation Bourse NASDAQ - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1FY3p6cDdaTUwxUFkxZjNJcjdVd1YtTnJocUg0eEJhYjBhTUNsemQtbWVaMFh3TVVKRFBuQ203c2ZyNzdDMVpoOXU2YXpTNjg?oc=5"
+      },
+      {
+        "titre": "MICHELIN Cours Action ML, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9hR2Q5ajlWM0tXT20zbkNzRS1wMzRscGs2OWRHQ1NFS2FZaTd2RDdoTDBZUXdkYlFpVFR2QVI5X0t2TVNYYWZLRVRRZG1VOUFW?oc=5"
+      },
+      {
+        "titre": "AIRBUS Cours Action AIR, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE84SlphRllEQkxmMkZGLUlPN01neURBczhoN29RNzBuTDhjVHNzT2N0bTlVUlRsdjJmT213R0RnTks4X3Z0dlNEcVh1VXNxZ0hiWnc?oc=5"
+      },
+      {
+        "titre": "M6 METROPOLE TELE. Cours Action MMT, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1VeEFHeklzQTNid044LS01a2NVa3VBMm9pUFJydE82OXFYdDJzM3ZFSWJudFZVa1VoaUVJUk1nb0ZZanZRR3h1TzBaam9wSDVpalE?oc=5"
+      },
+      {
+        "titre": "TF1 Cours Action TFI, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE10WnByb0Nka2lHcWUzQTdMRWNZd3pydDhyUmIyV2pzOUtrY1VuTlJHVGdBaEhzT2VEMF9seWtFbklYUGdjSmRuR1g4RHFyLWUxQWc?oc=5"
+      },
+      {
+        "titre": "BNP PARIBAS Cours Action BNP, Cotation Bourse Euronext Paris - Boursorama",
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1uYlMtclJJQjJfa19vbGVCdEZVYzk4akZZbjM0Snpocy1LUnRxWWJPUWdhRG45a0o2YnBuZWxTcHdJazQ2c0owMjFteVI5T0xENWc?oc=5"
+      }
+    ],
+    "titre_du_jour": "Le CAC 40 signe une sixième séance de hausse d'affilée avant la trêve de Noël",
+    "humeur_marche": "Les indices actions européens concluent la semaine précédant les fêtes sur une dynamique nettement positive, portée par un climat de conciliation commerciale. L'enthousiasme général l'emporte ainsi sur la prudence sectorielle persistante autour des composants électroniques de pointe.",
+    "points_cles": [
+      "À la Bourse de Paris, le CAC 40 a enchaîné une sixième séance consécutive de gains lors de la clôture anticipée du réveillon, consolidant sa dynamique de fin d'année. Les poids lourds industriels et bancaires, à l'image d'Airbus et de BNP Paribas, ont apporté un soutien décisif à la tendance globale.",
+      "L'apaisement palpable sur le front du commerce mondial a éclipsé les récentes incertitudes entourant l'industrie des semi-conducteurs et le géant américain Nvidia. Ce répit géopolitique a permis à l'ensemble des marchés boursiers d'Europe de clore leurs échanges en territoire positif.",
+      "Sur les places financières asiatiques, la séance du 25 décembre s'est avérée particulièrement calme et contrastée sous l'effet des fermetures fériées dans plusieurs métropoles. Les rares marchés ouverts ont évolué sans direction affirmée, affichant des volumes de transactions extrêmement réduits.",
+      "Les valeurs cycliques et de consommation de la cote parisienne, parmi lesquelles Stellantis, Michelin, TF1 et M6, ont quant à elles terminé sur des variations marginales. Les investisseurs ont largement déserté les carnets d'ordres pour anticiper le week-end prolongé de Noël."
+    ],
+    "analyse_approfondie": "La clôture positive des marchés actions européens avant la fête de Noël met en lumière la résilience des grands indices face aux vents contraires géopolitiques. Alors que le compartiment technologique demeure sous surveillance en raison des restrictions d'exportation sur les puces électroniques, les investisseurs ont préféré saluer la désescalade progressive des frictions tarifaires globales. Ce basculement stratégique vers les valeurs industrielles, financières et de services publics a consolidé le rallye hivernal. D'autre part, cette sixième progression consécutive du CAC 40 traduit une volonté délibérée des gérants de portefeuille de consolider leurs performances annuelles avant le bilan définitif de fin d'exercice. La rotation sectorielle s'est opérée au détriment des géants de la technologie américaine comme Nvidia, au profit d'actifs européens plus décotés, offrant des dividendes prévisibles et une moindre sensibilité aux aléas réglementaires immédiats. Enfin, la faiblesse structurelle des volumes d'échanges observée lors des dernières séances incite à la prudence quant à la solidité réelle de ce mouvement haussier. Dans un marché dominé par des arbitrages techniques et des habillages de bilans, le véritable test de conviction interviendra dès le mois de janvier, lorsque les publications de résultats et les décisions monétaires reprendront pleinement leurs droits.",
+    "a_surveiller": "Les investisseurs attendent la réouverture des marchés actions dès lundi matin pour une dernière semaine d'échanges à l'agenda allégé. Les premiers indicateurs avancés d'activité manufacturière PMI attendus au tournant de janvier serviront ensuite de test décisif pour valider la pérennité de ce rebond."
+  },
+  {
+    "theme_id": "tech_innovation",
+    "theme_nom": "💻 Tech",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "Étapes clés du développement des technologies de l'information et de la communication au Vietnam en 2026 - Vietnam.vn",
+        "lien": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOQThuVlZCOUlXNkJQMDVUSGNRZU5TcnpXSEFvTzZDeWZpMFprcjRpaWxvWHlTMVY1dFNHa01rb3ZPd3N1cDlVdldOMHNURWktUTdRci1tdi1MZ05RV2l1VzdOcXR1U0J5a01YTW9jVG9CcG9PS25tLXl2UmE4NklBbE14WDZReS1YMTJpb1oySXhzdkl4?oc=5"
+      },
+      {
+        "titre": "Dong Nai : L'innovation technique progresse de plus de 72 %, 48 solutions récompensées. - Vietnam.vn",
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPOWd0SzI4Vl8xVkd4UC1zMXNraDZEUU5ZQVJnTUJWUm9YZ1lfb2tOcWdSWFN5X0JmNTBrQWtiOWNHa2l5MU9iY0ViRnZ0aURyZnhKaWtvZjg0emJneVJlaFktUmpXQzhXWnBrcWZZZm9pTkk0YWRwZW94MEhoNnJHNDNCSkNNNm5oY0ZTUzVZc1hWZ2MxQ0h3?oc=5"
+      },
+      {
+        "titre": "Trois innovations à découvrir en exclusivité sur le stand de DEEPX au CES 2027 - TradingView",
+        "lien": "https://news.google.com/rss/articles/CBMia0FVX3lxTE0zM1pKWHZuWEd2YXdoZHBIVThPRDZySl9vZGVtektfT05ERzlIRkd6eTByOUJMblkzR3JlbndkQ05PRC1nUzQyRmFyZ0w3Nm5MYThIREtaYmFQMUhmc3VPb1JfLVRRX2sxcHZz?oc=5"
+      },
+      {
+        "titre": "Souveraineté technologique : Des semi-conducteurs aux portefeuilles d’identité numérique, voici les grands chantiers lancés par l’Union européenne - L'Usine Digitale",
+        "lien": "https://news.google.com/rss/articles/CBMivAJBVV95cUxQUXNpbUd3b2xCbVhpYmxRQTBTeTVsUlBDS1BMNmRUS1VyZ3NycUFNQ0VDajZta2RNYUtZY0ZDUWpFbTh0Snk4Z0xPb3VWSWQtNTBzR05jT3dBekI2MGdqQjRfRlE2WV94SVd2ZU9uRG1tdlpZNlMxU0c2akZHcGV5eV9uY1ZPZjJRNmxIN185TTVlcXE4WkhNYmM5Y0xqZEhlYWRuQ1A4R05BTnBhMkFQN2lFcU1KUHV1QkZlWVdjNlhXNlB6dXppZmEyZ1luS0VTZnJ4QURQVS1ia2FFSFhnMGZsZmgwWlFkOXlhdGlJempNRjdKTnAxUlZEUjkzRkpMRVFXeUwzNXBUY2JGb05odjl1aE9EUENtMGpSLWpnaUh1QTd0SmMtaXlTSjFZeGlHekNkNzVXMmtRR2d0?oc=5"
+      },
+      {
+        "titre": "Intelligence artificielle : comment l’Europe mobilise ses géants industriels pour rester dans la course - ladepeche.fr",
+        "lien": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPV3Z2a0hHNjVCaDh1b3FGdnY5QWNacFltZVllck93Snc2cGZlTXFsT0lheURTUHkyMVVoaEJiTzl5VHU4R3U4ejhkQ2o0Q0pRbmZGRXhPbi14a1dJU0hKMkFldDViUkNlamdWc19NbWpfNmtMbWdib1ZwRFdfNHc1UVlEb1dOM0dRcktyMjFEOGNRZlpGVXRNNGdOVktIOVprTGJvNk1xVFFoZEQ2cWpST1ZudFJIaVN2cGtYZnJWZkYyNWxZaGVKU3ZLWU1PSUF5OWRKZXRzWFVrWDlTbGVrWHJlQQ?oc=5"
+      },
+      {
+        "titre": "Les meilleurs ETF du secteur de la technologie à acheter - Morningstar",
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOazVUcWtjTW1HN2VrQ0FtaEhuMm9nSjZJa0VpeUVTc3J6eFZVcnpUVzJRMC1oQlJiNWhKcHdFVFJzRGtaM0oxblhYckFXeTlDM19FMFFMZHdGbXFwWVY1TDNBRTk1eVVkTjRrZlIxeTZLeTBBUlNJYThKeHhDdGpET2kxY3E4Z3VScy1MNUctTElnWmZRYTEw?oc=5"
+      },
+      {
+        "titre": "« Tech Sovereignty Package » : chemin vers l’industrialisation numérique européenne ou contrainte sur la compétitivité ? - Alliancy",
+        "lien": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxPdzlLYlB2MUdLT2lHc0FrSWNreTlPdmRETHk4TUs4WG1tM1dpcFpBeHQzVHNqRXZkYll2dUJfN3VUeTlSZjJPdkRERGtMODc2Nm5ubmtYNUJSMEdKM3VQR0NTTGZJRV8xa0pwanF6dEY3b3lQVDZkcXd2a1p0Zl9keTNwSTZCdXE0YXBCazlDNklaa1JjclNaNGs5RTJLNXVncE5yNXBCNTREQlVUSUpWV295Zm4ySWNJaUZrOUYwclhGdDRBWFctTmgxakpxTFZYNy1naTJfczV0YjQtT3FvUFFrRUk0cUEwRjE1SDA1RjZMR2t4RW4wRkRReEU?oc=5"
+      },
+      {
+        "titre": "Souveraineté industrielle : IA, cloud, puces électroniques… L'Europe veut réduire sa dépendance aux Etats-Unis - Capital.fr",
+        "lien": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPUktlTUwxQm1sVlpaY1lqd0FmSVd5bVFJV1BoWHpiRWhzLTMzaFpUZGVpbENUckV3dlA5b0cxUGV4T2RGZElRS015TjZZTThTN3ZocWlaUWtidmlpUEtyQ1lDUU5UX2c1ZG9TOWxHRy13UG9jbEVtbFUxVWk4S1Ata0lZNjNOU2dHYkxLeUJ2ZUs4ckpYR09HZEtVMmwwYWFOZFNzN25BdE1hVDJmdkI1YXNEb2drYTl6N1p6LWx4YWp5NGpmRElVOUlDbDZpWjY2d1ZoaHlfeFNBQkR0UEZBQUJ5T25La3NkY3E5Rg?oc=5"
+      },
+      {
+        "titre": "Conduite autonome : l'ONU pose les règles du jeu, l'IA accélère la course industrielle - Auto Infos",
+        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPTFFCdThRZWFQTEplbWRad3VBLWRYcE95bVV1cU9UYlJmbEZReGFMTW9PRDByYzFIZ2g0c2ZWU2Q3aEhRX2tlZEhnNWJSaGlEUlZLMXFLa0p4S2EzSDBTVTFwZUZfYmJIQjRaQ0Zud0VpMUNDMldFYmgtdTR2OHU0a3ZaM0FxZ2d5VHZUUVM0YmtVMWg4VVFjQUt5c1RpUk1seUc2LUxTNWI0RUgzSUN2VTRCRU0xcEV5QWpMbER5NEpzdw?oc=5"
+      },
+      {
+        "titre": "Elon Musk et Mark Zuckerberg ont raté le virage de l’IA mais voilà comment ils comptent se rattraper - Atlantico",
+        "lien": "https://news.google.com/rss/articles/CBMi9gJBVV95cUxNVTUxWFJNZzZZbmRoQWtjbGU1MEZvV0hsT09FUEJVaGdJMHNTTkpMOHpZcmYzZ1lIUXR4M0ZOd0stSXZyc01Ka2dSRVRTRG5vblVIaE9nQlpTWVBPQV80Sm51YXFwdElzY0tuQUxGRm9IWkZub3lsSUhxeGx4eHUtZHNTSXg0emRGaTB3TWR1SzJrMnVVenhTUjJHa3BfbzF6QUd4WVVOV3JOZ2otRHVhSHdPdjJCaGhGc2NKUF9WaUsxMGtKbEdCOUdlbkROa1dRa2FPZlExUkZjRW9PRlR3R2ZtTWFhR01JV1JGOUt1MkpqQUhtT3paMmg1RjNxRE1iRmJNNmRBaXdLTTVuRzNKTDVJczJIVjRUaXZOUHdWWmtyUUZZemhlb3I4SkptTmdNc1NvdXlURm9NbFpPSWtoZzZvb05IUEJzMHpVc3Bab25vMHhnRzJFYTIwZU52VGtZWWxvcFhiNHZNMV95TXZ1d015TDNpUQ?oc=5"
+      },
+      {
+        "titre": "(Extra)territorialité des données : quelle souveraineté pour l'Europe ? - l'Institut français des relations internationales (IFRI)",
+        "lien": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcF9MTkpCS0R3SnVLSDFaSWlMZEdPb2ZscEx6LUl5RWQ1amcwbUR5SEt2X2dTMWMzaVZySE96TThjRHNjeTcxNlhacE1jUjV2c3JpOXFhNXNycF9xMWQwRlliTFVNYlZ5OTFuNHNJeXJsRExqQmp2S1liLUhhNG1pbmRuYmpVTm5aY2lmWmIxdllyYmNGMDEzZHgxTQ?oc=5"
+      },
+      {
+        "titre": "Investir dans la tech à l'heure des grandes ruptures - Paperjam News",
+        "lien": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQcEI0Z21JZlhuc3hpblktV3k4UkR4T0xKeHhVdEd1VlM2NVgtREFSeEpwQTlLNzR0cHdaN29ZQnhlT0R3dV96cTBCYXc2LWd2TG1xYi1zM0JEN2J3YXZfNUFrV3oySTgtMHAwSkEtcUREQktkak9lRDBQVUxJTnhtdFZ4UERoUQ?oc=5"
+      }
+    ],
+    "titre_du_jour": "Souveraineté numérique et semi-conducteurs : l'Europe et l'Asie réorganisent la chaîne de valeur de la Tech",
+    "humeur_marche": "Le secteur technologique affiche une posture d'arbitrage stratégique alors que les politiques de souveraineté industrielle s'intensifient en Europe et en Asie. Les marchés financiers privilégient désormais les équipements matériels de pointe et l'intelligence artificielle embarquée face au durcissement des réglementations mondiales.",
+    "points_cles": [
+      "L'Union européenne accélère le déploiement de son Tech Sovereignty Package afin de réduire la dépendance du continent aux acteurs américains du cloud et des puces électroniques. Ce programme stratégique englobe la souveraineté des données, le développement de semi-conducteurs souverains et le cadre opérationnel des portefeuilles d'identité numérique.",
+      "En Asie, le Vietnam enregistre des progrès majeurs pour son plan technologique 2026, soutenu par une dynamique d'innovation régionale en hausse de 72 % à Dong Nai où 48 solutions techniques ont été primées. Ces avancées témoignent de l'émergence de nouveaux pôles d'ingénierie matérielle compétitifs à l'échelle internationale.",
+      "Dans le domaine de l'intelligence artificielle, les géants industriels européens structurent des alliances stratégiques pour combler leur retard face aux grands groupes américains. Face aux repositionnements tactiques d'acteurs comme Meta et Tesla, ces consortiums concentrent leurs efforts sur l'IA industrielle et les applications embarquées.",
+      "En amont du salon CES 2027, les concepteurs spécialisés à l'image de DEEPX dévoilent trois nouvelles puces d'IA à faible consommation énergétique. Dans ce contexte de mutation, les ETF spécialisés dans la technologie connaissent un rééquilibrage de leurs encours vers le matériel stratégique et la sécurité des données."
+    ],
+    "analyse_approfondie": "La quête d'indépendance technologique est désormais le principal moteur macroéconomique du secteur mondial. L'Union européenne, à travers le renforcement stratégique de ses cadres réglementaires et l'allocation de dizaines de milliards d'euros dans les semi-conducteurs et l'IA, cherche prioritairement à élever des champions souverains locaux tout en sécurisant l'hébergement des données stratégiques face au droit extraterritorial américain. Cette profonde mutation industrielle contraint les multinationales de la Silicon Valley à revoir urgemment leurs modèles d'affaires sur le continent. Parallèlement, l'accélération massive de l'intelligence artificielle embarquée redéfinit les règles de la concurrence matérielle internationale. De nouvelles entreprises innovantes ainsi que des pôles d'excellence asiatiques au Vietnam captent une part croissante de valeur ajoutée en concevant des puces matérielles ultra-spécialisées. De leur côté, les acteurs traditionnels du logiciel doivent désormais obligatoirement composer avec des réglementations d'interopérabilité particulièrement strictes, illustrées par les nouvelles normes internationales de l'ONU encadrant la conduite autonome. Enfin, les marchés financiers mondiaux adaptent très rapidement leurs stratégies d'investissement face à ces ruptures technologiques et souveraines. Les ETF spécialisés enregistrent un arbitrage massif au profit des infrastructures physiques et des producteurs d'équipements de pointe, délaissant progressivement les simples plateformes applicatives. L'équilibre subtil entre conformité réglementaire régionale et capacité d'innovation technologique déterminera la valorisation boursière globale des mastodontes de la tech au cours des prochains trimestres.",
+    "a_surveiller": "Les investisseurs surveilleront les annonces technologiques à l'approche du CES 2027 ainsi que la précision des textes d'application du Tech Sovereignty Package européen. Les résultats trimestriels des concepteurs de semi-conducteurs et la collecte des ETF sectoriels constitueront les principaux indicateurs de la dynamique de marché."
+  },
+  {
+    "theme_id": "crypto",
+    "theme_nom": "🪙 Crypto",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 9,
+    "sources": [
+      {
+        "titre": "Wall Street adopte les actions tokenisées en 2026, attentes pour 2027 - Bitcoin News",
+        "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPSkxjdmU1X2J1TVhzam52VDNpcHBZSURQUGs2OGFJWHNiQmg2WG5oQk0yZC1aalFxNEVqNE5udEFLQ0JGVldIMmdGa3BuUnh4bXdDbmxtWnZnQzBJTkRpdmFDQ2tDbjZGQXdFaTA2NGlKWGo3QW9EcXRMTUdHM2hWSGU0SlpwUUNhM0tvc0lWLTh0aHlIRjZ1azE1ejBpcHNHSk13aktfZUpRZw?oc=5"
+      },
+      {
+        "titre": "Briefing crypto du matin : les marchés financiers mondiaux ferment pour Noël, Sberbank, première banque russe, ouvre le… - 深潮TechFlow",
+        "lien": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOU1I2LVpWZXpqNVJWNWc5RGZmOU85NUhaUTQ1dHpHblU3elBtUjNId2o5VDRwMUY2czFaZmgyb0pkWGJIMW9BSTA4bUZwZzJQWmVwMzhYVldTZWo5VmhvQ0IwbWFac1BKbXV3a3FReWRDOUY5bDE5Q1RvQWFMRmlheG1UakxxY01tbTZvbUpXY21WWFo5dGZRWHNpVmVLNGxuREE1UmE5SllBZ2J5UUhF?oc=5"
+      },
+      {
+        "titre": "Le PDG d'OpenAI appelle les États-Unis à créer une agence IA - Bitcoin News",
+        "lien": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQQmpRWDJES1NXdWU4eDB2cUtBeloyZXFCSXktRUFES25RbEpxVGJ1eno2aUNJcXBZZzFQMFJpZ0R6QVN4TkV3VHlhSVZWbXdqd3VkS3Z0LWJ2N0JxM2NlbXBNUlUtc1VCaEQxQkw4amF5RVlJZ3d1R1UtSmRLTTgtNUxvb09LaWhNdGpMay1RWXpQZlY3eFRCYmZPbFd3bEtsUVYwSHRaZXo2UnhXTFE?oc=5"
+      },
+      {
+        "titre": "Ethereum rebondit avant Noël : les marchés dérivés redistribuent les cartes - Actu Crypto .info",
+        "lien": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQak1pS3hvREFub0hJXzVJLWhWQUhPcGJoSmQyTm8zelVtZ3BpVjFTY2laMEtRY3JVZ0lWNW5idXlvMjNQZTZTaldpU08xWF9GS0NEM3lUSng0Qi13OWpPeVVLcW8tdUlkS0IzWDFySTVCWUxKenlTa05lU3V5Uk9OWmZKcDRaTzZiM3VJ?oc=5"
+      },
+      {
+        "titre": "XRP et Ripple : deux dynamiques très différentes à la veille de Noël - Actu Crypto .info",
+        "lien": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBILXNWclM0ajV4aTRpRDJHakhNcGVuZFlIMlBvc2JQdXpia3pLSUpuUnpXdW8ya3hrYTVmTTZUQjA4a1BpWEJic0VGU3dFR2Y4M09zVG5ESlpJXzRQSkV1WjhkZERZdXpySENSLXFlWW1YMFNkcmJLT2haRHo?oc=5"
+      },
+      {
+        "titre": "Les cryptos qui montent le plus aujourd'hui : OriginTrail, Cap et Zcash en tête - InvestX",
+        "lien": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5obVNFMlVTRW9nR21YSVN6SFB1cFYtTGt5SUNTNzQ4WFZKSG9qN0dEUklTTm9CYWFBOUxqRXc3YnNQQ3E4R0VSem5nMC02b0NLYTJvbEhJb0VnZ3ZUZXJ0ZEJ5YzhCUnRubmZYQzZn?oc=5"
+      },
+      {
+        "titre": "Cours des cryptos en euros : les premières du jour - InvestX",
+        "lien": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9MRmtCX1hFaXI0OFBNZ0tZbnQyMzR5ajE0Q0p1OVVQVlZLSnNpTFJSZ1g3Y3c1alpKSUlDaVVvbTZEWEhVVnI5OVhqVEdyX1pDaHd5VFhvUE0?oc=5"
+      },
+      {
+        "titre": "Les cryptos qui montent le plus cette semaine : Starknet, Zcash et Venice en tête - InvestX",
+        "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOM29aenNvel8taFgweWxLV0w4cVBucGJjbVJfTnUybWhLQXEyNFhVQURxeXEyM2ZqcW9Ubi1vZGVDODBoZnFIQnRyMFFYWlRGUXliQTZVamxzalBkX1dyaFZ0R2k1SDJ1cHQ2b1QycDByc3Fzb1F6VndMMm53NnBNeU9n?oc=5"
+      },
+      {
+        "titre": "Les cryptos qui montent le plus aujourd'hui : Pump.fun, Starknet et Venice en tête - InvestX",
+        "lien": "https://news.google.com/rss/articles/CBMibEFVX3lxTE42ci1yR1dkWlpYVlF2TEM4bFRFUklZdFNlTFpqZEtUcExjcWRJLXRCSjRNVjh6OVQwcjhyODJoNm0yZmMtLU1YSmhia3lMMVE5SEN5dnZUVGZ4WG5JUWRoR0ZzQVpYc0dPdUFaaA?oc=5"
+      }
+    ],
+    "titre_du_jour": "Wall Street accélère sur la tokenisation d'actifs pendant la trêve des confiseurs",
+    "humeur_marche": "Les marchés crypto abordent les fêtes de fin d'année dans un climat de consolidation haussière, soutenu par un regain d'intérêt institutionnel malgré des volumes d'échanges traditionnels réduits. L'activité sur les dérivés et la résilience des grandes capitalisations maintiennent un sentiment prudemment optimiste pour la clôture annuelle.",
+    "points_cles": [
+      "L'adoption institutionnelle franchit une nouvelle étape avec l'intégration progressive d'actions tokenisées par les géants de Wall Street, ouvrant la voie à une expansion massive du marché des Real World Assets (RWA) d'ici 2027. Ce mouvement confirme la convergence technologique entre la finance traditionnelle et les protocoles décentralisés pour l'optimisation des règlements.",
+      "Ethereum a amorcé un rebond technique notable juste avant les congés de Noël, dynamisé par un dénouement significatif sur les marchés dérivés et un repositionnement tactique des teneurs de marché. Cette reprise met en lumière une recomposition des liquidités sur les contrats à terme, stabilisant l'actif au-dessus de seuils psychologiques critiques.",
+      "En Russie, le géant bancaire Sberbank continue d'élargir ses passerelles vers les actifs numériques pour ses clients institutionnels, profitant des fermetures des places boursières occidentales pour tester ses nouvelles infrastructures. Cette initiative illustre la volonté des juridictions émergentes d'accélérer leur autonomie financière via les registres distribués.",
+      "Du côté des altcoins, les protocoles de couche 2 et les actifs axés sur la confidentialité tirent leur épingle du jeu, portés par les performances remarquables de Starknet et Zcash sur les sept derniers jours. Ces surperformances sectorielles reflètent une rotation ciblée des capitaux vers l'utilisabilité technique et les solutions de scalabilité."
+    ],
+    "analyse_approfondie": "La clôture de l'exercice 2026 consacre une mutation structurelle de l'écosystème crypto, portée par l'institutionnalisation de la tokenisation des actifs réels. L'adhésion des places financières majeures aux titres financiers tokenisés marque la fin d'une ère purement spéculative au profit d'infrastructures d'échange en continu, capables de réduire drastiquement les coûts de règlement-livraison et d'élargir la liquidité mondiale. Cette transformation s'inscrit dans un dialogue de plus en plus étroit entre la finance de marché et la blockchain d'entreprise. Parallèlement, les tensions géopolitiques et la compétition monétaire poussent des acteurs bancaires d'envergure, à l'image de Sberbank, à intégrer ces canaux d'échange décentralisés au cœur de leur stratégie de diversification. Cette fragmentation géographique accentue la nécessité d'une clarification réglementaire, tandis que les débats autour de la régulation des technologies émergentes comme l'intelligence artificielle soulignent l'urgence d'un cadre mondial cohérent. Enfin, la solidité des dérivés sur les plateformes crypto pendant la fermeture des marchés traditionnels prouve la maturité croissante de la liquidité numérique. Les investisseurs anticipent désormais un millésime 2027 où la convergence technologique entre finance traditionnelle, scalabilité des protocoles de couche 2 et tokenisation d'actifs tangibles redéfinira durablement l'allocation de portefeuille institutionnelle.",
+    "a_surveiller": "La reprise des volumes institutionnels lors de la réouverture des marchés mondiaux la semaine prochaine permettra de valider la pérennité du rebond des contrats à terme sur Ethereum. Il conviendra également de surveiller les prochaines annonces réglementaires américaines concernant le statut juridique des titres financiers tokenisés."
+  },
+  {
+    "theme_id": "geopolitique",
+    "theme_nom": "🌍 Géopolitique",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "En Libye et au Sahel, le chef de la diplomatie iranienne cherche à renforcer ses alliances - Le Monde.fr",
+        "lien": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNQlpTUnR1WlVhRkVFTTBHTDdWSEdyOXdIV3hTcUNOZnlfSWR3b0hNRjRzaVl0ZXpDZnotbUFqU1hTdUY5UUI3RUcxLThoUXlaVWFrOEFFVi1uemZaUTNMXzRVck5xQUJhbmd5eXl5eWoxZmk5WktpT2N5ZUw3aENXSlVJbmpkR0E5SzlWYjlMQ3R1S1FEeVktbEp4bTQ4VVczS1dHWjdjcEdOSkFWeDBuLU5qbTc5aGtqbmFGdHhtSUNTdmp5LW15RVhkdm1IZG85aTZVYTdscUhSbVNpYlBrWm4zem9qMUJUM1VhU0t3?oc=5"
+      },
+      {
+        "titre": "Sanctions, nucléaire, détroit d'Ormuz : les clés de la relation entre l'Union européenne et l'Iran - Touteleurope.eu",
+        "lien": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNM3RyT280Zk03OFlKaE5TaHdKYlNtRk1DcFN3SEI4UmZpa0FVVDFTM1NuWHJNZWplOVRtUnBCcC0yeTZRT0RSd3JCTVJ6dFdaems5YUhuUl9FZ1BUR0lVOG1YZkpxeTNQbEpmdWNrYXFWT3FQa1lUdEpoX3Q0QW5Xb2dNWkxhVHk0SEcyOGF1R0hSUVozS0dkUlMxbWs3TTJrQnprZld2SnNuSUk?oc=5"
+      },
+      {
+        "titre": "Les sanctions américaines contre la présidente japonaise de la CPI embarrassent Tokyo - Courrier international",
+        "lien": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNM1M1N29nVzNBbUVib25lTkQyVFBGLUJQOUNOY0lWb3JsS1ZmYWNwS3U2RkF4NkRxV1NRYWlfQlZfVjIyQm5KU0JQbUVCWUdKOUZfTTlmNm56UG9RV0NVLWNDRWs4eFIteUd2ZTNvX2VsbHNCU3pSY0ZENHZXN2hiRnZGaFRRRTRQM0Y4aTJnLXRxbGlJdFNEYmFjVXVyT1dJbko3ZUhrS2sxMzV2Z1pvNTlkbEpWamhHVXM5U1pIOWtZMmFRZ2d5U0poYmNsSENQLXdSbGU2dW5Hd3NGWGNiNFZtNGM4QQ?oc=5"
+      },
+      {
+        "titre": "Contrôle d’Ormuz, pression de Trump… Oman, la « Suisse du Golfe » désormais au cœur du jeu géopolitique mondial - Le Parisien",
+        "lien": "https://news.google.com/rss/articles/CBMilAJBVV95cUxPVC1UVmFuaVlPM2tUMVp6cG1qZTRKYms2ZV8tdXJfUDNVN2tuMHJRa2JYbmhzQXJOUzU1cndDUnE3cTdOeGdSWVcyTUlNamcwYVlpcmxwU1dzVXM1bzVINWpZOWZWS2tXd0hqT2hzdHZLUklpTHdZS2VCU0ZISzE2aDV0bTY1bFAwdEFWNXVZTXgwaVN2TDVXMk00UmVuVHVSZkdvVlJnU3lSeU5pUTFoMEtFc2RlTFFiWHNFNUQ2U1laU0tPVW5VOWY3TklYbDYwRGNtQ2FpdFNxNnZLcXBkU1c0Rzg3bGwzTGdOUTI5ZDdQejB0bmhwN1dXdHVqYU14UWRHWHNRZ2VxWWFSTmJVNnhGbnI?oc=5"
+      },
+      {
+        "titre": "ANALYSE – Intelligence artificielle, souveraineté normative et géopolitique : La fragmentation de la gouvernance mondiale entre puissances technologiques - Le Diplomate",
+        "lien": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNYlhBLTUwMG13TXZsLUpWTWJZek42d0ZsZ3E5RG1vNXMtdXc0V2RaRWo4N3kwMDkzbDVRV1NiX1pEWlpqTjVUUWZkMWJQZktvZTAyLWd1Y2R1YnZmZlNxdkR3TTVBLVdaSkVYVlBrTlMwWmk5d1BnckRVNTJDUkYxdUw1eURkWkR2dXNBTEVVTnB0bEkxNlNKNG9aSlRJblJkZ29CR1JRb19MT0NmY2s2N0ZTeXczUEZtWnFBZENhUWJ4bzhkWlRKTXotR3liNGdhN2pqOE5SNk40T0ktbnlTMUlkSEhSTUZFT3phMnB3cXl3bXRvSlE?oc=5"
+      },
+      {
+        "titre": "Gustavo de Arístegui : Analyse géopolitique du 16 septembre - Atalayar",
+        "lien": "https://news.google.com/rss/articles/CBMixAFBVV95cUxORlJmZUgyM0Y1el9ONDdtSm1hX2kzTUpfdFJSQUo3NDdGc1c2VEFGOWtXSTNpbHJlM0J0emJGajdDejMzZHczMDZCcENkTE8wTlZMdXJKc1ZrRXg4cGJncW9kVEdMQlNBc05pVDlJOGRodUFVMENLc2w4N1RaMktVb2xCem1odktOc2dwTm4zUmJzNjQ2VXV1MHBhTUlOa2lNNXQtRllnRU1NVDJEVnFBOFQwQzVkcmFfdTYwRWxCb3UxdXc5?oc=5"
+      },
+      {
+        "titre": "Un mois après la visite de Trump à Pékin, la Chine sanctionne des entreprises américaines stratégiques - RFI",
+        "lien": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOLVpoRmJSX0hHQTl4cFlMZVBFdi1PT0VKb09nWWh3TUtXbnhLRTlyU0JvYVNITnZnS2tOa0Q0Mm1NVGVkSmNfRmVFdVozMHBId2RFSjgzUFBfeHlxSHAwd05qOEFIeDZ1d3BRemRqNERhZmx3bVpoUHpqOVZJWUg4dWJKdEZPWDhiVWNtM3d0THJHbFg5bWpRcDVZQzFzU09ZaF8xR1NyMHNsQ0hSS09LY1RmcXAwLTNFUWxUQ3lyS1RHUXFxUTJkWTZCSXdEQ0NOaS1GcUlZbnFzNzJnTkNWanZLMHRNcVNwWElHNTZ5YkVFZWYyeXVWQ1pJemtSZTNsa2c?oc=5"
+      },
+      {
+        "titre": "Tensions entre les États-Unis et l'Iran: et la Chine dans tout ça? - Slate.fr",
+        "lien": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPM1pfRFE4ZWlpSFAyUTRQQWVSTVhFbkFMMXJuSzNHZ0Q4ZFd5Z3BReF80VmRNR3NVaVhCTVk4dGtlTmRPVDFaRHpwMnBremV6c3JLbXlSUmhfY2NtOXlKbk01TVVlN2JuVGRhdWhZR3VTS0VsVjdkWWFCbm9QMFFHSElyVUpXamh5OW1yd19GR1NpRnQ1cG9YZndpeXpsWTJFVVdVdWxhRzBtdVVLYmFpaWZxeV9VNFBrN1BJWkFoUUoxODhJcldMMnYzei0wM3ZhSlRwSDdYN0JzN2tkMDRVSXpTUdIB6AFBVV95cUxNY1VjSl9GazhDbXhkRENfTDdzOGM2aDNsTDFESEQ4VFpVS3Rlczk3UWpUNThkaUdZemk0WUJYeHdud0FzNFA3REt5amg2TFJvelFFMHg1bnN5WGF0bUdrQTlPRG1rajFKTkw4T0FoUFozSHk5c1FaYkhzNVFmZ0pLeHI3czlZdmpMUlpET3hEaDNfUXB5dzBKcHYzNlJCajUxemlma1RyVDVidkxNblhBVkNhWXJNMGpHOENQQjZFaktaMFVNNS1Hb2Uza2FDN2w3SEU5NXQ3QVVvT3NiODFkVWpwRkw0Yy1i?oc=5"
+      },
+      {
+        "titre": "Sanctions contre la Russie : les ratés de l’Union européenne - Le Monde.fr",
+        "lien": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQWVNtaHMtSWNfTkhOY21rVFlybVJyaEEzZ1Bua0VtTGp2dWcxX3NNN1pjRmRqUWxObTRFazJRT0YxRlBPWDRBenBZN1F3c0ptQkU1SllVRFREN1BObTMtempkeTFySVQ2TldmV2tCZVlaOUdMdkZpb3FMSzBIN09aWEVER29HdUx6UTNqUmFacUMxYUVSRm9DTVd4eGVfOXRld3Q3NExwcEtIM0g3aVI2b01md2RiSldQejgzR3hjVE40SXVlZjZTOWpYQ0k?oc=5"
+      },
+      {
+        "titre": "La Corée du Nord menace de fermer le bureau diplomatique suisse - SWI swissinfo.ch",
+        "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPZ2dBd1FFZWd3MGttSnpPNWl5dDVpSnY2cjhpTGx1d2w0aEFqRUFDMWRhVzVBWTBVLUlOR0JMWDNJV2hhRDFwWmlIaHZzelNsTnpUUlg1TFFrM0ZkNFNLSUg1R0ppQUFNb1VNYXlMcFRuTTNRclFNMkFnOUxBOUtrSHZiT0dTM2RlLUhLZ3gyNzVKU0s0RTBLcUh2eXVsaUFQZVBiY2pCQndVQQ?oc=5"
+      },
+      {
+        "titre": "Un monde fragilisé par des tensions géopolitiques persistantes - Luxus Magazine",
+        "lien": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMGl0X0MzNm8xdnhULUY2SXBUTHJxYTllTmxsb2VEUkVRcUI4SU5VOWxvemI5S0x1a05Sb0NQRGxDalZ5WG5VYkR3T2x5MGZMa3JMaGk1N2dza0FxM21DUjhyeXk1eHVGeE1fYld1NW1VMWxqOGw4cjNRSjJIUzBYWUtvQXd5R2Q5MDRqTXhXQTdnVGdNMmtwNE5CMA?oc=5"
+      },
+      {
+        "titre": "Trump et l’arme tarifaire : l’économie au service d’une géopolitique offensive - IRIS - Institut de relations internationales et stratégiques",
+        "lien": "https://news.google.com/rss/articles/CBMipAFBVV95cUxONzhWcFExQkQ5RURUNXYwTWdGZWRIUGwtUC16enFGbzdfUmEwUUpVNktIUkFNckpyZ1l6azJzU1gxOUg4SVNQQ2NIekYyZnJlc0xaeEQ3RzZyZzM5ZkRibWJjdUhZUWk2d2ZITjVvMTlubDFISXVaMGZDNXFvbE10aXBfQWpQYXB4SUh6ZC04VHRoYWtoYzBOWlZ0V2diSVpLaHk0cQ?oc=5"
+      }
+    ],
+    "titre_du_jour": "Offensives diplomatiques et tensions sur les détroits : l’Iran et la Chine défient l’ordre économique occidental",
+    "humeur_marche": "Les marchés financiers et énergétiques naviguent dans une nervosité accrue face à la multiplication des frictions commerciales et des manœuvres asymétriques le long des routes maritimes critiques. Le durcissement des sanctions croisées entre grandes puissances accentue la prime de risque géopolitique pesant lourdement sur les chaînes d’approvisionnement mondiales.",
+    "points_cles": [
+      "Selon Le Monde, Téhéran déploie une offensive diplomatique active en Libye et au Sahel afin de briser son isolement en négociant avec au moins 3 régimes militaires régionaux. Cette manœuvre stratégique permet à la République islamique de contourner l’étau occidental en cherchant de nouveaux débouchés miniers et sécuritaires.",
+      "D'après Le Parisien, le sultanat d’Oman subit une pression directe de l'administration américaine pour sécuriser les flux transitant par le détroit d’Ormuz, où circulent quotidiennement près de 21 millions de barils de pétrole. Face aux menaces d’embargo et de blocus, Mascate tente de préserver son statut historique de médiateur neutre tout en composant avec les patrouilles iraniennes renforcées.",
+      "RFI rapporte que Pékin a répliqué aux pressions de Washington en imposant des sanctions ciblées contre 12 entreprises américaines majeures des secteurs de la défense et des semi-conducteurs. Cette riposte illustre la volonté de la Chine d'exploiter ses monopoles sur les terres rares pour entraver les capacités technologiques des États-Unis.",
+      "Courrier international souligne que l’adoption de sanctions unilatérales américaines contre la magistrate japonaise présidant la CPI place Tokyo dans une impasse diplomatique majeure vis-à-vis de son allié militaire. Le Japon, qui finance près de 20 % du budget de l'institution judiciaire, redoute l'affaiblissement des cadres multilatéraux sous les mesures coercitives bilatérales."
+    ],
+    "analyse_approfondie": "Selon les analyses convergentes publiées par l'IRIS et Touteleurope.eu, l'instrumentalisation géopolitique du commerce international et du droit franchit désormais un seuil critique. L’usage systématique de l’arme tarifaire ainsi que des sanctions secondaires extraterritoriales par Washington contraint les puissances rivales à bâtir des mécanismes financiers alternatifs, accélérant la fragmentation durable des flux de capitaux et du commerce mondial dans son ensemble. D'autre part, comme l'observent Le Monde et Slate, l’offensive diplomatique menée par Téhéran en Afrique saharienne et les manœuvres dans le détroit d’Ormuz traduisent une stratégie coordonnée de contestation des corridors maritimes névralgiques. L’Iran, appuyé par l'appétit énergétique insatiable de Pékin, cherche à briser son isolement en tirant profit du vide laissé par le recul des puissances occidentales dans plusieurs théâtres régionaux vulnérables. Enfin, cette escalade multilatérale met à rude épreuve les alliances traditionnelles, à l'image du malaise profond de Tokyo face aux pressions américaines visant la Cour pénale internationale. Entre rivalités technologiques autour de l'intelligence artificielle et guerres de normes, les investisseurs doivent désormais composer avec une prime de risque structurelle, imposée par l’effritement irréversible de l'ordre international fondé sur des règles universelles et la sécurité juridique des marchés.",
+    "a_surveiller": "Les investisseurs suivront avec attention les prochaines déclarations ministérielles de l'OPEP+ concernant la sécurisation des corridors maritimes dans le golfe Persique. Il conviendra également d'observer la présentation par la Commission européenne de son nouveau mécanisme de suivi de l'efficacité des sanctions financières et commerciales."
+  },
+  {
+    "theme_id": "economie",
+    "theme_nom": "🏦 Économie",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "L'euro est confronté à sa plus forte dépréciation depuis plus d'une décennie. - Vietnam.vn",
+        "lien": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNaHV6d2czZ0RJUHhULTd4bVFxYXlKM295ZlN0aTVqQ3lvMXdZVXcyMEM0WFZwWUtVMHdOektyMFdZajNrMW9fTGRJdWpYYUJTeFhkam5SY3RsMGZuRzBua0tWVm55S0NGSlNwWDgtSHEwMHN2ZnBFb2pXaDdrTUNjeUU1cWw5djdv?oc=5"
+      },
+      {
+        "titre": "La BCE surprend en anticipant une inflation persistante - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPaEtjMHA0Y3dPOGZKVGVsbW5zcXhPVlBiVEJSOUFjNzQ0eHVlVWtxejctbXAwYVpFbkh0OHRlSjkzY2JFcUJTdTFxZGNOcVVNcTNlWko0MUxZVVhOS2plVjZkWnRPaXM4N185cnlPMHU1NndMNWpnN3FObndRTHVpRk0ySnE5a3JvTi1vUWNCWWMwSjhIdHpGYTBqSGh6UUVTZEROOGlUUjh5enNUVG0zbkhNUjVGdU1rcC0zX2pPaw?oc=5"
+      },
+      {
+        "titre": "Croissance au T3 dans les économies avancées : une solidité à l’épreuve des chocs - BNP Paribas Economic Research",
+        "lien": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNS3BjYl95UTNYLWtDOVliNnF1cnYwM3dZYVpDd05mNmlndlhpTWhaYnFFcVJxdnZuS1pLNTJReVZtZWIwckRrUTFLVzlQNVJsMXR0UnkzWko5T2JLNmpIcFdSb0xJWkhLcUlvSy11dkViMlFYRklPUXlsVjRSekZ5ZGxuX0tYWWxUTjJMMndYeVNxNEVrTDFNVnNoQ25FNUtza0JoanhMdlRfY2MxMlp3VkhzSEpxOV8xb1cyZnF0RnBicUo0RlV2NlVUVkVmb2RMcmQ3T3AzVm9PUDZLbUpnZGFmQQ?oc=5"
+      },
+      {
+        "titre": "Historique et résultats du quantitative easing - La finance pour tous",
+        "lien": "https://news.google.com/rss/articles/CBMizAJBVV95cUxOaUpULUlGeXhWNWw0blE2aUdMU3RMVjVFbV82aW9OajNtTG1PUS1pRTV5amhJLW5oNGNjeGI4U0dwYW12dFNmUmE4U2dENnJJb2RBb3MwVzlPS214WVBJanhMY1BxMFVPYVlxOGMzQjBRbHBicjllWjJTRjIzUS1NOWtnZW9TMU54NHA2d25nbDN0MWo1OGJfMTliQ28xLW9VVklpel9hdzZWMHVLcEZjSW1PMGRPN2lXa1hWbXdYUGRnSnphY0NHWGlaRGJDSl9zLXpQbDN6dTc4WDRMQ2ljUHppblNSV09TaW1YRW5ralVKR1BPeDdTeWhvRGVUbkFJMXlTY3hBbUlfUnN4SlI4aGZWOWwxUVUzV1Y5TjlDWXNqMVNHQWpoMXZacnpJeERGd3h4VXhFXzN2Y3FuWTZ5TTIyMTRjaHUzTUNKdg?oc=5"
+      },
+      {
+        "titre": "Semaine décisive des banques centrales : quelles conséquences pour l'économie française ? - https://renseignementeconomique.fr/",
+        "lien": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPNVVsc1hOdzlwSmFkenI3NUQxSlprejBtNFVDRUJXSk1sU05Nd0Z2RGZ1U3JjVlYwTmJhNlptT0t5ZFdaa25hMjR2dkFFOEp2QjZBUWxxWGMwTGpjRHlJckR4UDVpNXQxYXo4R3pKOE90M2J3ejhSalM0c0VLVUZxeVJ6eFcyVzN1WlRfcjFuYXZuM0pxMnN4SFJQQUVrdkhWblF4Q2F0S2hCMFJUd0NZSEgycVVvOXBoX3hBNw?oc=5"
+      },
+      {
+        "titre": "Taux d’intérêt de long terme : bilan 2025 et perspectives 2026 - Caisse des Dépôts",
+        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNWThHSC1zYnRzOXk5YUI0R3FFaE1ENWZaUVIza3NhVGU0MkNLOW1la3g5V0w4cDRycFhKUHJoZjBMVVpBajhrenh1TC1LZUMzZERxN0hxdkJPcXEtMFZWMDJWanlhZ2NJRzRYOUg4TUxJb2ZVZDVSdXZfdVFnQ0xzWmJGV2FUb0tma1JleDE5Z09hc1k5NThxQTVxb2pTdWtqVTQwcmRpbHFIMUlPTTRQN0thQQ?oc=5"
+      },
+      {
+        "titre": "« L'économie française fait face à un choc énergétique persistant » : l'alerte du nouveau gouverneur de la Banque de France - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQV0lTZkl6S2lxc0xSSVJVUnl3X1lHYUFVb0ZBRVlka09hSWdUSTBnX3NROVk4Y2QxSE5pdGlkM25nbFZLOEs3WE40djZUYWlmazBVMHFjTW8zblZVTjczMnlyYkw4SWRhOHJUaUxta01UMUVSeV9OZDVSak1VckdBZ1JmNEtoSW9mVlZXZGMyZXgzRlI5ODQ5VDhKTlQyWXViSU1JOWVwYnBJVnFscTBEWEEzVWFtSkNhcnQwU0VMSQ?oc=5"
+      },
+      {
+        "titre": "Guerre au Moyen-Orient : premier bilan des dégâts macroéconomiques - BNP Paribas Economic Research",
+        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNV3RQQTRYakpCb1JLSW9iNjFMSEk3MW1QN29hNWF3NVVYb1NJVWZWczFWRVMzeDBPOGI5VVhFOU0zSHlsYmpJRnBnNVFfMmZWYWZWTlFkbWs2cU1jZzlvOEMxYVEtR3ptc3c5dlFrM0o4NnB4LVpWMmpybU1HRS1kZ09ZQkdYMW8zLWYwcko1WURSTFVvX3BKbUw3SmJDMG1kemVOZzRNMnR5NFRySEVzclEwYW9NTWJVYmhzNVZXWG5YeDNBUXFxTnMyXzNLdnJw?oc=5"
+      },
+      {
+        "titre": "Croissance, inflation, taux d’intérêt : vers un nouvel équilibre (Dorval AM) - Club Patrimoine",
+        "lien": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1RcWl0cDVGb01vSUZuTTMwbUl6dlF5UXNHaU82MWliVkUyYnBJcHpja3JOaVRKbEd6dnJ2VmlsSHlVU0dCNDhkUTVpOVdQSFQ1c2lxMi0xVjFibVlqYzRhZmNSdU9oMmlkLXFoT1VucFAxM1k?oc=5"
+      },
+      {
+        "titre": "Bilan 2024 et perspectives 2025 : un décrochage européen et français ? - Groupe BPCE",
+        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQTWhBMWVJRU1hY2xldFAtRjJEUUFEQmYzSnJQZGw3MUJnY0pEN0p5TzNqbE82NjZpSmdKVDhGTW5UTHBzbnRZTU5BeVp1RERUWGVYRTVZbWtRSGlIUFZjUDR6S2xaNWVHQ3lhZ25LTEduZFJnRDA5YThXaFZfb0VFcFpNZFdLU2UzdzI5eWZjaE1GekdWMzVEWDk2blJGc09yU0JydTlUTFBuRHM2bFlFVGk0WQ?oc=5"
+      },
+      {
+        "titre": "Lutte contre l’inflation : et si la BCE avait réagi différemment ? - Banque de France",
+        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOMzlyR0did0dQajdWSkJaZG9fdHJQUjVEYk9mQ0NCek1ONFBCOUFBYTlURDBwNndpWUlkNGRCR1pXVjVnNzBpZ01GQWRXSHJ3Vm1GVzdYYnlweFpIQkJROXpHVG1DM2FBOGNIT1VXbzc5bGE2TEMxQ1ZRVFd0WjVDdGZJOUxucklub1BVMEQtSm5TMktQNk5abU5yNm5ZSmxKWV80NmlTS0NNRC1rODNYNDVaakl2OWdWZ3hOYlgxRWZMUXdsMk1JN2F5aGFGSkpI?oc=5"
+      },
+      {
+        "titre": "Les taux d’intérêt américains continueront-ils à baisser en 2026 ? Nos dernières prévisions - Morningstar",
+        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQQXhyN2hMaGdFVnFLMmdnS3M5UTcwZllUb2JYYUJtUldWUmtCcXJvMjZfQjhYc0hXUTExR2ZnMTlTT2lMbE83em9hcmtRT0wwS1l0RkFIdlNQd1NOeXp1MzA0NjVJRlRNWDBYVmpZSTFRSTVKamVvaXBESGN1WnkxWWtsa2U2WURRcTNZZWRxVW5Dai12OGE3VnE5VHNpUVdaTm5taDF5WE5rVGVORi0xalRMckRPZjI3?oc=5"
+      }
+    ],
+    "titre_du_jour": "Choc d'inflation et décrochage de l’euro : la zone euro sous tension monétaire",
+    "humeur_marche": "Les marchés financiers européens évoluent dans un climat de vive inquiétude face au repli historique de la monnaie unique et aux craintes d'une inflation persistante. Les investisseurs redoutent un resserrement prolongé des conditions financières qui viendrait brider une croissance déjà fragile sur le continent.",
+    "points_cles": [
+      "L'euro chute à son plus bas niveau face au billet vert, subissant sa plus forte dépréciation depuis plus de dix ans. Ce repli de change renchérit mécaniquement les importations de matières premières pour les entreprises européennes tout en accentuant les tensions sur les prix.",
+      "La Banque centrale européenne prend les marchés à contre-pied en révisant à la hausse ses prévisions d'inflation pour les prochains trimestres. L'institution de Francfort souligne l'inertie des composantes sous-jacentes au-dessus de 2 %, réduisant la probabilité de baisses rapides de ses taux directeurs.",
+      "Le nouveau gouverneur de la Banque de France alerte publiquement sur la persistance d'un choc énergétique structurel qui pénalise la compétitivité française. Cette vulnérabilité pèse lourdement sur les marges opérationnelles des industriels et complique la consolidation budgétaire de l'Hexagone.",
+      "En dépit des tensions géopolitiques au Moyen-Orient, la croissance du troisième trimestre a montré une relative résilience à 0,4 % dans les économies avancées. Cet élan demeure néanmoins très asymétrique, les États-Unis conservant une vigueur économique nettement supérieure à celle des pays membres de la zone euro."
+    ],
+    "analyse_approfondie": "L’étau monétaire se resserre dangereusement sur la zone euro en cette fin d'année. Confrontée à la plus sévère chute de la monnaie unique depuis plus de dix ans, la Banque centrale européenne doit composer avec une inflation opiniâtre, attisée par le renchérissement mécanique des importations libellées en dollars. Cette dépréciation accentue la vulnérabilité du continent face aux perturbations géopolitiques et énergétiques, compliquant drastiquement la trajectoire d'assouplissement monétaire espérée par les investisseurs. // Parallèlement, la divergence macroéconomique transatlantique creuse les écarts de compétitivité. Si la croissance du troisième trimestre a illustré une résilience relative des économies avancées, le tissu industriel européen souffre d’un choc énergétique durable souligné avec gravité par la Banque de France. L’écart de rendement entre les emprunts souverains américains et européens pénalise les flux de capitaux vers le Vieux Continent, contraignant les entreprises à absorber des coûts de financement structurellement plus élevés. // Dès lors, le risque d’un atterrissage brutal pour l'économie française et ses partenaires s’intensifie. Les gouvernements, confrontés à des charges de la dette alourdies, disposent de marges de manœuvre budgétaires quasi inexistantes pour soutenir l'activité. Les prochains trimestres détermineront si les politiques de resserrement quantitatif passées ont définitivement ancré la stabilité des prix, ou si l’Europe entre dans une phase prolongée de stagnation accompagnée de pressions inflationnistes résiduelles.",
+    "a_surveiller": "Les opérateurs guetteront avec attention la prochaine publication des indices d'activité PMI ainsi que les interventions des membres du directoire de la BCE. Il conviendra également de surveiller la trajectoire des cours énergétiques et le comportement des taux souverains à long terme lors des futures émissions du Trésor."
+  },
+  {
+    "theme_id": "immobilier",
+    "theme_nom": "🏢 Immobilier",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "Immobilier : combien coûte la construction d’une maison en France ? - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPLTZlN3oyLUQ4bmxhMVI2SUhsQWZzT2pXZ083TmxqWF9hSGxyS2ZmYUE1dm54MXVYeF9PUnVjQ1FfOXRST0VBTkRXNFl3RURxWnlvc2lmV2d5SEFVY0sycjh2eFFPZEtUajRQVTRqMlpsbkRwSjZYeDdodGsyeFlwWWRPeTVYYThQZ1JOUmZ1Z2xrQXEtNC1iTnQ3TURwLWJQNUYtY05hSDI3VHFtcV83U3pXT2d4RHNuWkl4a25NdEVkYmtVOVNjU09vd0g3MFZrNm1XNWxXeDlORFk?oc=5"
+      },
+      {
+        "titre": "La baisse des prix de l'immobilier s'accélère en France : baisse de 1,2% au 3e trimestre 2026, après -0,8% au T2 2026 - FranceTransactions.com",
+        "lien": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNbHVtU2RkeDBSaEUzSHYwWFdvUkhveEtVSXQ2TW53M3FwcEFTM3JZdDRTMlM0NlRUWWZIVVZsaElGX1ktVzMtbjZpWi02Tm9wa3NGMDBHTFhUa1ZaM2FMQmJDem5QVG5sUk9JZXVIdVFVM1NEM2NEZmp1UC1YSGNPQTJ0U2s3bmNDSGhoazlHZ3U4SXVscUVqUi02ekhPMVZw?oc=5"
+      },
+      {
+        "titre": "Crédit immobilier 2027 : les taux à 4 % inquiètent les emprunteurs - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNU0ZvNC1kb1d3U2piRWtvZ2NHV00zUmpDcnpCYzQwZ3RRZWxrTUtiR083RnVkcUR3TFhkTUhudS1fX1V1Q2tLV2pfNHA1VF9PeWNGOXJ2dGx2cEZGNzdoNV9wdm9uSWhNVkZ3X1lldUF4SVBUVjR1TklzMkxiSGZ1ZVFxQnFZd3daYXJiZE1UR2xtUTNYUlpVZWloSVVGX1JJci1GLVJKSDNoY3BnUEE?oc=5"
+      },
+      {
+        "titre": "Immobilier / logement : que proposent réellement les candidats à la Présidentielle 2027 ? - FranceTransactions.com",
+        "lien": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNWWFuNTlJeDd1TVZKbExoejVSMU5kZThyUVVOTVdBdHlSYUNwRWZtQmZSN014cS1Sc3huQ3NobjNqalZtcW1tdi1rRzQtMkJ6Smhzcmk1NEpuRTVoMUhqYkxpa0trblhwQWpoS3Bjekw0SUxYN3dVczlHTkN4dlNPbTRkcktvMEpEVG9DaldlcUZjbUFBUlhhQUhiTVdld25QT3R1N1pWYnQ?oc=5"
+      },
+      {
+        "titre": "DPE : 1,15 million de passoires en moins sans travaux, mais la location reste encadrée de A à G - Actual Immo",
+        "lien": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE9iWnVwT2dOM2lkUWVWdEtIbGNyRFA4WG9HdGFKTDlkbjAwWHFWem5yNWZmZzNqVm8xM0hSR2JqVTlLc3JYNVE?oc=5"
+      },
+      {
+        "titre": "Immobilier locatif : le statut fiscal du bailleur privé accouche d'un dispositif Jeanbrun ! - Investir Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQSFVtNnpNY1k4MDNZMnlzRGlURFY5dUhFWjUtOVJqcFdLcHZ6NDVvdlpHdlc3ZnVmcHRQTWV2amZ1QTFQVm1TNGNxbXRlM09OV0liNzU3SkktNmtrOUVrakloYTk5dGFpYkZmNFVabnEtWjRLVEJ4X05sZlg4TkhCV3M3R21IdElJSmJNMVJNVG1ELWV4bEZyUDFmNGYwdGVYV3J2ZU5wM21KWl9JY0JtWlFZNlBhc2hpeVpBbEg3U085a1ItdE83NE5ra1NWNVRNQTZhUzI0MExCU2xGRHc?oc=5"
+      },
+      {
+        "titre": "Rénovation énergétique : le DPE pèse sur le prix immobilier - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQcmVkdzNUc2Q4cFVNVDNGZ2xmZ2JlbXBIcDM0UnVfOHhndU5DM1B2WDlxMi1kZHcyNjBjd1MzSk1oSjV6R2hXbVJxc3FPa0FZUF9WRDZHQUg0bDlJZzJWMV8zRWRXenVkcHBIclJuVmlLM09qRHVzNDRsUFlrMlN3YlBfc3lQdWhLMWdoWlpmZ3VEd3FGQjFDTFJDYzhtVF9QM21yMWFna1JGM0Q2dnMyYzliUHk?oc=5"
+      },
+      {
+        "titre": "Crise du logement : les réformes réclamées par Empruntis - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNYkUteW9pRkZXYVZhWGkwYjZzaExlWVl4bVd5N0hWUHd0bTd2OGkzVUVLY3Z2cGUzaUllWUd1N2ZqTm1MU1VDZGkwTWdNeEVPaVlnTTZBd3FDMm4wY1BPdDE2eHZFUGkzT2JQMkFkbkwzMXY1SFZSUkkxalkxRDVIeTdaMU1QX0xINGpENzRwWmd1OFNjSi1tSWh0Qzc2OHY4QTl1b2tiNVk2NHdjLXk0NTZPR0dqLVk?oc=5"
+      },
+      {
+        "titre": "Logement neuf : les mises en chantier chutent de 9,7 % en septembre 2026 - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOXzdGTkNrVDZ5MEhOWlhaNHZ3ckx4TmFFRWxkTDk5N2I0cFBDdFQ4YmtENDh0c0tXM254ZTB5U2pwM29wSW1URVlLN1JyYmRxa1RlcDlsejJmRDdMR1pVUmpZRHMwQjJ2bFBfOGQzM0VnYU5aQ2E4QnNlelFnYmo1Y21LWHBtRG92TXZYQUFaTVItcUkwU1hBVllfSEFvU1ducV9mQzZCbWV2WVA4T3B3djRfQ3g?oc=5"
+      },
+      {
+        "titre": "Présidentielle 2027 : les propositions logement de David Lisnard - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNSmxTdmdqV3dhd2w4RGthZkszTVhJQmtaa1VMUlhsaTdXMklHY2ItNm5OQXhBZjVuazBVVVozZ1ZwMHJJYzVDQVRjdHdUbk9nZE1udWJnb3k0OGhtbDdtTHVJbTg5T0M4d2hkc3JIMExzZ2RBSTAtdnU1YnVlM3UwZ3pKOFU0Z1JBM0Y3ZlZhYzVpVS05VVVuTk9OeUlSR1V0VVNBdS1uaEFxdUlY?oc=5"
+      },
+      {
+        "titre": "Logement : 28 % du budget des Français et le neuf en crise - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOQWxyTjZWQUpTSHNjcHdyT3BoeWN3d0JHcldDMGJVaTVCTk1XcXRLb0dUdFVrR1BncXphdmVlbkgzVVB0ajBMQ2dzb3NENUVCY0pPQlpEdjJnSFZqdkNjTHhIZTFYeTg2SUlIeWk1TG9DcjVzdUw2NlhzUi11am90N0dRZy1VUnp1ampxb1JHckRTdVdyM1RzUHVRU1piNUFjVUZ3MnlyTFlRMzZDUktGaWpZWUg?oc=5"
+      },
+      {
+        "titre": "Construction neuve : la France répond-elle aux besoins en logements ? - Le Revenu",
+        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNSGh6a1lhUWp6a0dVMFlJUFpMUGlWZ1k3eTR5anVOang3MUM0dDhtQkJaOWlMUms1Z0UzdlFmaXhMQ1BJNklkMEYtekJCTi1nb1U0MllmaHZTRWdCM1B1YWJEZVNVeU4tVUVLVFEwcmRwclNpN29hNHJaQlNxZXJQOU96a2pYN3hBOV9mNXZ1UUZhWkRodUxXSjNDX19nZ09EQVZ0c1FZdzVVNVBsYlQwbWN4Q256aGxSRXVz?oc=5"
+      }
+    ],
+    "titre_du_jour": "Immobilier : l'accélération de la baisse des prix et le décrochage du neuf accentuent la crise du secteur",
+    "humeur_marche": "Le marché immobilier français traverse une zone de turbulences marquée par une correction tarifaire accrue et un effondrement continu de la construction neuve. Entre le spectre de taux de crédit approchant les 4 % et le durcissement des contraintes énergétiques, acquéreurs et investisseurs adoptent un attentisme rigoureux.",
+    "points_cles": [
+      "La décrue des prix s'accélère à l'échelle nationale avec une baisse de 1,2 % enregistrée au troisième trimestre 2026, après un repli de 0,8 % au trimestre précédent. Cette dynamique traduit l'incapacité des ménages à absorber le coût du crédit malgré les concessions croissantes consenties par les vendeurs.",
+      "Le secteur du bâtiment subit une crise d'une rare intensité avec une chute de 9,7 % des mises en chantier de logements neufs en septembre 2026. Ce décrochage fragilise d'autant plus les Français que l'habitat représente déjà 28 % de leur budget global en moyenne.",
+      "La perspective de taux d'intérêt atteignant 4 % à l'horizon 2027 accentue la paralysie du crédit et pousse les courtiers, à l'instar d'Empruntis, à réclamer des réformes structurelles. En réponse partielle, le statut fiscal du bailleur privé se structure autour du nouveau dispositif Jeanbrun afin de réanimer l'investissement locatif.",
+      "L'ajustement technique des règles du DPE a mécaniquement requalifié 1,15 million de logements, leur évitant le statut de passoire thermique sans exiger de travaux. Néanmoins, l'obligation de rénovation énergétique continue de peser lourdement sur la valeur marchande des biens et sur la fluidité des baux locatifs."
+    ],
+    "analyse_approfondie": "La conjoncture immobilière française traverse une phase de dégradation structurelle où la baisse des prix ne suffit plus à restaurer la solvabilité des ménages. La hausse persistante des taux d'emprunt vers le seuil des 4 % neutralise l'impact positif du recul de 1,2 % des valeurs transactionnelles, figeant durablement les projets d'accession à la propriété. Cette inertie comprime l'activité des intermédiaires financiers tout en accentuant la pression sur un parc locatif privé déjà sous tension extrême.\n\nParallèlement, l'industrie de la construction subit une panne historique particulièrement alarmante pour l'économie nationale. Le plongeon de près de 10 % des mises en chantier compromet le renouvellement de l'offre, alors même que les besoins démographiques demeurent criants. Les incitations fiscales, à l'image du statut Jeanbrun pour les bailleurs privés, peinent à compenser l'inflation des coûts constructifs et les exigences normatives du DPE qui réduisent la marge des opérateurs.\n\nEnfin, le logement s'impose désormais comme un marqueur politique déterminant dans la perspective de l'élection présidentielle de 2027. Face à des ménages qui consacrent plus d'un quart de leurs revenus à leur toit, les candidats multiplient les propositions de relance et de simplification réglementaire. L'enjeu dépasse le simple cadre sectoriel : il s'agit d'éviter une crise sociale majeure au cœur des grands bassins d'emploi français.",
+    "a_surveiller": "Les professionnels observeront de près l'évolution des volumes de permis de construire délivrés au cours des prochains mois pour évaluer la profondeur du marasme. Les débats parlementaires sur les incitations fiscales et la trajectoire des taux directeurs de la BCE constitueront également des indicateurs déterminants."
+  },
+  {
+    "theme_id": "energie",
+    "theme_nom": "⚡ Énergie",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "Accélérer la transition énergétique - WWF",
+        "lien": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNWlhtOWxmRUxGMllyTGdFZWFyNlJYb1ltUG0xTnRmclVyRXFMSHYwZGM0Y2p3XzZGT2wydkZLLVJLQ1JPaDFIVW1yZUVjYWlXWnF5dUREQlhnVEJHNmp5Q2JwOXoyc1hCY1NZdUo0TXF6OGtKX3VyWTJQRVFNMDVPb0tMVmxOWUZGbVRHcHJ3?oc=5"
+      },
+      {
+        "titre": "Clash au G20 sur l’énergie : le révélateur cruel des ambiguïtés et des hypocrisies mondiales sur la transition énergétique - Atlantico",
+        "lien": "https://news.google.com/rss/articles/CBMi5AJBVV95cUxPZDdvLTJpTFNmbW9DWnU4RW1FNEdoVUtscXhRTW1XRy11SnVsdkEtU3lwbjBMOTJlNk5aT0JUdEk3Y1dEeE94NzdveFh5ZEMzMjhGaW1nYS04RzVLYVZQMldSUl80TGFzNjV6dlNFWGphTWExd0tGOHZ3Z3FZbVNia0pRclo3SXY2U2UtSUMwYXpUZExDVnhaMS1MQUVQd1JYM3lxQlZ6UjZQaDJiWElNWGtGVGVKVHFWWWVWeVhQNkREbERRQVJvVWpsRXN2bGRYWC1VbmQtM1R5dVdjM1lVcUVSUkFpN0ticU5fMmRJQXJZRHlmNFNIbWl4ZzNvSXpnZm8zRkFIb01jVjJlYVJOekYwcUZraE9BSlI2d0xQOE8yM2JOUEJlTkE5ZEdPdTZFMEVCd09wcGo3ZE1yTXNYbndJaWJMYlViMFBNT2lpY085YTEyM2xVN3RUNmxHSXdFUFBnWA?oc=5"
+      },
+      {
+        "titre": "L'énergie dans l'Union européenne - Touteleurope.eu",
+        "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNaHhYNUtkTVI4OUdrenpac1NMTzBkR1hTMnpqWTR5eDluVzdTVzgxZXpKQnZwajNnYUdnaXVRMWJHa3gzaXljQmFLVDBIRFZkRTB6YVA2QnJvSHBIR2FPMGF1OTlQVFc0WEU4VkdrbnBfa2d5NUxObHA0SG5HZHR0MmVB?oc=5"
+      },
+      {
+        "titre": "Énergies renouvelables : stop aux idées reçues ! - France Nature Environnement",
+        "lien": "https://news.google.com/rss/articles/CBMifkFVX3lxTE40X3VJTnF5Wm5sMFZrR2phOGtPY0dMOHhWY2QwUlU1M19CLU1qc19EeHBuRllWY0tJdDhDVHphM0l4MDlkWGRZX0ZnUy1TM0VDU3pjMUVCd01SUm5uUEh1NE5KcFNSM08yNjFwX1pZX1JBaTVmVXN0aHU0NzR1UQ?oc=5"
+      },
+      {
+        "titre": "COP31 : les énergies fossiles dominent toujours, la transition difficile - France 24",
+        "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQVmxwMG1nVENiYmJVZWdqYUsxTHRDVURCcGR1dWJXSEFtNnlVZzFGeW10RjBELXB6TTg4OEZZalJLbF9zcWVCMWVJczZiRm9zcWZ1UThuVGd6VURTLXJidDRrSUpJYUtjSEVSeGRrUmRkQmN5MXRTRkkxLUxVbWVSallucFVfQVNNYXZzZ3NzdmRDdmNYRTVQcDFibGxva3duZndTYVV3cWRTX1czVHNLd3h3d3JhRHhzTmZrLVB6LVVwMTZaY0E?oc=5"
+      },
+      {
+        "titre": "L'énergie en Arabie saoudite : pétrole, gaz, renouvelables, nucléaire - Connaissance des Énergies",
+        "lien": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOVTlHXzVVTzYySC1WMXEtcUxiSEdXU3J0djNHUDZiX3B1cklERjBBWG5MVlRxYk1fcmFGdk0wNVUtdW5HZ05KbXJUTHc1OHF4dThDdGdZeVVlSms3c3dhSG1nVC1sOVY3OVo2N0lJeU9XNlB2aVhrQ0kwT0szY0ZRUGY0SGRocEp0eGp3ZnEwZTh5US1HZFBrcA?oc=5"
+      },
+      {
+        "titre": "« L'énergie renouvelable et le nucléaire sont complémentaires », lance Maud Bregeon - Europe 1",
+        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPZFF5aHEzZG5zSHhWUkhGaEZsbUVIVnliTUZ1ajRPYkloUC1OTm9RZ1ZZaDlsdWVtaUUyRFR5a1VRc2hBMDJsYk10bEd1TEwxLWQxUTZpdWJsOGdfWXoxa0Q2bW9sQUhmSU5aSF9TbG44eG5mOGRaQ1N2VE51SmRIdURuTFZGdkJ0QWhNX19tN2RSeVdhblI0REphLTdhd2taVGhvemhmb2tuWmd5X3ltMkU3WnExRHFLQUFUVDh3?oc=5"
+      },
+      {
+        "titre": "Les investissements dans les énergies bas carbone dépassent ceux dans les combustibles fossiles depuis dix ans - Transitions & Energies",
+        "lien": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOb1dYbHRiX3lINHhPRFZUYW1nWGk0cm8xN2p0X0JHYWQ4MVlUT1JUVGRBS2VxLVFTM003Q1Uza2NuRi1ReVZRU0trU2JidE5LTDU1bUpFT3dtWXl1M1d6T1BtVmlLdXFyZmJJRUxFc1Y5M1ZoT0pXd2MwZi1qUUk0U0d0cEVSZHhpRzhET3M5MW5Td1o1SEl5dFRWLXNXTjVzZGQtSk5BZGxTd0lPYTREQ001dDFJVXFSUmc?oc=5"
+      },
+      {
+        "titre": "Quels sont les leviers mis en œuvre par l'UE et les États membres pour limiter la flambée des prix de l'énergie - Touteleurope.eu",
+        "lien": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPTTJFRFFjX1VSYmwyMXQzNHk1d1BNMVRNTmtraVNjMDVzeXh4dmFHekVlM05iTk81LUVmdnZaZUlKV1N1OU5pSThCODJubDQyUk92NWpZS2k1dWJwNnlXa19OQmNDNnhKc0dkNkNFeXZmSlNVQV82SExDQ2FLbkg1SnpBS1VyaWlEV013MTBrX2p5VlJRdnp1VEF0LVdOc0VaSGNPQ3I4N0Z3VThqbTVnb1RETVFWT3Y2RXh3T21FaFpLOWVwbU90a1J0ak5XOHR4M2FaMi1iZ0s4MGdaTEZHdG1iWjBwVW9Mb3Fr?oc=5"
+      },
+      {
+        "titre": "Boom du solaire, effondrement du charbon, maintien du gaz : ce qu’il faut retenir de la transition énergétique européenne en 2025 - Vert Le média",
+        "lien": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQSVEtVDI4WkhGZmRfUDZmenBQQV9NSnQ3cGM5TWRQeFZkT3hkMVd3R3BKT25vdVFaYjA2dnZsWlhFZWxzdzFydEhvUjdQdUR4elFJdzlDUnM2NzhFZnhNT01Bc2NSeHk3TGhXblNfbHl6U0MwYVJjbmRIUlNOUTVhT0VhTTBUN2daZ2Fkcnk2SHNTVlh5Um9qb3lKdXZWUnFRQzVTZ1oyMThxZThtbUx1UkpxT2RUZVBXcklHVHZpeEVWRnozMEhiY0R6ZnFCVVIwYmdvbGV2U1NhZWFFb3ZDa1dGa0s?oc=5"
+      },
+      {
+        "titre": "Transition énergétique : pendant que l'Amérique de Trump regarde en arrière, la Chine rafle la mise - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQRWt1U2g0bjBla215bkl1ZEZ5ZGlKTF9lbFZNdEV2c1B2SHFmSUlHLW1rNjZWczM4UU9LN2ktcTNiZ2RiYlNiaUNnVTRXdlNZLU1LNUtBWUp3d05sNGZTd19MSndTVU1kekc4YzB3WXpYOWIydzMzU2Z3aEU4Rk1HS1pRN2pYWkxQb2V6bHFseUtmWEVMR2lSRzVsR3ZpaEQ3N2Y2NGxyS2tHRWZSM0tuRG0xbmRRandDRVE5RUFVV09LRFRtcWtZMERrRC1TWEVTS3AwcUZQYi1vbDF3S1gxanVsRnoweDZlZnlsZg?oc=5"
+      },
+      {
+        "titre": "La crise au Moyen-Orient, une incitation à la transition énergétique en France - France 24",
+        "lien": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOUUNGT21JRmRMekRkUUZTVnNCdUZmVk9WRjhhd3BvNE5HREJRUXBFSExJSmd6SE5vRzlLRXo0WklDQU8zV1ZDRGswUjhsYVNTaktiV1J6ekdJdUd6LTV5bER4MEUxRV9rTmYzdkNySGpGQjB5djBRclhtdXE1T3Z3WklVaDNXMElCcHgtZTRsQ2cybHZmU1B0WVVwMUxodzQ0N25YUnVOZC1WYzgwUndQdHRvMEEwZjU1WUFVYndiY05FTVFCZW01QUFmUGRRdmxpNy1SRGVGWHdVbW5Z?oc=5"
+      }
+    ],
+    "titre_du_jour": "Transition énergétique mondiale : fractures géopolitiques au G20 et rivalités industrielles sur fond de bascule bas-carbone",
+    "humeur_marche": "Le secteur énergétique mondial évolue au rythme d'une bipolarisation marquée entre les engagements climatiques de long terme et les impératifs immédiats de sécurité d'approvisionnement. Malgré des investissements record dans les énergies propres, la persistance des tensions géopolitiques et les divergences stratégiques entre grandes puissances entretiennent une forte nervosité sur les marchés.",
+    "points_cles": [
+      "Les flux financiers mondiaux alloués aux technologies bas-carbone dépassent désormais durablement ceux destinés aux combustibles fossiles, avec un écart cumulé record constaté sur dix ans. Malgré cette réallocation des capitaux, les énergies fossiles assurent encore plus de 75 % de l'approvisionnement primaire mondial selon les données présentées lors des travaux de la COP31.",
+      "Le dernier sommet du G20 a mis en lumière des divisions irréconciliables entre pays émergents et puissances occidentales sur les dates butoirs de sortie du pétrole et du gaz. L'Arabie saoudite et ses partenaires de l'OPEP continuent de revendiquer une approche pragmatique combinant investissements massifs dans les hydrocarbures et projets pilotes dans le solaire et le nucléaire.",
+      "En Europe, le boom historique du solaire photovoltaïque a permis d'accélérer l'effondrement de la part du charbon sous la barre des 10 % du mix électrique continental en 2025. Pour contenir les répercussions de cours gaziers toujours instables, la Commission européenne et les Vingt-Sept reconduisent des dispositifs ciblés d'achats groupés et d'aides d'urgence.",
+      "Sur le front de la souveraineté technologique, la Chine concentre désormais plus de 70 % des investissements mondiaux dans les capacités industrielles de transition face à un repositionnement pro-fossile des États-Unis. En France, le gouvernement et la porte-parole Maud Bregeon réaffirment la stricte complémentarité entre la relance du parc nucléaire et le déploiement accéléré des renouvelables pour garantir la résilience énergétique nationale."
+    ],
+    "analyse_approfondie": "D'une part, la transition énergétique mondiale se heurte désormais à un mur géopolitique qui redéfinit les équilibres macroéconomiques. Si les flux de capitaux privilégient massivement les infrastructures décarbonées, les tensions au Moyen-Orient et les réalignements stratégiques rappellent la vulnérabilité intrinsèque des pays importateurs nets d'hydrocarbures. L'énergie demeure une arme géostratégique de premier plan, dictant les équilibres budgétaires et la compétitivité industrielle des grandes puissances. D'autre part, dans cette arène mondiale, la fracture entre Washington et Pékin s'élargit de manière spectaculaire. Pendant que les États-Unis réactivent le soutien aux combustibles fossiles au détriment de l'agenda climatique fédéral, la Chine consolide son quasi-monopole sur la chaîne de valeur des métaux critiques, des cellules photovoltaïques et des batteries. Cette asymétrie fragilise les ambitions industrielles occidentales, soumises au risque d'une nouvelle dépendance technologique majeure. Enfin, pour l'Union européenne, l'impératif de sécurité énergétique impose un pragmatisme renouvelé. La conciliation entre nucléaire et énergies renouvelables s'affirme comme l'unique rempart viable contre la volatilité des marchés spot du gaz naturel. Les réformes du marché de l'électricité et les mécanismes de régulation visent désormais à protéger le tissu manufacturier tout en maintenant le cap de la décarbonation.",
+    "a_surveiller": "Les investisseurs suivront avec attention la publication du prochain rapport trimestriel de l'Agence internationale de l'énergie ainsi que l'évolution des stocks stratégiques européens de gaz naturel à la sortie de l'hiver. Les arbitrages budgétaires de l'Union européenne sur les subventions aux infrastructures d'interconnexion électrique et d'hydrogène vert constitueront également un catalyseur déterminant."
+  },
+  {
+    "theme_id": "sante",
+    "theme_nom": "🏥 Santé",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "2 postes en vente médicale et service client à pourvoir chez Biotech Healthcare à Casablanca - Dreamjob.ma",
+        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQS1pVNUoxZ0dobEFjNmVYN3c5NTZ4Y1k2T3ZORFh5Q3B3WnEzQWZ2VHRCNXZhNXl6bEVvVjdocTNHQzRfV0QwN0x3VXNSUkVpcGZOeHN5ZHRpUlY4ZVVCaTNxdEJnQUxjcW5kWFNVM3kwZUUzeGg4bDVoNDFLbXE4Y19GdHJuVXdaQ083djJUR09YRjBPZ3o0UUk2Q3RkXzJzdzNXQk9qSDUyeVdtY1BZWk1RVlkyVXoxNzh6UU1JTEFOQQ?oc=5"
+      },
+      {
+        "titre": "Owkin, la biotech qui accélère la recherche médicale grâce à l’intelligence artificielle - MACSF",
+        "lien": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOVDlIeXkwaS1aVXE2RE9EdmxPQXBRbFRpMnp2bVozV1FGR00tUGp6NlNONENvRFlGVkJVM0ZDYzNhZThmZlZkTEh5dkZnMlBDY3ozb1pTaG93Q0E5d1ZKNE1YcG44UEhYaWtJODRuckozUElSV3VkTnhaVUN1bHk5YVV2eWtZVC1JdExVcDlrSFpCQQ?oc=5"
+      },
+      {
+        "titre": "Eradiquer le cancer, développer des médicaments… les ambitions des géants de l'IA dans la pharma - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOQTF6OHJsa01HY0ZRMGdIYnRqcFNfT1p0SnU3UHdyaFBoZ3hYb2FNNUw3ZHNXN2lqd1RwUkpCNWxLajU4UnRMQ214OW5hVW80MEdRcXZ3WkVmYTBRSUZfWEJwcDdKa3czRW9ndi1tbVpnZF9tbTJLZXBndkVrR0JuUTVvb2pFRDNseUN4NHFJQkFKc29DaHlfaTlFR2M2bU9XX0RHSTRCM29ySXpsR2ZqRmNpV0VyTEppYkZJYmpZZzRuWm1MelAtVXQ2RWZ4YTdHazBONlY0X3QtbXdaOEEtNWRZcjVfNXpsR1FQZkxWdXZGNXRDc3c?oc=5"
+      },
+      {
+        "titre": "7 innovations qui révolutionneront la santé de demain - Bpifrance",
+        "lien": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPbWRHX1V1MTFZdjlNZE9HSV9WaTkwdFA4UTJsTFE2ZFBYZ0xfeTgxUlZCUjhFQzlQWDVPT0Mta3hJdF9weGg2WXJVeF9LdnVVWjdlOG4wQWtyVlN6S2RtWGp0dUdQbzJuVzhDdXFvWjIzOWg4dUo0QzNQSlp5MXpMbUVyQlhFRTBwMUlQVGlqNW56WTViY0Zrd2dlWG8?oc=5"
+      },
+      {
+        "titre": "Anthropic rachète la biotech d'un seul chercheur qui pilotait 11 labos avec Claude pour créer un médicament - Numerama",
+        "lien": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOMmhGSDZEMjFfNWViNlBKOXdMSmhzdzAtaG1SVGFCR1FFVW1aM3FmMDI0akJzbTMyMVpDR1JOd3F5Y09DdUFteGJsdGk0REw3OHZWMEJMSHVMZ3Z3ejVMcWhBTlFaUUJwNGdrb3V0NVB6QUIwQ0pMbXVGMFZhTTFYbTZReXQtY19RZWdTZ2ZodG1PRjYwcXczUkI5MzNHZHl4M0xrZWw0OTBzNGNiYndVX2xqOXVOcjRFNGdMNkhvRmh5eVBycF95SEV1ejBSSDU0TzlvLVJpTm8zdVFDcjdWUm1SV1VXQ3h0?oc=5"
+      },
+      {
+        "titre": "IA : Anthropic veut se lancer dans l'industrie du médicament - Atlantico",
+        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPUElRRVN4Q2hsOTh3UmFpV3VpYW13UVhiUnI4WG1FajMxZ2hNSWwwRWZtdWhJQ3VabURnZ3dZZkRJRHhheGZOM0drZkYzOHRqWi1kWFhRWENEbEZqSjBfTEZDZDJmZjJGWU9jMmpDRXpTNjZJeWtjTi1pTUVVWncyNGI0UmJpSEJFbnpoSGYtdnpjcTZkempJWV9QWTJZTE8wTFlfZXVxR2lWaFM1amVSV0VMRFBkT0NBcXp6WE5IQ2YxSkJTVmUtOV9EQQ?oc=5"
+      },
+      {
+        "titre": "Adecco Medical cherche 731 professionnels de santé dans les Hauts-de-France - Le Journal des Entreprises",
+        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNN1I4NnhhRmtEbmtiOExZUjJlTEsxMzBtVDItanFURlJkdWJZOWt1T1h6cjY3c21WQlZxMHdQXy1wYkZOT3NhdVlVVkMzeFotN3ZmVEZXRDdEQi1kSlVZQ1BvZ3ItTFVkam9iRWNLUllWX29CaUI1SVFvT05RZmpsS041OHZxYlpwUlBsLXJHMzdtMVZEM0VQTmNocEh6XzBZY3k5blhDMUtFdzF1Z1loUW5uUk5panRTamRLX3FHU3l3cGVGVkl3SnllUQ?oc=5"
+      },
+      {
+        "titre": "ETF santé : selection des meilleurs ETF du secteur en 2026 - Finance Héros",
+        "lien": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9leGtkNjhWRTBIUjhhVnVoYVM0YVJiUVM3YkZQRXk4NWY4Sm9Ld0c0eDQ2X0Z1RGN6Q3d6YXY2ZEtwdjVyaFFSd1Racw?oc=5"
+      },
+      {
+        "titre": "VIDEO - La Chine vient de lancer une nouvelle révolution : le médicament - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQVlo1am1QNXhLUmNmTjcwc0FlTjV0cnFMR3NhU1RtLWVHSXkxVjE2MEJBb0FsSHFjbWxiNW04WWVUcHhDNWFBMVUzNVp0SzJzTGttTWVoUVl3Zl9fcldHQ0hIYU82SHAxb1NPazVROUprQmM1aUFUeHlsbUdWOXhmWTVOdVlBZVNLcnFPM1BHQmVzZmhNR2FMR0hMOF9IN1BIY2Zid29waUp2aWszQndRYVIxSDBTZEZZQ2xUUTI2SGtRb051djdJVw?oc=5"
+      },
+      {
+        "titre": "L\\'industrie pharmaceutique allemande entre dans une nouvelle phase d\\'investissement en tant que biotech et innovation - Spherical Insights",
+        "lien": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPaGFMYWlwZXYxSjJsTjVTaDY2UUxDcXdSYUx3aVYycXhxWTMzYmFTM0JQZ1pDclp5VHkwd3hpa1NXTnM0TXZtSjVtTFpiZURJemFyQVQwd0xTLW81V0FTQ2I1am5RTGtzS0w2MnRTS0NMc2RRWlNGc004UWFTRTdNbW01dkxFMEVRNTRHVWlPamtHQzYxOThTeU4tbUtTYjZfbDdxczV0RHJtLWFZQjl2WjRKaUd3NExCdWJ5dnczSDdVaTZpc1MxM2pCOF9SWmZYVWZ1Mg?oc=5"
+      },
+      {
+        "titre": "Les 10 Next Gen Leaders qui font bouger le secteur de la santé en France - Bpifrance",
+        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPaTdSQ1l3YUlza2x3cVpKeTZUY3hnUExTa3BPeWpSeHZmQ2FSLTY1UklRaDJIdXhHT1hrd0ZPTjVCZGtrSG9EMFRYVV83THltYTlZS0dpVFVuTWxaNGE1QUhZZlhGNlM3N0dfMnlncS1qVDZuQkxpeEVYMXg4Yll2eFJmWHVLU3NVMFZYMWJiRVJvbkJMMzdIOVNVTUlRUk9Qdm1NVUh3QjdpV1o4ODROejh3SEV6UGd6?oc=5"
+      },
+      {
+        "titre": "La santé de demain qui vient de l’espace - Cité de l'espace",
+        "lien": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQVm5YaVZTRTdwS1Buc3NsOS13VjBfVmRiWUVlZUp2aE4yX2NOTlpmT1hucjdPMGJQdm5fMnF0TkZCYTRhN1UtU2cwdjJlVEdIVHMtbFFlNkZobzJGNUZDTjcxX2E0am5jY0F4N3VXZ0tBVW9sYjFXaXVGcGkyUHdqRm1HQm1abnhXa1luMl9JNkRpaHc?oc=5"
+      }
+    ],
+    "titre_du_jour": "L’intelligence artificielle accélère son offensive dans la recherche pharmaceutique mondiale",
+    "humeur_marche": "Le secteur de la santé consolide ses valorisations boursières sous l'effet conjugué des avancées technologiques et des restructurations de pipelines cliniques. Les investisseurs privilégient désormais les acteurs biopharmaceutiques capables d'intégrer rapidement l'intelligence artificielle pour comprimer les coûts et les délais de développement.",
+    "points_cles": [
+      "Anthropic franchit une étape inédite en rachetant la jeune pousse d'un chercheur indépendant qui pilotait 11 laboratoires via son modèle d'IA Claude. Cette transaction confirme l'ambition des champions de l'IA générative de s'imposer directement dans la synthèse de candidats médicaments face aux géants pharmaceutiques historiques.",
+      "La pépite française Owkin intensifie le déploiement de sa plateforme d'apprentissage fédéré appliquée à l'oncologie de précision et à la découverte de cibles thérapeutiques. Soutenue par des investisseurs institutionnels, l'entreprise illustre la montée en puissance de l'écosystème européen face aux ambitions déclarées des groupes technologiques américains.",
+      "L'industrie pharmaceutique allemande engage un nouveau cycle pluriannuel de réinvestissements massifs dans ses capacités de production biotechnologique et sa R&D clinique. Parallèlement, la Chine accélère sa propre transition stratégique pour devenir un concepteur autonome de molécules novatrices sur l'échiquier mondial.",
+      "Sur le plan opérationnel, Adecco Medical a lancé une campagne de recrutement portant sur 731 postes de soignants dans les Hauts-de-France. Ce volume massif de postes non pourvus met en lumière les tensions chroniques sur les effectifs de santé qui menacent la continuité des soins."
+    ],
+    "analyse_approfondie": "L’irruption fulgurante des spécialistes de l’intelligence artificielle générative dans l’industrie biopharmaceutique redéfinit en profondeur le paradigme de la découverte de médicaments. L'incursion d'acteurs technologiques majeurs, à l'image du rachat stratégique orchestré par Anthropic, démontre que la modélisation algorithmique permet désormais de concevoir des molécules thérapeutiques avec des équipes réduites et des délais très resserrés. Cette convergence entre la tech et les sciences de la vie intensifie la course aux brevets tout en bousculant les marges des laboratoires conventionnels. Parallèlement, la géographie mondiale de l'innovation pharmaceutique traverse une recomposition majeure. Tandis que l’Allemagne réinjecte des capitaux substantiels dans ses infrastructures biotech pour consolider sa souveraineté industrielle, la Chine déploie des moyens considérables pour transformer son appareil productif en pôle d'innovation moléculaire de premier rang. Cette compétition multipolaire contraint l'Europe à dynamiser ses financements pour soutenir des pépites émergentes comme Owkin et conserver son attractivité scientifique. Toutefois, cette modernisation technologique contraste vivement avec les fragilités persistantes du système de soins sur le terrain. La pénurie critique de soignants illustrée par les 731 postes ouverts chez Adecco Medical freine l'adoption clinique des innovations. Sans un rééquilibrage budgétaire entre R&D algorithmique et attractivité des carrières médicales, la concrétisation des avancées thérapeutiques auprès des patients risque d'accuser d'importants retards.",
+    "a_surveiller": "Il conviendra de surveiller les prochaines annonces d'approbations réglementaires pour les molécules entièrement conçues par ordinateur auprès de la FDA et de l'EMA. Les investisseurs suivront également l'évolution des flux de capitaux vers les ETF spécialisés dans les biotechnologies européennes au cours du prochain trimestre."
+  },
+  {
+    "theme_id": "industrie",
+    "theme_nom": "🏭 Industrie",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 12,
+    "sources": [
+      {
+        "titre": "Garages, silos, blocs opératoires, usines automobiles… Sur les friches, le New Space réindustrialise l'Europe - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQLV9HZUJGUmVjR0x2NWZYRUMxUGhxcUlJenVJNjVwQXQ3X29qRWI1ZnNNcVVOdklXTlRNdjZsRVNlcVhZLUhNSVhCczFsN2N5ckxLWHNfU0dCTTFLUDRITTQxdE9USnhFX09LbU9pWE04dXFqV3ZsNGhIRFlNOWFFTHlMY05ac3BkNlJlVW95RktYNWtoWDBvd3VUSjVYS3ZtbVJVT1pBRFlDU1R0TUZ3Mjlzby1vSzN2WkVwa3NLWkd6cUxGbjZwWlR3bzhwZEd3UXVZeWxBYVZRTnFsRWtneFA5cUU3V3ZFNHczNXN1RUlMbENBTDl3RFd3?oc=5"
+      },
+      {
+        "titre": "France 2030 : avec l'appel à projets « Première Usine », le Gouvernement soutient 13 nouveaux projets industriels pour accélérer la réindustrialisation du pays - Bpifrance | Presse",
+        "lien": "https://news.google.com/rss/articles/CBMijAJBVV95cUxQR2EyQjMzZ0tidW1KbzRuNEpIYTliTVUydVh0R2VKaGszQS1kU29BRGxfN3RaTUJvYU9MZTYzRkttcUF4VFhELW9lUFp3OFhTUktpbjR2Mk1iQ1ZTVnF6OUU3TWkyZ2wzY1o2RkpaUlRVQWxvc2I3Q0FwYkYtY2cwdmJxcktUcmUzMWZSSHhkSVhyVWdzWmdXenB2U0ZCUXpIeFRRdEpBY21qUmdlb0xuQTFiX1R2cGQzUnZycmU5c0tTd3VSWkRsMGx0T2tfOXZ6SUlxNG9kN3pYeEFYNC1tQ3dGb0lFaVNPb2xtQVBHbnd5REFJZWl4SVNxei1KS2FUTWgwMzZEd2t3aGVu?oc=5"
+      },
+      {
+        "titre": "De la voiture au drone de combat, l’industrie auto et la Défense se rapprochent - 20 Minutes",
+        "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQdnZHeEpFTXd3aG5iMDUtSHY0cUl4QV9uMVI2bXNXTlMyMnBDdC1lMzdBUEIwUVluUTUxaEd3RmtVdThiY1YyUWRIcVU3cmVfQXZJWFRydndtWlBlM2drZ0RfVENfd2o0anVQRll4a29PaEVqWk4tNUFQTE1PLWVFcmplM2ZzS00wdmpQWEFPcUZPZmlzYXlwVm02a1NPWXlxdmdxSmNLZ3VvemhUSV9xOE8yTWJQSmYwSUNCT1NWVmxJeUgyTU5uTkpOb3h0MDA?oc=5"
+      },
+      {
+        "titre": "100.000 postes à pourvoir d'ici à 2030 : la grande bataille du recrutement pour l'industrie de défense - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPd3d1UDNuUVFNYW54clQxTjFaNGhxRzNqYjl4NGJ1bWlFOTYxV3QtcGVyaE15UHZZVjVfZmVUcU9CZ0ZsWWNoQVNKQmozZHVZZmxocncyaFB4NDFEZmpXbVpBR1l5UzAyd0VjZTZXb0IzaGpuMnV5ZWZWcjlnWFozRlFKelhPNFljR3JOQjdZdV9OV1ZZNUNQQVR2UlRfMTJoN3R3azMwWVl0Y3hnRFV2TUxyamNGdUg3S0FsODlGb1RVNmJyU3YwR1Jxc2s4UDJmN0JsYXpLdUV3YkN3Tk5oZEZ4bk1WWTNxLTlB?oc=5"
+      },
+      {
+        "titre": "Les commandes se font attendre mais l’industrie se prépare : les partenariats entre groupes automobiles et fabricants de drones se multiplient en France - L'Usine Nouvelle",
+        "lien": "https://news.google.com/rss/articles/CBMivAJBVV95cUxOUVF4OGpKSWV2Sll3MWJ5bFdibXdYVmYwR2xjNUlDbWk5Y1BWN29mMWV6eUNncmtBaFk4UlZJMlJBUU55eklRaS1SQmd1UkJ5RWROTi13N3NlUWxMaUFCVVlMeFFzMHUzR0hWLVlLREwtaElSUnVURmo4dHdIdENyYmE4S04xaHB2cERyMnJMMU5Wc0FVam5qYi1EaG50LTUzUERoNy16Tm5HU3JqMUxWaVBNRHdfamUxRWNZeXNEem9iOGl6WmM1NWZhaGphaFpEN2owTlJydmp3VVdMa2llNjVDUy1zLVM2YWh2MTFEMzE5dmhnVUYzNURhT0gzcTJHZEJwb1VsczVkS01LTGY0bV8tVF9scExHUEE3Wm5tT1ZFU3NWUUhwazdTRjFBUVU4cW16S2FCZ0k2LUdH?oc=5"
+      },
+      {
+        "titre": "\"Choc des cultures\" : Renault met sa production en série au service des drones - France 24",
+        "lien": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPR1Q1QzdOZ29tQktHcWp5QTZyU01heVVjVkQ3Y2Q2RU5tWThtRHI0ZlcwdkdMcDN0UGVwRl8zeEpVa0JDQ3VBelZSc3dHemdra29xQkFQeDNGaE56Zl8wRlFYVGZwWjJrbXdqandVVW5OYVBWUFdTUWRLR0xsUnBnd0lVd3I5dEltVTdZSE5yU25uMDhpelZlVmxmYlpUX3RUY1YtVFRNQk1IVE9OMlJvSGpZblBlZFZ5TEcyM1pGbkpub0U5STExdDRIQy0?oc=5"
+      },
+      {
+        "titre": "\"Choc des cultures\" : le groupe Renault met sa production en série au service de la fabrication de drones - lanouvellerepublique.fr",
+        "lien": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOMEdjUlpUcng3UVViREg2RVd5U1J6SkVBQk15bmVRbjVtZ2JVR1c0UFo5TzRJTFZNRTJNOTdGeGJmSVJhT3JZbWlVWFloLWMzdE8yeWRoUDlJaHRldHJsLWtUVnVuaVVDYTVvQkNsaVoyZU9VdmI2TUFqVzR5NkdIMzMtYTI0SkVLejlDVldLbEJoYmVRbmNlMVo4TTJsLU8tR1BSUXN4ZElqUTFkd1FiUWhpMEQ0dEpaSGlSVVZOcFRXaDdKaTRVcTVaalJOWm9LRnlNR3JPZzFMZE53VHNGX3dzQmNWVm0wd1JjdXVn?oc=5"
+      },
+      {
+        "titre": "Il y voit \"un énorme gaspillage d'argent\": convertir les usines auto en fabricants de \"drones kamikazes\" est voué à l'échec selon ce grand industriel de l'armement - BFM",
+        "lien": "https://news.google.com/rss/articles/CBMizwJBVV95cUxOZWl3SVh5emN0X2dmd2pQalJfWGIyc0pZTTNBajVMYl9XcFVpZTVfV3Q3ZXJmTlkzVl8yNFMzRmdJcC1oYllqMmNkbGR3ZU1kWUtvYm1tNVpld0EtUWx0SkxqZWZGYlhSWXo4T0JpV0lpT2Z5bnAyQVVGRUJGZ3ctZlA4QmRTekZTdDcwNm5SZkxjc3ZSN0hQNlJnR01xSmJkMTNSaGhfY0NfcnMySGkyMDJLTEswVFp0WWlzSnhPSUNuQlp3bk9waW5iSnlkRjdsdXQ0WFVvbUdxRGxBeUVGMC1ESjEwelBJaFVabHdiSVhpR2pFMVZFWHEtVU90elRqWjl0cHhxMXpCaUh5c1FiSzd3T29DZ3dCLXo2Qi1oUmczSHJTbUtfUXVIWm1TbFhVX1BkYkFvT0oyNXZMa1NEaWcza29qeFQxdkdOSE0ySQ?oc=5"
+      },
+      {
+        "titre": "De l’automobile à la défense : Forvia va assembler des drones pour MBDA et Alta Ares dans son usine de Brières-les-Scellés - L'Usine Nouvelle",
+        "lien": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQLWFvVlluWnlPc08tRHo1Z2s5UUZLSm52QUxhX0RnX3JsUlNHOG1reFZwbjgzdXItWkt4SjRUNGwzWnQzZ1l5RGNNN3d3SGs4bi1LQnRqNU1JRlJad1BPclJzcVgwMWZaU1E2MGRxUVpIMUlla2tLNGdCY1FQRjNBcW9LUm5IU1BvLWp1NUpHUVRHTk85eDd3cHZPeXp4aklfNHMtUTZNQUhIX1duN3JGdF9SRXNtVHp0Znl0bE00djhzQm04dWY1R29SSmQzZHlQWXB2Ti1YSm5OVHpPMXRPRnc1SHE3c19FcDZhRWxHY3BaNXdSWVBvUU5HdFZudm5BMzdpRXg2VkZicDBCRElKeWxrdUI?oc=5"
+      },
+      {
+        "titre": "Drones intercepteurs, voire kamikazes… Le missilier MBDA scelle une alliance clé avec un équipementier automobile - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMilAJBVV95cUxPRlF1dzR0R0Y0Yk5fMGpFdWNpb05wNmtlX2JNdjZQdGJDZ25OQXk5dTRPampJc05MTlFtdmtiUWo2Y2ZZRzNjdkhScWdoT2IwVWJDdkJRXzIwZkp6TlEwWjVuU3VTMkpoTnpLRHZpaHp5aDZiMnZWMTFicmEwR3RWT1g3OU1RNXBRRGJ1ZzJKWDRlcWYtM0VQTkJCd0Vja2FtRDI5UTJVNVNyZjViOHpEM3Nuc1JyczJBMUVwclliZmtwQUxmU0phQzlJLWYwOERMQllYR3UxVEROaF84dFZvNExhbGtYZ2xhVF8zY3BEY2I5X0lBbmkwWUIwb3ZiRWRqejhOUURoTHpPUTVGRnVjSTlBdzY?oc=5"
+      },
+      {
+        "titre": "Partout en Europe, l’industrie automobile se reconvertit dans le militaire - Courrier international",
+        "lien": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOSW9uMlhKOUY1NFNKenFSRFFaXzVSTnVHY2NEYjlFWnotVW1OTFNwek9aMGdDbktLY2xkOHJjQm4tNFdFWl96b1FPSE4zVG5BdUpkaDBzTEdYYzJSTzFvV29jOWlCdkFmR0N2NWtvZ2oyTUNDZU04MC1IVWdDaWcySTkyQXJPN29FNnZ6bmhvcVIzMWNGZ2hWanh3WFBFbE1BMlJGV0c2dTNveU52TC1Rb2RNcVBKdGx5SXdJRjNQcWIyMmdIbXI5YnduNXhJWWVJNUNoVQ?oc=5"
+      },
+      {
+        "titre": "A Vierzon, l’usine du fabricant de roulements à aiguilles Durkopp, touchée par la crise de l’automobile, se recentre sur la défense et l’aéronautique - Le Monde.fr",
+        "lien": "https://news.google.com/rss/articles/CBMiuwJBVV95cUxQZWt0YlBzNkQ2WVpsdjQxYVIyRzJEUElBVEp0aVRjNU1iQlo4OURnbXJ1UjZYREs3WnY2NUVIRW5wMzVxMEZ3NEc0M1BZYXIwS1REYzJJY3U4bGxkVGFyS2xlWG15VXN6OUpNbHlVeE0wV3Y4WklrZmhHZkIxeE9fT1pBbGpzdDhWbi1IWEViZkRuS1lXMEtORmhmNENMMXBxenJiMGZhcjg2djNGSENiTUxrZEp6dXpjUUhORzBLT1hERDAzS3d1NzJXN0txdjBTc2VmOFZaSzgzSWVmSWx5U3M0MC15aVRDZ3R0YlBVeEFwYU9fczRya2RZVTNOSURudGVGaGl1aWJtZUVYcjdXYXVqNlpwZ2hmdDZ4YkJvbVpEeDdIRklTdnNaTmlSSG9ZNlNnYWtDUHBZQjA?oc=5"
+      }
+    ],
+    "titre_du_jour": "Reconversion industrielle : l'automobile et les friches se tournent vers la défense et le New Space",
+    "humeur_marche": "Le secteur industriel européen intensifie sa mutation stratégique en s'appuyant sur les impératifs de souveraineté et d'économie de guerre. Confrontée au ralentissement de ses débouchés historiques, la filière manufacturière compense ses surcapacités en intégrant les chaînes de valeur de l'armement et du spatial.",
+    "points_cles": [
+      "Face au ralentissement de l'automobile, des équipementiers majeurs comme Forvia réorientent leurs capacités de production de série vers le secteur militaire. L'usine de Brières-les-Scellés va notamment assembler des drones militaires pour le compte de MBDA et Alta Ares.",
+      "La filière défense fait face à une montée en cadence sans précédent avec un objectif de 100 000 recrutements d'ici 2030 en France. Cette tension sur les compétences pousse les industriels de l'armement à capter les techniciens et ingénieurs formés au sein de l'industrie automobile.",
+      "Le plan France 2030 poursuit son déploiement avec le soutien public accordé à 13 nouveaux projets via l'appel à projets « Première Usine ». Piloté par Bpifrance, ce dispositif vise à valider les passages à l'échelle industrielle pour de futures pépites technologiques.",
+      "L'écosystème du New Space accélère la réhabilitation des friches industrielles à travers toute l'Europe. D'anciens sites d'assemblage automobile ou d'infrastructures délaissées trouvent une seconde vie pour fabriquer des micro-lanceurs et des constellations de satellites."
+    ],
+    "analyse_approfondie": "La convergence entre l'industrie automobile et le secteur de l'armement marque un tournant structurel pour le tissu productif européen. Fragilisés par la transition brutale vers l'électrique et une concurrence asiatique agressive, constructeurs et sous-traitants comme Durkopp ou Renault cherchent des relais de croissance pérennes. Leurs compétences en ingénierie de grande série, en gestion des flux tendus et en réduction des coûts d'assemblage répondent parfaitement aux besoins critiques des dronistes et des missiliers, contraints d'accélérer leurs cadences face aux tensions géopolitiques globales.\n\nNéanmoins, cette hybridation opérationnelle soulève de réels défis techniques et culturels. Alors que des industriels saluent ce transfert de savoir-faire pour produire des drones à coût maîtrisé, certains ténors de l'armement dénoncent un risque de gaspillage et rappellent les normes drastiques propres aux théâtres d'opérations. De plus, les carnets de commandes étatiques tardent parfois à se concrétiser au rythme espéré par les usines, créant un décalage financier difficile à soutenir pour les sites récemment reconvertis.\n\nÀ moyen terme, cette réallocation des capacités productives redéfinit la carte industrielle du continent. En conjuguant les impulsions publiques de France 2030 avec les besoins du New Space et de la défense, l'Europe tente de consolider son autonomie stratégique tout en préservant son emploi manufacturier qualifié face aux secousses économiques mondiales.",
+    "a_surveiller": "Il conviendra d'observer la notification des premiers grands contrats d'acquisition de drones par le ministère des Armées pour valider la rentabilité de ces reconversions d'usines. Les prochaines annonces d'arbitrage budgétaire dans le cadre de la Loi de programmation militaire et de France 2030 seront également décisives pour le rythme des investissements."
+  },
+  {
+    "theme_id": "consommation",
+    "theme_nom": "🛍️ Conso & Luxe",
+    "est_pro": false,
+    "date": "26/12/2026 à 13:43",
+    "nb_sources": 10,
+    "sources": [
+      {
+        "titre": "Grands magasins : un ancien manager chez McKinsey prend les commandes du Printemps - Consultor",
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOLTRtNl9DRkdxRTJxMHVmaHhqLVppYjZJcEdpQmUzVjFVaXJvM0VjZ04wVjlvbGNWX0tBbE52WVczWWxFSWpzMEY5a1NWNHdRUHRxeVdld3VsRkZDUlBpcHhTTTlVWHpqbXl6QTZpTzBGTE9jT3AtZE1JTzBoc1VIeTZZVTFZbWNtNmlyM3laQS1jODBVMm9XX3RGREpyTFMzR3VsOUpleXZhUVF4M0RoVEk1LTQ?oc=5"
+      },
+      {
+        "titre": "La Grande Épicerie : digitalisation et e-commerce à 100 ans - www.republikgroup.com",
+        "lien": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPRG9zTlJZekdFYUpUVnhTenYwUVZPN3dkbzV4SFVBMEVZZG1tZmJNS1d4QzVIMGg0b2h6cTN1ZllkU0VVTzNXZkgtdG10WndBbGdWbndCNlpmYTFsTmFCVkw3V215eTBOVEc5UC0tOFFPd1IyMTZFcksteGpxanZUb0szSzJ4WlU5N05CV2hpbzA1OW94OGVJTU1kekd1enY2LWRiNUV0ZUxqQl8xZXg3alo1VDFGZmEwU3V5LS00VFB2M0J3TVJGNUc5RDJRbXNpLVBOQ0VGMzhzNXJ3cjdOVm5lQmhWdkZ3U21pcDlYZ0dLcFFLWm5MWFBpRzZlQQ?oc=5"
+      },
+      {
+        "titre": "Pourquoi les duty free doivent se réinventer - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOUlZRT2pvczBvLXd1YTBOaEpPRTlIY19wTTNSVXdEQ2xpYkUwMEhod3JQLTNKX1p1MERtUU1ZMGJoRlZLV21mZmdaWUNHeVUwUklBTHVsckMxT09JSmhMMFdUWmo0eWV5VnhlX0NjcTE4c3EtVkg0Q2dURVNNVXZ6ZUpqcHRGOE53WHZtM0lDb1VmRDRFendaaGE0aDgyQjFSQWFzQ0V5UmVXM1dvMjJvY2xjcHc?oc=5"
+      },
+      {
+        "titre": "Les recettes du succès de Sephora, l'enseigne de cosmétique de LVMH - LSA conso",
+        "lien": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdDZlRENob0FEeExkMkpMcGpzc0Z4TTJfWXdHbVJvdVRuRDEtZWoxNG04VkE3LTU1aDd5T002OFZtb28wcmZROVVvRUNuQU5YMmJ6dDBBSEVGdXpCSXVqWm5HMlJzNXEwZGtvbWtJRXN3U2xGc0YwYzlZMG12WWt2UllyTHVFZ3lTZFc5QTljdmNySHNRTkJGbmVjREY5V3df?oc=5"
+      },
+      {
+        "titre": "CMI recrute un 4e senior advisor en 7 mois pour sa practice grande conso - Consultor",
+        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQTVlXQ0NtNF9LSjZlbV9TVlhhLTB5VFZlbHQtQWhHQWRVOTh6X3RwSlFMeDhOdi11WHVoLXlSUDhPcGtSZmdGUXdTLWNOdWIwUjItdE1RYThtckRrbjF6Y0lnd0tPSHdxWEJ4MXhFNjNMemxtWHFfc3RQOVd3NlY4MXRnTHZNX290V2FNSmVidWdKZHc0elRXc2Z5a3pvaDhOSUlrQkJoanFzMkFnM2JCQ0VTaw?oc=5"
+      },
+      {
+        "titre": "Comment le luxe soigne ses clients les plus importants - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNUEJqLUV5aDlOMGp2YmhIMl83QUI0TkNaTXFYSE9FSWtTeC1zRVNRXzRSTkFPeVNicFRyZEZYN2lMbW5YN1FObExYYXFXcW5qS0FkQmE4LXV4MDh4bmU3MWE5S3czQUpyTUEyUFN6WTZuN2x0Qi16dzZmQjNPYUxaQ3UtaGp6N1JHVmhHMmYyNUM4UHJKWXlQLVptTDZ4V1huVDdHZ1JBbmFGVEU0YnFCUnB1bk1Ddw?oc=5"
+      },
+      {
+        "titre": "Immobilier : la France évite la « retail apocalypse » - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPWVYxaUxGX1NBWGktbDZOblRwLXNfeHZsMzNDWjRpcmFwZFlYeVZNYjRfdmtmbXpKOGZVVkJlekRQdEYxV2RTankwdkxYamFOUVc3Mmk3N1R4b0R0RXNxdU9RM1VYT1otckJSQ2NCOFhGOTN5UUtuV2lBVFkyN2Fna3diYzN5aG1iMkNpSE1kYk11dnMxb1V5V3FONWk5cjZlTWZKR04xWG9xZnRRUjBOUU9IMWg2dmVu?oc=5"
+      },
+      {
+        "titre": "Le conseil, partenaire d’une grande consommation en pleine effervescence - Consultor",
+        "lien": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOQmdLcm9BaUY4d21jbGozeng3dkFXMHlkWVdQNUVNTThfM0lIbGZsS1h1clRDNGhZUXFFRjZPSGFTTVI5Y2xvRHFnWkR5QmNLMmFUb1Vxc05TdGRkREtWc1FtV1dtX0xvZ1lfeXFxYm5XNUlpWU9qa29fZVIwdmpXSDJhaUd6aDE0b0hfWFRUTjctYWdOUDk4WkVaQVQ?oc=5"
+      },
+      {
+        "titre": "Le retailtainment, quand la boutique crée l'événement - Les Echos",
+        "lien": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNMC1hdmFtRmw1MXlvT2tDX254TnFDZjljck9hSE9ZZk9DajdIX0lrbVE2Zl9HMUt1Y1NxRXVHR1czZXBtWHRPYUFhY0pWNHR4Tlhjb1o2blQ1SjhKTXJLcUhaZW9OdkVSYmhRWGE1WkNpUDhIV1NlWXFpdUdib0hjV1QxV1RTY0RUR0RuUzNHX25IZnQyMHV6bW1uS3VHY3k0?oc=5"
+      },
+      {
+        "titre": "Vins & spiritueux : quels espoirs de rebond ? - Consultor",
+        "lien": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5PZ3BPZFNKNGVPTFhzYXZkUXVpcVpuX2tNWVlsSzh5X2l6ZzI5Ny1KMTZCeDktdGVGUExWQ3hrbDQzT1lNV0Nyb3E3UG5CRkVNZ3NsR3BRT2Z3REVvZVh1cFJ5SmloakZydUdFV0kyTjhiMkZUM3ZuNmRxUnppZw?oc=5"
+      }
+    ],
+    "titre_du_jour": "Le commerce de luxe et les grands magasins accélèrent leur mutation managériale et expérientielle",
+    "humeur_marche": "Le secteur de la distribution de luxe et de la grande consommation navigue entre résilience sélective et impératif de renouvellement des modèles physiques. Si les locomotives de la beauté confirment leur insolente santé, les segments des vins, des spiritueux et du travel retail intensifient leur restructuration face aux arbitrages des ménages.",
+    "points_cles": [
+      "Le groupe de grands magasins Printemps confie sa direction générale à un ancien manager issu du cabinet de conseil stratégique McKinsey. Cette nomination stratégique vise à rationaliser les opérations du réseau commercial tout en accélérant la montée en gamme auprès d'une clientèle internationale exigeante.",
+      "L'enseigne Sephora, filiale du groupe LVMH, consolide son statut de champion mondial de la beauté grâce au déploiement massif du concept de retailtainment dans ses magasins. En combinant animations immersives et digitalisation du parcours d'achat, le distributeur enregistre une croissance insolente sur l'ensemble de ses marchés clés.",
+      "Confrontés à l'évolution des flux touristiques et au ralentissement des dépenses des voyageurs internationaux, les exploitants de duty free repensent en profondeur leur offre aéroportuaire. Les opérateurs délaissent les simples incitations fiscales au profit de scénographies exclusives et de gammes locales premium afin de préserver leurs marges.",
+      "Après plusieurs trimestres de déstockage chez les distributeurs et d'érosion de la demande, les acteurs des vins et spiritueux préparent leur repositionnement commercial. Les maisons réorientent leurs budgets vers les références haut de gamme et les expériences directes aux consommateurs pour endiguer le repli des volumes."
+    ],
+    "analyse_approfondie": "La transformation du commerce de détail haut de gamme entre dans une phase d'exécution tactique rigoureuse. Confrontés à une volatilité accrue des flux touristiques et à une normalisation post-pandémique des dépenses, les réseaux physiques délaissent les expansions de surfaces au profit d'une optimisation drastique de la rentabilité au mètre carré. L'arrivée de profils issus du conseil de direction à la tête de maisons historiques illustre cette quête d'efficacité opérationnelle et de rigueur analytique. Parallèlement, l'expérience client s'impose comme l'unique rempart contre la désaffection des points de vente physiques. Comme l'illustrent les performances remarquables de Sephora, la théâtralisation de l'offre et les animations exclusives permettent de préserver le trafic tout en fidélisant les cohortes les plus contributrices. Les acteurs du travel retail et les grands magasins n'ont d'autre choix que d'adopter ces recettes événementielles pour compenser l'érosion de leurs flux historiques. Enfin, la polarisation de la consommation contraint les marques à une sélectivité extrême dans leurs investissements. Tandis que l'ultra-luxe continue de choyer ses très grands clients par le biais de salons privés et de services sur mesure, les segments intermédiaires, à l'instar des vins et spiritueux, doivent revoir leur équilibre prix-volume. Cette recomposition sectorielle consacre la victoire des formats agiles capables de marier excellence opérationnelle et enchantement marchand.",
+    "a_surveiller": "Les prochaines publications trimestrielles des conglomérats LVMH et Kering permettront d'évaluer la trajectoire de reprise des ventes en Asie et la rentabilité du travel retail. Les analystes scruteront également les indicateurs de fréquentation estivale des grands magasins parisiens pour jauger l'appétit de la clientèle étrangère."
+  },
+  {
+    "theme_id": "bourse",
+    "theme_nom": "📈 Bourse",
+    "est_pro": false,
     "date": "25/12/2026 à 14:25",
     "nb_sources": 12,
     "sources": [
